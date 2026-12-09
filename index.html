@@ -170,8 +170,13 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function book(c){return B.find(b=>b.c===c)}
 async function get(kind,code){
   const k=kind+code; if(cache[k])return cache[k];
-  const r=await fetch(`data/${kind}/${code}.json`); if(!r.ok)throw new Error(r.status);
-  return cache[k]=await r.json();
+  let r=await fetch(`data/${kind}/${code}.json`); if(!r.ok)throw new Error(r.status);
+  let d=await r.json();
+  if(kind==='darby'&&Array.isArray(d)){ // ancien format resté en mémoire : on recharge la version à jour
+    try{const r2=await fetch(`data/${kind}/${code}.json?v=${Date.now()}`,{cache:'reload'});const d2=await r2.json();if(!Array.isArray(d2)){d=d2;const c=await caches.open('bda-data-v3');c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d2),{headers:{'Content-Type':'application/json'}}))}}catch(e){}
+    if(Array.isArray(d))d={t:d,p:[]};
+  }
+  return cache[k]=d;
 }
 const l2d=(code,c,v)=>{const m=MAPS[code],k=`${c}:${v}`,x=m&&m.l2d[k];return x?x.split(':').map(Number):[c,v]};
 const d2l=(code,c,v)=>{const m=MAPS[code],k=`${c}:${v}`,x=m&&m.d2l[k];return x?x.split(':').map(Number):[c,v]};
@@ -401,6 +406,7 @@ async function offline(force){
 }
 
 /* ---------- démarrage ---------- */
+addEventListener('unhandledrejection',e=>{if(main.textContent.trim()==='Chargement…'){main.innerHTML='<p class="load">Un problème est survenu à l’affichage. <button class="tb" onclick="location.reload()">Recharger</button></p>'}});
 applyCfg();
 fetch('data/books.json').then(r=>r.json()).then(d=>{B=d.books;MAPS=d.maps;BUNDLES=d.bundles;if(!book(pos.b))pos={b:'GEN',c:1};render(pos.b,pos.c);setTimeout(()=>offline(false),800)})
 .catch(()=>{main.innerHTML='<p class="load">Impossible de charger la Bible. Ouvrez l’application une première fois avec internet.</p>'});
