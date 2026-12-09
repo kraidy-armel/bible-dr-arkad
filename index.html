@@ -70,9 +70,19 @@ h2+.pr{margin-top:.1em}
 .v .ls{display:block;font:calc(var(--fs)*.8)/1.55 Inter,system-ui,sans-serif;text-align:left;color:var(--soft);margin:2px 0 4px;padding-left:10px;border-left:2px solid var(--line)}
 .add{font-style:italic;color:var(--soft)}
 .panel{font-size:15px;line-height:1.5;text-align:left;margin:10px 0 16px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-family:Inter,system-ui,sans-serif;box-shadow:0 6px 20px -14px rgba(28,42,68,.45)}
-.refs{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;line-height:1.9}
+.tabs2{display:flex;gap:6px;margin:0 0 10px}
+.tab{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;min-height:36px;font:600 13px Inter,system-ui,sans-serif;color:var(--soft)}
+.tab b{font-weight:700;margin-left:4px;opacity:.8}
+.tab:disabled{opacity:.4}
+.tab.l.on{background:var(--goldbg);border-color:var(--gold);color:var(--ink)}
+.tab.t.on{background:light-dark(#e3ecfb,#1d2c48);border-color:light-dark(#3c6fd1,#8fb4ff);color:var(--ink)}
+.refs[hidden]{display:none}
+.refs.t .chip{border-bottom-color:light-dark(#3c6fd1,#8fb4ff)}
+.refs.t .chip[aria-expanded=true]{background:light-dark(#e3ecfb,#1d2c48)}
+.panel .ref.t{background:light-dark(#eef3fc,#1a2640)}
+.refs{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;line-height:1.9}
 .refs .rl{font-size:12px;color:var(--soft);margin-right:4px}
-.refs i{color:var(--line);font-style:normal}
+.refs i{display:none}
 .chip{border:0;background:none;padding:1px 2px;border-radius:4px;font:italic 700 calc(var(--fs)*.8)/1.5 "Noto Serif",Georgia,serif;color:var(--ink);white-space:nowrap;border-bottom:2px dotted color-mix(in srgb,var(--gold) 70%,transparent)}
 .chip[aria-expanded=true]{background:var(--goldbg);border-bottom-color:transparent}
 .refs .rl{font-style:normal}
@@ -205,7 +215,7 @@ async function get(kind,code){
   let r=await fetch(`data/${kind}/${code}.json`); if(!r.ok)throw new Error(r.status);
   let d=await r.json();
   if(kind==='darby'&&Array.isArray(d)){ // ancien format resté en mémoire : on recharge la version à jour
-    try{const r2=await fetch(`data/${kind}/${code}.json?v=${Date.now()}`,{cache:'reload'});const d2=await r2.json();if(!Array.isArray(d2)){d=d2;const c=await caches.open('bda-data-v3');c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d2),{headers:{'Content-Type':'application/json'}}))}}catch(e){}
+    try{const r2=await fetch(`data/${kind}/${code}.json?v=${Date.now()}`,{cache:'reload'});const d2=await r2.json();if(!Array.isArray(d2)){d=d2;const c=await caches.open('bda-data-v4');c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d2),{headers:{'Content-Type':'application/json'}}))}}catch(e){}
     if(Array.isArray(d))d={t:d,p:[]};
   }
   return cache[k]=d;
@@ -258,7 +268,7 @@ function rLine(segs,id,eq){
     else o+=`<span>${esc(g[0])}</span>`});
   return `<div class="pr" data-id="${id}">${o}${eq?` <span class="deq" title="Numérotation de Darby pour ces versets">[Darby : ${esc(eq)}]</span>`:''}<div class="pout"></div></div>`;
 }
-async function refCard(lab,code,list,how){
+async function refCard(lab,code,list,how,src){
   let L; try{L=await get('lsg',code)}catch(e){return `<div class="ref"><h3>${esc(lab)}</h3><p>Texte non disponible hors connexion pour ce livre.</p></div>`}
   const many=list.length>1;
   const body=list.map(([c,n],j)=>{
@@ -266,7 +276,7 @@ async function refCard(lab,code,list,how){
     const num=many?`<sup>${(j&&c!==p[0])||(many&&list[list.length-1][0]!==list[0][0]&&j===0)?c+':':''}${n}</sup>`:'';
     return (j?(gap?' … ':' '):'')+num+esc(t)}).join('');
   const nt=how?`<div class="info">${how==='numérotation'?`Numérotation ajustée : texte de ${esc(book(code).a)} ${list[0][0]}:${list[0][1]}${list.length>1?'-'+list[list.length-1][1]:''} dans la Segond`:how.startsWith('corrigé:')?`Référence corrigée : la source porte une faute de frappe, texte de ${esc(how.slice(8))}`:'Verset du même chapitre'}</div>`:'';
-  return `<div class="ref"><h3>${esc(lab)}<span>Segond 1910</span></h3>${nt}<p>${body}</p><button class="go" data-go="${code},${list[0][0]},${list[0][1]}">Aller au passage ›</button></div>`;
+  return `<div class="ref${src==="t"?" t":""}"><h3>${esc(lab)}<span>${src==="t"?"TSK · texte Segond 1910":"Segond 1910"}</span></h3>${nt}<p>${body}</p><button class="go" data-go="${code},${list[0][0]},${list[0][1]}">Aller au passage ›</button></div>`;
 }
 async function togglePanel(n){
   const b=pos.b,c=pos.c,R=main._R,v=document.getElementById('v'+n),box=wide()?$('#side'):document.getElementById('p'+n);
@@ -278,7 +288,12 @@ async function togglePanel(n){
   const act=(a,t,on)=>`<button class="pa${on?' on':''}" data-act="${a}" aria-label="${t}"><svg viewBox="0 0 24 24">${IC[a]}</svg><span>${t}</span></button>`;
   const cur=marks[k]===true?'jaune':marks[k];
   box.innerHTML=`<div class="panel">
-  <div class="refs">${refs.length?`<span class="rl">Références</span>`+refs.map((r,i)=>`<button class="chip" aria-expanded="false" data-i="${i}">${esc(r[0])}</button>`).join('<i aria-hidden="true">·</i>'):'<span class="rl">Pas de référence dans la Segond 1910</span>'}</div>
+  ${(()=>{const T=(R.t&&R.t[`${c}:${n}`])||[];const tl=T.map(([bi,cc,ns])=>`${B[bi].l} ${cc}:${ranges(ns)}`);
+    if(!refs.length&&!T.length)return '<div class="refs"><span class="rl">Pas de référence pour ce verset</span></div>';
+    const first=refs.length?'l':'t';
+    return `<div class="tabs2" role="tablist"><button class="tab l${first==='l'?' on':''}" data-tab="l" role="tab" ${refs.length?'':'disabled'}>Segond 1910 <b>${refs.length}</b></button><button class="tab t${first==='t'?' on':''}" data-tab="t" role="tab" ${T.length?'':'disabled'}>TSK <b>${T.length}</b></button></div>
+    <div class="refs l" data-pane="l" ${first==='l'?'':'hidden'}>${refs.map((r,i)=>`<button class="chip" aria-expanded="false" data-s="l" data-i="${i}">${esc(r[0])}</button>`).join('<i aria-hidden="true">·</i>')}</div>
+    <div class="refs t" data-pane="t" ${first==='t'?'':'hidden'}>${tl.map((l,i)=>`<button class="chip" aria-expanded="false" data-s="t" data-i="${i}">${esc(l)}</button>`).join('<i aria-hidden="true">·</i>')}</div>`})()}
   <div class="out"></div>
   <div class="dots">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
   <div class="acts">${act('share','Partager')}${act('select','Plusieurs')}${act('listen','Écouter')}${act('grid','Grille',!!tags[k])}${act('note','Note',!!notes[k])}</div>
@@ -305,7 +320,10 @@ function jump(b,c,v,fromLsg){
 $('#app').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){const [b,c,v]=g.dataset.go.split(',');jump(b,+c,+v,true);return}
   const pc=e.target.closest('.pchip');if(pc){const box=pc.closest('.pr'),s=main._R.m[+box.dataset.id][1][+pc.dataset.i];toggleIn(box,pc,'.pout',refCard(s[1],s[2],s[3],s[4]));return}
-  const ch=e.target.closest('.chip');if(ch){const box=ch.closest('.panel'),r=main._R.r[`${pos.c}:${open}`][+ch.dataset.i];toggleIn(box,ch,'.out',refCard(r[0],r[1],r[2],r[3]));return}
+  const tab=e.target.closest('.tab');if(tab){const pn=tab.closest('.panel');pn.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===tab));pn.querySelectorAll('[data-pane]').forEach(x=>x.hidden=x.dataset.pane!==tab.dataset.tab);pn.querySelector('.out').innerHTML='';pn.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-expanded','false'));return}
+  const ch=e.target.closest('.chip');if(ch){const box=ch.closest('.panel'),k=`${pos.c}:${open}`;
+    if(ch.dataset.s==='t'){const [bi,cc,ns]=main._R.t[k][+ch.dataset.i];toggleIn(box,ch,'.out',refCard(`${B[bi].l} ${cc}:${ranges(ns)}`,B[bi].c,ns.map(n=>[cc,n]),null,'t'));return}
+    const r=main._R.r[k][+ch.dataset.i];toggleIn(box,ch,'.out',refCard(r[0],r[1],r[2],r[3]));return}
   const sw=e.target.closest('[data-color]');if(sw){const k=sw.closest('[data-k]').dataset.k,vEl=document.getElementById('v'+open),cn=sw.dataset.color;
     if(cn&&marks[k]!==cn)marks[k]=cn;else delete marks[k];
     if(marks[k])vEl.dataset.mk=marks[k];else delete vEl.dataset.mk;
@@ -404,13 +422,13 @@ $('#menuB').addEventListener('click',async e=>{
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div class="sec">Taille du texte</div><div class="row">${[['m','Petite'],['','Normale'],['l','Grande'],['xl','Très grande']].map(([s,n])=>`<button class="tb" data-size="${s}" aria-pressed="${cfg.size===s}">${n}</button>`).join('')}</div>
     <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?TTS.getVoices().filter(v=>/^fr/i.test(v.lang)).map(v=>`<option ${cfg.voice===v.name?"selected":""}>${esc(v.name)}</option>`).join("")||"<option>Voix par défaut du téléphone</option>":"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
-    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline3',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div>`}
+    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline4',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
     B2.innerHTML=back+`<p class="info">Vos notes, surlignages et votre grille sont gardés sur ce téléphone. Faites une sauvegarde de temps en temps (par exemple pour changer de téléphone).</p><div class="row"><button class="btn" data-exp>Télécharger ma sauvegarde</button><label class="btn alt" style="display:inline-grid;place-items:center">Restaurer une sauvegarde<input type="file" accept=".json,application/json" data-imp hidden></label></div>`}
   if(w==='about'){$('#menuT').textContent='À propos';
     B2.innerHTML=back+`<div class="about"><p><b>Bible du Dr Arkad.</b></p><ul>
     <li><b>Texte</b> : traduction J.N. Darby (1885), domaine public.</li>
-    <li><b>Titres des sections, références des sections et des versets</b> : Bible Segond 1910 à parallèles, domaine public. Elles sont reproduites telles quelles, avec leurs parenthèses, sans ajout.</li>
+    <li><b>Titres des sections, références des sections et des versets (onglet or « Segond 1910 »)</b> : Bible Segond 1910 à parallèles, domaine public, reproduites telles quelles.</li><li><b>Onglet bleu « TSK »</b> : Treasury of Scripture Knowledge (1830, domaine public), environ 430 000 renvois, via OpenBible.info (licence CC BY). Toutes les références sont données, sauf celles que la communauté a rejetées. Classées de Genèse à Apocalypse.</li>
     <li><b>Texte des références</b> : Segond 1910, pour correspondre exactement à sa numérotation. Là où Darby et Segond numérotent autrement (Joël, Malachie, Job, Daniel…), l’application fait la correspondance quand vous allez au passage.</li>
     <li><b>Numéros des versets</b> : toujours en or. Touchez un verset pour voir ses références dans la Segond (s’il en a).</li>
     <li><b>Mots en italique gris</b> : mots ajoutés par Darby pour la clarté, absents de l’original.</li>
@@ -432,12 +450,12 @@ document.addEventListener('click',e=>{
 /* ---------- hors connexion ---------- */
 async function offline(force){
   if(!('caches' in window))return;
-  if(store.get('offline3',false)&&!force)return;
+  if(store.get('offline4',false)&&!force)return;
   const kinds=['darby','lsg','ref'],tot=kinds.reduce((a,k)=>a+((BUNDLES&&BUNDLES[k])||4e6),0),got={};
   const show=(t,pct)=>{$('#dltxt').textContent=t;$('#dlbar').style.width=pct+'%';const di=$('#dlInfo');if(di)di.textContent=t};
   $('#dl').classList.add('on');show('Enregistrement de la Bible pour l’usage hors connexion : 0 %',0);
   try{
-    const c=await caches.open('bda-data-v3');
+    const c=await caches.open('bda-data-v4');
     await Promise.all(kinds.map(async k=>{
       const r=await fetch(`data/all-${k}.json`,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);
       const rd=r.body.getReader(),parts=[];got[k]=0;
@@ -446,9 +464,9 @@ async function offline(force){
       const all=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
       await Promise.all(Object.entries(all).map(([code,d])=>{cache[k+code]=d;return c.put(new URL(`data/${k}/${code}.json`,location.href).href,new Response(JSON.stringify(d),{headers:{'Content-Type':'application/json'}}))}));
     }));
-    store.set('offline3',true);show('Toute la Bible est enregistrée : elle marche maintenant sans connexion.',100);
+    store.set('offline4',true);show('Toute la Bible est enregistrée : elle marche maintenant sans connexion.',100);
     setTimeout(()=>$('#dl').classList.remove('on'),4000);
-  }catch(e){store.set('offline3',false);show('Téléchargement interrompu : reconnectez-vous, puis Menu › Réglages › Vérifier / télécharger.',0);setTimeout(()=>$('#dl').classList.remove('on'),9000)}
+  }catch(e){store.set('offline4',false);show('Téléchargement interrompu : reconnectez-vous, puis Menu › Réglages › Vérifier / télécharger.',0);setTimeout(()=>$('#dl').classList.remove('on'),9000)}
 }
 
 /* ---------- abréviations pour le partage ---------- */
