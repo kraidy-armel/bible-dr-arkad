@@ -69,13 +69,29 @@ h2+.pr{margin-top:.1em}
 .v .ni{font:12px Inter,sans-serif;color:var(--gold);margin-left:4px}
 .v .ls{display:block;font:calc(var(--fs)*.8)/1.55 Inter,system-ui,sans-serif;text-align:left;color:var(--soft);margin:2px 0 4px;padding-left:10px;border-left:2px solid var(--line)}
 .add{font-style:italic;color:var(--soft)}
-.panel{font-size:16px;line-height:1.5;text-align:left;margin:8px 0 14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:4px 10px 10px 4px;font-family:Inter,system-ui,sans-serif}
+.panel{font-size:15px;line-height:1.5;text-align:left;margin:10px 0 16px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-family:Inter,system-ui,sans-serif;box-shadow:0 6px 20px -14px rgba(28,42,68,.45)}
+.refs{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;line-height:1.9}
+.refs .rl{font-size:12px;color:var(--soft);margin-right:4px}
+.refs i{color:var(--line);font-style:normal}
+.chip{border:0;background:none;padding:2px 3px;border-radius:6px;font:600 14.5px Inter,system-ui,sans-serif;color:var(--gold);white-space:nowrap}
+.chip[aria-expanded=true]{background:var(--goldbg);color:var(--ink)}
+.dots{display:flex;gap:10px;align-items:center;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.panel .sw{width:24px;height:24px;border-radius:12px;border:1px solid rgba(0,0,0,.08);padding:0}
+.panel .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
+.panel .sw.none{background:transparent;border:1px solid var(--line);color:var(--soft);font-size:11px;line-height:1}
+.acts{display:flex;justify-content:space-between;gap:4px;margin-top:10px}
+.pa{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:6px 2px;border-radius:10px;color:var(--soft);font-size:11.5px;font-weight:500}
+.pa svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pa[data-act=listen] svg{fill:currentColor;stroke:none}
+.pa:active,.pa.on{color:var(--ink);background:var(--goldbg)}
+.more{margin-top:10px}.more[hidden]{display:none}
+.panel .tb{min-height:32px;border-radius:16px;font-size:13px;padding:2px 12px}
+.panel textarea{min-height:70px;border-radius:12px;font-size:15px}
+.panel .ref{border:0;background:var(--goldbg);box-shadow:none;padding:12px 14px 8px;margin-top:8px}
+.panel .ref h3{font-size:14px}
 .lab{font-size:13px;color:var(--soft);margin:2px 0 8px}
 .cmp{font:calc(var(--fs)*.95)/1.65 "Noto Serif",Georgia,serif;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line)}
 .cmp small{font:600 12px Inter,sans-serif;color:var(--gold);display:block}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:18px;min-height:38px;padding:4px 13px;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
-.chip[aria-expanded=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .pout .ref,.out .ref{font-style:normal;font-weight:400}
 .ref{margin-top:10px;padding:14px 16px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
 .ref h3{margin:0 0 8px;font:700 15px Inter,system-ui,sans-serif;color:var(--ink);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -256,12 +272,18 @@ async function togglePanel(n){
   if(open){const o=open;document.getElementById('v'+o)?.classList.remove('on');const ob=document.getElementById('p'+o);if(ob)ob.innerHTML='';sideEmpty();open=null;if(o===n)return}
   v.classList.add('on');open=n;
   const refs=R.r[`${c}:${n}`]||[],k=key(b,c,n);
-  let cmp='';try{const L=await get('lsg',b);const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)cmp=`<div class="cmp"><small>Segond 1910 ${lc!==c||lv!==n?`(${lc}:${lv})`:''}</small>${esc(lt)}</div>`}catch(e){}
-  box.innerHTML=`<div class="panel">${cmp}<div class="lab">${refs.length?`Références de ${esc(label(b,c,n))} (Segond 1910)`:'Pas de référence pour ce verset dans la Segond 1910.'}</div>
-  <div class="chips">${refs.map((r,i)=>`<button class="chip" aria-expanded="false" data-i="${i}">${esc(r[0])}</button>`).join('')}</div><div class="out"></div>
-  <div class="tools"><div class="lab">Surligner</div><div class="row">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" title="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${(marks[k]===true?"jaune":marks[k])===cn}" style="background:${cv}"></button>`).join("")}<button class="tb" data-color="" aria-label="Retirer le surlignage">Aucun</button></div><div class="row"><button class="tb" data-act="select">Sélectionner plusieurs</button><button class="tb" data-act="share">Partager</button><button class="tb" data-act="listen">▶ Écouter d’ici</button></div>
-  <div class="lab">Ma grille</div><div class="row">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div>
-  <div class="lab">Ma note</div><textarea data-note placeholder="Écrivez votre note… (enregistrée sur ce téléphone)">${esc(notes[k]||'')}</textarea></div></div>`;
+  let cmp='';if(false)try{const L=await get('lsg',b);const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)cmp=`<div class="cmp"><small>Segond 1910 ${lc!==c||lv!==n?`(${lc}:${lv})`:''}</small>${esc(lt)}</div>`}catch(e){}
+  const IC={share:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/>',select:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',listen:'<path d="M8 5v14l11-7z"/>',grid:'<path d="M4 6h16M4 12h16M4 18h10"/>',note:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
+  const act=(a,t,on)=>`<button class="pa${on?' on':''}" data-act="${a}" aria-label="${t}"><svg viewBox="0 0 24 24">${IC[a]}</svg><span>${t}</span></button>`;
+  const cur=marks[k]===true?'jaune':marks[k];
+  box.innerHTML=`<div class="panel">
+  <div class="refs">${refs.length?`<span class="rl">Références</span>`+refs.map((r,i)=>`<button class="chip" aria-expanded="false" data-i="${i}">${esc(r[0])}</button>`).join('<i aria-hidden="true">·</i>'):'<span class="rl">Pas de référence dans la Segond 1910</span>'}</div>
+  <div class="out"></div>
+  <div class="dots">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
+  <div class="acts">${act('share','Partager')}${act('select','Plusieurs')}${act('listen','Écouter')}${act('grid','Grille',!!tags[k])}${act('note','Note',!!notes[k])}</div>
+  <div class="more" data-more="grid" ${tags[k]?'':'hidden'}><div class="row">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div></div>
+  <div class="more" data-more="note" ${notes[k]?'':'hidden'}><textarea data-note placeholder="Votre note (gardée sur ce téléphone)">${esc(notes[k]||'')}</textarea></div>
+  </div>`;
   box.dataset.k=k;
 }
 const wide=()=>matchMedia('(min-width:1100px)').matches;
@@ -286,7 +308,12 @@ $('#app').addEventListener('click',e=>{
   const sw=e.target.closest('[data-color]');if(sw){const k=sw.closest('[data-k]').dataset.k,vEl=document.getElementById('v'+open),cn=sw.dataset.color;
     if(cn&&marks[k]!==cn)marks[k]=cn;else delete marks[k];
     if(marks[k])vEl.dataset.mk=marks[k];else delete vEl.dataset.mk;
-    sw.closest('.row').querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.color===marks[k]));saveAll();return}
+    sw.closest('.dots').querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.color===marks[k]));saveAll();return}
+  const pa=e.target.closest('.pa');if(pa){const n=open,a=pa.dataset.act;
+    if(a==='share'){shareVerses([n]);return}
+    if(a==='select'){togglePanel(n);startSel(n);return}
+    if(a==='listen'){togglePanel(n);audioStart(n);return}
+    const m=pa.closest('.panel').querySelector(`[data-more="${a}"]`);m.hidden=!m.hidden;pa.classList.toggle('on',!m.hidden);if(a==='note'&&!m.hidden)m.querySelector('textarea').focus();return}
   const tb=e.target.closest('.tb');if(tb){const k=tb.closest('[data-k]').dataset.k,vEl=document.getElementById('v'+open);
     if(tb.dataset.act==='share'){shareVerses([open]);return}
     if(tb.dataset.act==='select'){const n=open;togglePanel(n);startSel(n);return}
