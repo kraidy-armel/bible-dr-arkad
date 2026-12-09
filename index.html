@@ -134,6 +134,27 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .tabs button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:20px;min-height:40px;font-weight:600}
 .tabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pjump{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:-6px 0 16px}
+.pjump button{border:0;border-radius:12px;padding:10px 4px;margin:0;font:700 13px Inter,system-ui,sans-serif;color:var(--c);background:var(--s);box-shadow:inset 0 -3px 0 var(--c)}
+.resume{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:16px;padding:14px 18px;margin:0 0 18px;background:linear-gradient(135deg,#24365a,#121c30);color:#fff;text-align:left}
+.resume span{flex:1;font-size:13px;opacity:.8}.resume b{font:700 18px "Noto Serif",Georgia,serif;color:#f0d68c}.resume i{font-style:normal;font-size:22px;color:#f0d68c}
+.per{--c:#1c2a44;--s:#e8edf6;border-radius:18px;padding:16px 14px 14px;margin:0 0 16px;background:var(--s);border:1px solid color-mix(in srgb,var(--c) 18%,transparent)}
+.per.hist{--c:light-dark(#9a4a1f,#e3a278);--s:light-dark(#fbefe6,#2a1d16)}
+.per.loi{--c:light-dark(#1f4f9a,#8fb4ff);--s:light-dark(#eaf0fb,#17223a)}
+.per.pro{--c:light-dark(#8a1f3d,#f08aa6);--s:light-dark(#fbe9ee,#2c1820)}
+.per.poe{--c:light-dark(#1f7a5a,#7fd6b0);--s:light-dark(#e7f6ef,#14271f)}
+.per header,.chead{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.per header svg,.chead svg{width:42px;height:42px;flex:none;padding:9px;border-radius:12px;background:var(--c);stroke:var(--s);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.per h3,.chead h3{margin:0;font:700 21px/1.15 "Noto Serif",Georgia,serif;color:var(--c)}
+.per header p,.chead p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+.tsm{font-size:11.5px;font-weight:600;color:var(--c);opacity:.85;margin:12px 2px 6px}
+.bks{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
+.bk{display:flex;align-items:baseline;justify-content:space-between;gap:6px;border:0;border-radius:10px;background:var(--card);padding:10px 12px;min-height:44px;text-align:left;box-shadow:inset 3px 0 0 var(--c)}
+.bk .bn{font:600 15px "Noto Serif",Georgia,serif;color:var(--ink)}.bk .bc{font-size:11px;color:var(--soft);white-space:nowrap}
+.bk.cur{background:var(--c)}.bk.cur .bn,.bk.cur .bc{color:var(--s)}
+.chead{padding:14px;border-radius:16px;background:var(--s);margin-bottom:12px}
+.grid.cg button{border-radius:12px;font:600 15px Inter,system-ui,sans-serif}
+.grid.cg.hist button.cur{background:#9a4a1f;border-color:#9a4a1f}.grid.cg.loi button.cur{background:#1f4f9a;border-color:#1f4f9a}.grid.cg.pro button.cur{background:#8a1f3d;border-color:#8a1f3d}.grid.cg.poe button.cur{background:#1f7a5a;border-color:#1f7a5a}
 .sec{font-size:13px;font-weight:600;color:var(--gold);margin:14px 0 6px}
 .srch{display:flex;gap:6px;margin-bottom:10px}
 .srch input{flex:1;height:46px;border:1px solid var(--line);border-radius:23px;background:var(--card);padding:0 16px;font-size:16px}
@@ -355,15 +376,24 @@ function sheet(id){closeSheets();$(id).classList.add('on');history.pushState({sh
 function closeSheets(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'))}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{closeSheets()});
 addEventListener('popstate',()=>closeSheets());
+const PERIODS=[
+ {k:'hist',n:'Histoire',g:'Identité',d:'Ce que le chrétien doit être',at:[5,16],nt:[43,43],ic:'<path d="M5 4h11a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h11"/><path d="M5 4a2 2 0 0 0 0 4h1M19 16a2 2 0 0 1 0 4H8"/>'},
+ {k:'loi',n:'Loi',g:'Volonté',d:'La volonté de Dieu à faire',at:[0,4],nt:[39,42],ic:'<path d="M6 20V8a3 3 0 0 1 6 0v12zM12 20V8a3 3 0 0 1 6 0v12z"/><path d="M8.5 11h1M8.5 14h1M14.5 11h1M14.5 14h1"/>'},
+ {k:'pro',n:'Prophétie',g:'Œuvre',d:'L’œuvre à accomplir',at:[22,38],nt:[65,65],ic:'<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5.8 2.5 2 2.5-1-2.5 0-5 0-7z"/><path d="M8 21h8"/>'},
+ {k:'poe',n:'Poésie',g:'Modèle',d:'Le témoignage à laisser',at:[17,21],nt:[44,64],ic:'<path d="M7 3c-1 5 0 11 5 15 5-4 6-10 5-15"/><path d="M9 6v9M12 5v12M15 6v9"/>'}];
 function showBooks(){
   $('#navT').textContent='Livres';
-  const sect=(t,list)=>`<div class="sec">${t}</div><div class="grid">${list.map(b=>`<button data-b="${b.c}" class="${b.c===pos.b?'cur':''}">${esc(b.n)}</button>`).join('')}</div>`;
-  $('#navB').innerHTML=sect('Ancien Testament',B.slice(0,39))+sect('Nouveau Testament',B.slice(39));
+  const tile=b=>`<button data-b="${b.c}" class="bk${b.c===pos.b?' cur':''}"><span class="bn">${esc(b.n)}</span><span class="bc">${b.ch} ch.</span></button>`;
+  const seg=(lab,[a,z])=>`<div class="tsm">${lab}</div><div class="bks">${B.slice(a,z+1).map(tile).join('')}</div>`;
+  const last=book(pos.b);
+  $('#navB').innerHTML=`<button class="resume" data-c="${pos.b},${pos.c}"><span>Reprendre la lecture</span><b>${esc(last.n)} ${pos.c}</b><i>›</i></button><nav class="pjump">${PERIODS.map(P=>`<button class="per ${P.k}" data-jump="${P.k}">${P.n}</button>`).join('')}</nav>`+
+  PERIODS.map(P=>`<section class="per ${P.k}" id="per-${P.k}"><header><svg viewBox="0 0 24 24" aria-hidden="true">${P.ic}</svg><div><h3>${P.n}</h3><p>${P.g} · ${P.d}</p></div></header>${seg('Ancien Testament',P.at)}${seg('Nouveau Testament',P.nt)}</section>`).join('');
   sheet('#shNav');
 }
 $('#navB').addEventListener('click',e=>{
+  const j=e.target.closest('[data-jump]');if(j){document.getElementById('per-'+j.dataset.jump).scrollIntoView({behavior:'smooth',block:'start'});return}
   const b=e.target.closest('[data-b]');if(b){const bk=book(b.dataset.b);if(bk.ch===1){closeSheets();render(bk.c,1);return}
-    $('#navT').textContent=bk.n;$('#navB').innerHTML=`<button class="tb" id="nbk" style="margin-bottom:12px">‹ Tous les livres</button><div class="grid cg">${Array.from({length:bk.ch},(_,i)=>`<button data-c="${bk.c},${i+1}" class="${bk.c===pos.b&&i+1===pos.c?'cur':''}">${i+1}</button>`).join('')}</div>`;
+    const bi=B.indexOf(bk),P=PERIODS.find(P=>(bi>=P.at[0]&&bi<=P.at[1])||(bi>=P.nt[0]&&bi<=P.nt[1]));$('#navT').textContent=bk.n;$('#navB').innerHTML=`<button class="tb" id="nbk" style="margin-bottom:12px">‹ Tous les livres</button><div class="chead per ${P.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${P.ic}</svg><div><h3>${esc(bk.n)}</h3><p>${P.n} · ${bk.ch} chapitre${bk.ch>1?'s':''}</p></div></div><div class="grid cg ${P.k}">${Array.from({length:bk.ch},(_,i)=>`<button data-c="${bk.c},${i+1}" class="${bk.c===pos.b&&i+1===pos.c?'cur':''}">${i+1}</button>`).join('')}</div>`;
     $('#nbk').onclick=showBooks;return}
   const c=e.target.closest('[data-c]');if(c){const [bb,cc]=c.dataset.c.split(',');closeSheets();render(bb,+cc)}
 });
