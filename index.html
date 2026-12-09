@@ -73,8 +73,9 @@ h2+.pr{margin-top:.1em}
 .refs{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;line-height:1.9}
 .refs .rl{font-size:12px;color:var(--soft);margin-right:4px}
 .refs i{color:var(--line);font-style:normal}
-.chip{border:0;background:none;padding:2px 3px;border-radius:6px;font:600 14.5px Inter,system-ui,sans-serif;color:var(--gold);white-space:nowrap}
-.chip[aria-expanded=true]{background:var(--goldbg);color:var(--ink)}
+.chip{border:0;background:none;padding:1px 2px;border-radius:4px;font:italic 700 calc(var(--fs)*.8)/1.5 "Noto Serif",Georgia,serif;color:var(--ink);white-space:nowrap;border-bottom:2px dotted color-mix(in srgb,var(--gold) 70%,transparent)}
+.chip[aria-expanded=true]{background:var(--goldbg);border-bottom-color:transparent}
+.refs .rl{font-style:normal}
 .dots{display:flex;gap:10px;align-items:center;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
 .panel .sw{width:24px;height:24px;border-radius:12px;border:1px solid rgba(0,0,0,.08);padding:0}
 .panel .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
@@ -88,7 +89,7 @@ h2+.pr{margin-top:.1em}
 .panel .tb{min-height:32px;border-radius:16px;font-size:13px;padding:2px 12px}
 .panel textarea{min-height:70px;border-radius:12px;font-size:15px}
 .panel .ref{border:0;background:var(--goldbg);box-shadow:none;padding:12px 14px 8px;margin-top:8px}
-.panel .ref h3{font-size:14px}
+.panel .ref h3,.pout .ref h3{font:italic 700 calc(var(--fs)*.8) "Noto Serif",Georgia,serif}.ref h3 span{font-style:normal;font-family:Inter,system-ui,sans-serif}
 .lab{font-size:13px;color:var(--soft);margin:2px 0 8px}
 .cmp{font:calc(var(--fs)*.95)/1.65 "Noto Serif",Georgia,serif;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line)}
 .cmp small{font:600 12px Inter,sans-serif;color:var(--gold);display:block}
