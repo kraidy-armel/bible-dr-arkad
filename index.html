@@ -7,8 +7,8 @@
 <meta name="description" content="Bible d'étude hors connexion : texte J.N. Darby, titres et références de la Segond 1910 à parallèles, notes, surlignage et grille d'étude.">
 <meta name="theme-color" content="#1c2a44">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -25,28 +25,35 @@ button{cursor:pointer}
 
 /* barre du haut */
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-.top .in{max-width:760px;margin:0 auto;padding:8px max(4vw,12px);display:flex;align-items:center;gap:6px;font-family:Inter,system-ui,sans-serif}
+.top .in{max-width:1180px;margin:0 auto;padding:8px max(4vw,12px);display:flex;align-items:center;gap:6px;font-family:Inter,system-ui,sans-serif}
 .brand{font-size:11px;font-weight:600;color:var(--gold);display:block;line-height:1}
+.logo{width:40px;height:40px;border-radius:10px;flex:none}
 .where{flex:1;display:flex;flex-direction:column;align-items:flex-start;border:0;background:none;padding:4px 2px;text-align:left}
 .where b{font:700 22px/1.15 "Crimson Pro",Georgia,serif;color:var(--ink)}
 .where b::after{content:" ▾";font-size:14px;color:var(--soft)}
 .ib{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:18px;flex:none}
 .ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dl{max-width:760px;margin:0 auto;padding:0 max(4vw,12px) 6px;font:13px Inter,system-ui,sans-serif;color:var(--soft);display:none}
+.dl{max-width:1180px;margin:0 auto;padding:0 max(4vw,12px) 6px;font:13px Inter,system-ui,sans-serif;color:var(--soft);display:none}
 .dl.on{display:block}
 .dl .bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:4px}.dl .bar i{display:block;height:100%;background:var(--gold);width:0}
 
 /* lecture */
-main{max-width:760px;margin:0 auto;padding:14px max(4vw,14px) 30px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
+main{max-width:760px;width:100%;margin:0 auto;padding:14px max(4vw,14px) 30px}
+#side{display:none}
+@media(min-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 400px;gap:36px;padding:0 28px}main{max-width:720px;padding:22px 0 40px}#side{display:block;position:sticky;top:88px;align-self:start;max-height:calc(100vh - 104px);overflow:auto;padding:22px 0 30px}#side .panel{margin:0}.side-empty{font:15px/1.6 Inter,system-ui,sans-serif;color:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:18px}}
 .back{display:none;margin:0 0 10px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 14px;font:500 14px Inter,system-ui,sans-serif;min-height:40px}
 .back.on{display:inline-block}
 .chap{font:600 13px Inter,system-ui,sans-serif;color:var(--gold);margin:4px 0 2px}
-h2{font-size:1.2em;line-height:1.2;margin:24px 0 4px;font-weight:700}
-.pr{font:italic 600 15px/1.55 Inter,system-ui,sans-serif;color:var(--soft);margin:0 0 12px}
-.pr span{white-space:pre-wrap}
-.pchip{border:0;background:none;font:inherit;color:var(--gold);padding:4px 1px;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold) 40%,transparent);text-underline-offset:3px}
-.pchip[aria-expanded=true]{background:var(--goldbg);border-radius:6px;text-decoration:none}
-.pout{display:block;margin-top:4px;font-style:normal;font-weight:400;color:var(--ink)}
+h2{font-size:1.22em;line-height:1.25;margin:34px 0 6px;font-weight:700;padding-top:14px;border-top:1px solid var(--line)}
+.chap+h2{border-top:0;padding-top:0;margin-top:14px}
+.pr{font:400 14px/1.7 Inter,system-ui,sans-serif;color:var(--soft);margin:22px 0 10px;padding:6px 0 6px 12px;border-left:3px solid var(--gold)}
+h2+.pr{margin-top:4px}
+.pr>span:first-child{font-weight:600;color:var(--ink)}
+.pr>span{white-space:pre-wrap}
+.pchip{border:0;background:none;font:inherit;font-weight:600;color:var(--gold);padding:2px 1px;border-bottom:1px dotted color-mix(in srgb,var(--gold) 60%,transparent);line-height:1.3}
+.pchip[aria-expanded=true]{background:var(--goldbg);border-radius:4px;border-bottom-color:transparent;padding:2px 4px}
+.pout{display:block;margin-top:8px;font-style:normal;font-weight:400;color:var(--ink)}
 .pout:empty{display:none}
 .deq{font-style:normal;font-weight:600;color:var(--navy);background:var(--goldbg);border-radius:4px;padding:1px 5px;white-space:nowrap}
 .v{display:block;padding:3px 8px;margin:0 -8px;border-radius:8px;cursor:pointer}
@@ -60,16 +67,18 @@ h2{font-size:1.2em;line-height:1.2;margin:24px 0 4px;font-weight:700}
 .add{font-style:italic;color:var(--soft)}
 .panel{margin:4px 0 12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:4px 10px 10px 4px;font-family:Inter,system-ui,sans-serif}
 .lab{font-size:13px;color:var(--soft);margin:2px 0 8px}
-.cmp{font:16px/1.55 "Crimson Pro",Georgia,serif;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cmp{font:17px/1.6 "Crimson Pro",Georgia,serif;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line)}
 .cmp small{font:600 12px Inter,sans-serif;color:var(--gold);display:block}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:18px;min-height:36px;padding:4px 12px;font-size:14px;font-weight:500;white-space:nowrap}
-.chip[aria-expanded=true]{background:var(--goldbg);border-color:var(--gold)}
-.ref{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--goldbg)}
-.ref h3{margin:0 0 4px;font:600 14px Inter,system-ui,sans-serif}
-.ref p{margin:0;font:17px/1.6 "Crimson Pro",Georgia,serif;max-height:60vh;overflow:auto}
-.ref p sup{font:600 11px Inter,sans-serif;color:var(--gold);margin-right:3px}
-.go{margin-top:6px;border:0;background:none;color:var(--gold);font:600 13px Inter,sans-serif;padding:6px 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:18px;min-height:38px;padding:4px 13px;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+.chip[aria-expanded=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.ref{margin-top:10px;padding:14px 16px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
+.ref h3{margin:0 0 8px;font:700 15px Inter,system-ui,sans-serif;color:var(--ink);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ref h3 span{font-weight:500;font-size:12px;color:var(--soft)}
+.ref p{margin:0;font:17.5px/1.65 "Crimson Pro",Georgia,serif;color:var(--ink);max-height:55vh;overflow:auto;text-align:left}
+.ref p sup{font:700 10.5px Inter,sans-serif;color:var(--gold);margin:0 3px 0 1px}
+.ref .info{margin:0 0 8px;font-size:12px}
+.go{margin-top:8px;border:0;background:none;color:var(--gold);font:600 13px Inter,sans-serif;padding:6px 0}
 .tools{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 .tb{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:36px;padding:4px 10px;font-size:13px;font-weight:500}
@@ -113,13 +122,14 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 <body>
 <header class="top">
   <div class="in">
+    <img class="logo" src="icons/icon-192.png" alt="">
     <button class="where" id="where" aria-label="Choisir le livre et le chapitre"><span class="brand">Bible du Dr Arkad</span><b id="wtxt">…</b></button>
     <button class="ib" id="bSearch" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
   <div class="dl" id="dl"><span id="dltxt"></span><div class="bar"><i id="dlbar"></i></div></div>
 </header>
-<main id="main"><p class="load">Chargement…</p></main>
+<div class="wrap" id="app"><main id="main"><p class="load">Chargement…</p></main><aside id="side" aria-label="Verset sélectionné"></aside></div>
 
 <section class="sheet" id="shNav" aria-label="Livres">
   <div class="sh"><h2 id="navT">Livres</h2><button class="ib" data-close aria-label="Fermer">✕</button></div>
@@ -185,7 +195,7 @@ async function render(b,c,opts={}){
   });
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
-  main.innerHTML=h;
+  main.innerHTML=h;sideEmpty();
   $('#prev').onclick=()=>{if(prev){render(...prev);scrollTo(0,0)}};
   $('#next').onclick=()=>{if(next){render(...next);scrollTo(0,0)}};
   $('#back').onclick=()=>{const p=backStack.pop();render(p.b,p.c,{v:p.v})};
@@ -203,12 +213,12 @@ async function refCard(lab,code,list,how){
     const p=list[j-1],gap=j&&(c!==p[0]||n!==p[1]+1),t=(L[c-1]&&L[c-1][n-1])||'';
     const num=many?`<sup>${(j&&c!==p[0])||(many&&list[list.length-1][0]!==list[0][0]&&j===0)?c+':':''}${n}</sup>`:'';
     return (j?(gap?' … ':' '):'')+num+esc(t)}).join('');
-  const nt=how?`<div class="info" style="margin:0 0 4px;font-size:12px">${how==='numérotation'?`Numérotation ajustée : texte de ${esc(book(code).a)} ${list[0][0]}:${list[0][1]}${list.length>1?'-'+list[list.length-1][1]:''} dans la Segond`:how.startsWith('corrigé:')?`Référence corrigée : la source porte une faute de frappe, texte de ${esc(how.slice(8))}`:'Verset du même chapitre'}</div>`:'';
-  return `<div class="ref"><h3>${esc(lab)} <span style="font-weight:400;color:var(--soft)">· Segond 1910</span></h3>${nt}<p>${body}</p><button class="go" data-go="${code},${list[0][0]},${list[0][1]}">Aller au passage ›</button></div>`;
+  const nt=how?`<div class="info">${how==='numérotation'?`Numérotation ajustée : texte de ${esc(book(code).a)} ${list[0][0]}:${list[0][1]}${list.length>1?'-'+list[list.length-1][1]:''} dans la Segond`:how.startsWith('corrigé:')?`Référence corrigée : la source porte une faute de frappe, texte de ${esc(how.slice(8))}`:'Verset du même chapitre'}</div>`:'';
+  return `<div class="ref"><h3>${esc(lab)}<span>Segond 1910</span></h3>${nt}<p>${body}</p><button class="go" data-go="${code},${list[0][0]},${list[0][1]}">Aller au passage ›</button></div>`;
 }
 async function togglePanel(n){
-  const b=pos.b,c=pos.c,R=main._R,v=document.getElementById('v'+n),box=document.getElementById('p'+n);
-  if(open){const o=open;document.getElementById('v'+o)?.classList.remove('on');const ob=document.getElementById('p'+o);if(ob)ob.innerHTML='';open=null;if(o===n)return}
+  const b=pos.b,c=pos.c,R=main._R,v=document.getElementById('v'+n),box=wide()?$('#side'):document.getElementById('p'+n);
+  if(open){const o=open;document.getElementById('v'+o)?.classList.remove('on');const ob=document.getElementById('p'+o);if(ob)ob.innerHTML='';sideEmpty();open=null;if(o===n)return}
   v.classList.add('on');open=n;
   const refs=R.r[`${c}:${n}`]||[],k=key(b,c,n);
   let cmp='';try{const L=await get('lsg',b);const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)cmp=`<div class="cmp"><small>Segond 1910 ${lc!==c||lv!==n?`(${lc}:${lv})`:''}</small>${esc(lt)}</div>`}catch(e){}
@@ -219,6 +229,8 @@ async function togglePanel(n){
   <div class="lab">Ma note</div><textarea data-note placeholder="Écrivez votre note… (enregistrée sur ce téléphone)">${esc(notes[k]||'')}</textarea></div></div>`;
   box.dataset.k=k;
 }
+const wide=()=>matchMedia('(min-width:1100px)').matches;
+function sideEmpty(){const s=$('#side');s.innerHTML='<div class="side-empty">Touchez un verset pour afficher ici la Segond 1910, ses références, votre grille et votre note.</div>';delete s.dataset.k}
 function toggleIn(container,btn,sel,htmlP){
   const out=container.querySelector(sel),was=btn.getAttribute('aria-expanded')==='true';
   container.querySelectorAll('[aria-expanded]').forEach(x=>x.setAttribute('aria-expanded','false'));
@@ -232,7 +244,7 @@ function jump(b,c,v,fromLsg){
   const [dc,dv]=fromLsg?l2d(b,c,v):[c,v];
   closeSheets();render(b,dc,{v:dv});
 }
-main.addEventListener('click',e=>{
+$('#app').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){const [b,c,v]=g.dataset.go.split(',');jump(b,+c,+v,true);return}
   const pc=e.target.closest('.pchip');if(pc){const box=pc.closest('.pr'),s=main._R.m[+box.dataset.id][1][+pc.dataset.i];toggleIn(box,pc,'.pout',refCard(s[1],s[2],s[3],s[4]));return}
   const ch=e.target.closest('.chip');if(ch){const box=ch.closest('.panel'),r=main._R.r[`${pos.c}:${open}`][+ch.dataset.i];toggleIn(box,ch,'.out',refCard(r[0],r[1],r[2],r[3]));return}
@@ -246,7 +258,7 @@ main.addEventListener('click',e=>{
   if(e.target.closest('.panel'))return;
   const v=e.target.closest('.v');if(v)togglePanel(+v.dataset.v);
 });
-main.addEventListener('input',e=>{const t=e.target.closest('[data-note]');if(!t)return;const k=t.closest('[data-k]').dataset.k;
+$('#app').addEventListener('input',e=>{const t=e.target.closest('[data-note]');if(!t)return;const k=t.closest('[data-k]').dataset.k;
   if(t.value.trim())notes[k]=t.value;else delete notes[k];
   const vEl=document.getElementById('v'+open);let ni=vEl.querySelector('.ni');if(notes[k]&&!ni){ni=document.createElement('span');ni.className='ni';ni.textContent='✎';vEl.querySelector('.t').after(ni)}else if(!notes[k])ni?.remove();
   clearTimeout(t._s);t._s=setTimeout(saveAll,400)});

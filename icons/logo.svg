@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24365a"/>
+      <stop offset="1" stop-color="#121c30"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0d68c"/>
+      <stop offset=".55" stop-color="#c9a24b"/>
+      <stop offset="1" stop-color="#9a7424"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#efe4cc"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".5">
+      <stop offset="0" stop-color="#f0d68c" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#f0d68c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="200" r="170" fill="url(#glow)"/>
+  <!-- rayons -->
+  <g stroke="url(#gold)" stroke-width="6" stroke-linecap="round" opacity=".7">
+    <path d="M256 70 V48"/><path d="M196 86 L184 66"/><path d="M316 86 L328 66"/>
+    <path d="M152 124 L134 110"/><path d="M360 124 L378 110"/>
+  </g>
+  <!-- croix -->
+  <path d="M244 92 h24 v52 h40 v24 h-40 v84 h-24 v-84 h-40 v-24 h40 z" fill="url(#gold)"/>
+  <!-- livre ouvert -->
+  <path d="M256 300 C214 270 152 262 92 274 V412 C152 400 214 408 256 438 Z" fill="url(#page)"/>
+  <path d="M256 300 C298 270 360 262 420 274 V412 C360 400 298 408 256 438 Z" fill="url(#page)"/>
+  <path d="M256 300 V438" stroke="#c9a24b" stroke-width="5"/>
+  <path d="M86 268 V420 C150 406 212 414 256 446 C300 414 362 406 426 420 V268" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
+  <!-- lignes du texte -->
+  <g stroke="#c9a24b" stroke-width="6" stroke-linecap="round" opacity=".75">
+    <path d="M118 306 C160 298 200 302 232 318"/><path d="M118 336 C160 328 200 332 232 348"/><path d="M118 366 C160 358 200 362 232 378"/>
+    <path d="M280 318 C312 302 352 298 394 306"/><path d="M280 348 C312 332 352 328 394 336"/><path d="M280 378 C312 362 352 358 394 366"/>
+  </g>
+</svg>
