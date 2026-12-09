@@ -120,6 +120,18 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .about p,.about li{font-size:15px;line-height:1.6}
 .btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:10px;min-height:44px;padding:6px 16px;font-weight:600;font-size:15px}
 .btn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+.v.sel{background:light-dark(#dfe8f7,#24324d);outline:2px solid #3c6fd1;outline-offset:1px;border-radius:4px}
+.v.reading{background:light-dark(#ffe9a6,#5a4b16);border-radius:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy);color:#fff;font-family:Inter,system-ui,sans-serif;padding:10px max(4vw,12px) calc(10px + env(safe-area-inset-bottom));display:none;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+.bar.on{display:block}
+.bar .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
+.bar .t{flex:1 1 100%;font-size:13px;line-height:1.3;display:flex;gap:8px;align-items:baseline}.bar .t b{font-size:15px}.bar .t span{opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{flex:1}#aStop,#sCancel{flex:0 0 44px;padding:0}
+@media(min-width:700px){.bar .t{flex:1 1 auto}.bar button{flex:0 0 auto}}
+.bar button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:22px;min-width:44px;min-height:44px;padding:0 12px;font-size:15px;font-weight:600}
+.bar button.pri{background:#c9a24b;border-color:#c9a24b;color:#1c2a44}
+#selBar{bottom:0}
+body.has-bar main{padding-bottom:120px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;font:14px Inter,sans-serif;padding:10px 16px;border-radius:20px;z-index:60;display:none}
 .toast.on{display:block}
 </style>
@@ -129,6 +141,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
   <div class="in">
     <img class="logo" src="icons/mark-192.png" alt="">
     <button class="where" id="where" aria-label="Choisir le livre et le chapitre"><span class="brand">Bible du Dr Arkad</span><b id="wtxt">…</b></button>
+    <button class="ib" id="bPlay" aria-label="Écouter le chapitre"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></button>
     <button class="ib" id="bSearch" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
@@ -153,6 +166,8 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
   <div class="sb" id="menuB"></div>
 </section>
 <div class="toast" id="toast"></div>
+<div class="bar" id="selBar" role="region" aria-label="Sélection"><div class="in"><div class="t"><b id="selRef"></b><span id="selN"></span></div><button class="pri" id="sShare">Partager</button><button id="sCopy">Copier</button><button id="sMark">Surligner</button><button id="sCancel" aria-label="Annuler la sélection">✕</button></div></div>
+<div class="bar" id="audBar" role="region" aria-label="Lecture audio"><div class="in"><div class="t"><b id="audRef">Lecture</b><span id="audInfo">Voix du téléphone</span></div><button id="aPrev" aria-label="Verset précédent">⏮</button><button class="pri" id="aPlay" aria-label="Pause">❚❚</button><button id="aNext" aria-label="Verset suivant">⏭</button><button id="aSpeed" aria-label="Vitesse">1×</button><button id="aStop" aria-label="Arrêter">✕</button></div></div>
 
 <script>
 {
@@ -210,9 +225,9 @@ async function render(b,c,opts={}){
   close();
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
-  main.innerHTML=h;sideEmpty();
-  $('#prev').onclick=()=>{if(prev){render(...prev);scrollTo(0,0)}};
-  $('#next').onclick=()=>{if(next){render(...next);scrollTo(0,0)}};
+  main.innerHTML=h;sideEmpty();if(SEL)endSel();
+  $('#prev').onclick=()=>{if(prev){audioStop();render(...prev);scrollTo(0,0)}};
+  $('#next').onclick=()=>{if(next){audioStop();render(...next);scrollTo(0,0)}};
   $('#back').onclick=()=>{const p=backStack.pop();render(p.b,p.c,{v:p.v})};
   main._R=R;
   if(opts.v){const el=document.getElementById('v'+opts.v);if(el){el.scrollIntoView({block:'center'});if(opts.openPanel)togglePanel(opts.v);else{el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)}}}
@@ -244,7 +259,7 @@ async function togglePanel(n){
   let cmp='';try{const L=await get('lsg',b);const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)cmp=`<div class="cmp"><small>Segond 1910 ${lc!==c||lv!==n?`(${lc}:${lv})`:''}</small>${esc(lt)}</div>`}catch(e){}
   box.innerHTML=`<div class="panel">${cmp}<div class="lab">${refs.length?`Références de ${esc(label(b,c,n))} (Segond 1910)`:'Pas de référence pour ce verset dans la Segond 1910.'}</div>
   <div class="chips">${refs.map((r,i)=>`<button class="chip" aria-expanded="false" data-i="${i}">${esc(r[0])}</button>`).join('')}</div><div class="out"></div>
-  <div class="tools"><div class="lab">Surligner</div><div class="row">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" title="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${(marks[k]===true?"jaune":marks[k])===cn}" style="background:${cv}"></button>`).join("")}<button class="tb" data-color="" aria-label="Retirer le surlignage">Aucun</button><button class="tb" data-act="copy">Copier</button></div>
+  <div class="tools"><div class="lab">Surligner</div><div class="row">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" title="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${(marks[k]===true?"jaune":marks[k])===cn}" style="background:${cv}"></button>`).join("")}<button class="tb" data-color="" aria-label="Retirer le surlignage">Aucun</button></div><div class="row"><button class="tb" data-act="select">Sélectionner plusieurs</button><button class="tb" data-act="share">Partager</button><button class="tb" data-act="listen">▶ Écouter d’ici</button></div>
   <div class="lab">Ma grille</div><div class="row">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div>
   <div class="lab">Ma note</div><textarea data-note placeholder="Écrivez votre note… (enregistrée sur ce téléphone)">${esc(notes[k]||'')}</textarea></div></div>`;
   box.dataset.k=k;
@@ -273,13 +288,15 @@ $('#app').addEventListener('click',e=>{
     if(marks[k])vEl.dataset.mk=marks[k];else delete vEl.dataset.mk;
     sw.closest('.row').querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.color===marks[k]));saveAll();return}
   const tb=e.target.closest('.tb');if(tb){const k=tb.closest('[data-k]').dataset.k,vEl=document.getElementById('v'+open);
-    if(tb.dataset.act==='copy'){const t=vEl.querySelector('.t').textContent+' ('+label(pos.b,pos.c,open)+', Darby)';navigator.clipboard?.writeText(t).then(()=>toast('Verset copié'),()=>toast('Copie impossible'))}
+    if(tb.dataset.act==='share'){shareVerses([open]);return}
+    if(tb.dataset.act==='select'){const n=open;togglePanel(n);startSel(n);return}
+    if(tb.dataset.act==='listen'){const n=open;togglePanel(n);audioStart(n);return}
     else if(tb.dataset.tag){const g=tb.dataset.tag;tags[k]=tags[k]===g?undefined:g;if(!tags[k])delete tags[k];
       tb.parentNode.querySelectorAll('[data-tag]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tag===tags[k]));
       let tEl=vEl.querySelector('.tag');if(tags[k]){if(!tEl){tEl=document.createElement('span');tEl.className='tag';vEl.querySelector('sup').after(tEl)}tEl.textContent=tags[k]==='O'?'Œ':tags[k]}else tEl?.remove()}
     saveAll();return}
   if(e.target.closest('.panel'))return;
-  const v=e.target.closest('.v');if(v)togglePanel(+v.dataset.v);
+  const v=e.target.closest('.v');if(v){if(SEL)toggleSel(+v.dataset.v);else togglePanel(+v.dataset.v)}
 });
 $('#app').addEventListener('input',e=>{const t=e.target.closest('[data-note]');if(!t)return;const k=t.closest('[data-k]').dataset.k;
   if(t.value.trim())notes[k]=t.value;else delete notes[k];
@@ -358,7 +375,7 @@ $('#menuB').addEventListener('click',async e=>{
     B2.innerHTML=back+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,k=>`<span style="display:block;font:14px/1.5 Inter,sans-serif;color:var(--soft);margin-top:4px">✎ ${esc(notes[k])}</span>`)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)}
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div class="sec">Taille du texte</div><div class="row">${[['m','Petite'],['','Normale'],['l','Grande'],['xl','Très grande']].map(([s,n])=>`<button class="tb" data-size="${s}" aria-pressed="${cfg.size===s}">${n}</button>`).join('')}</div>
-    <div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
+    <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?TTS.getVoices().filter(v=>/^fr/i.test(v.lang)).map(v=>`<option ${cfg.voice===v.name?"selected":""}>${esc(v.name)}</option>`).join("")||"<option>Voix par défaut du téléphone</option>":"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
     <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline3',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
     B2.innerHTML=back+`<p class="info">Vos notes, surlignages et votre grille sont gardés sur ce téléphone. Faites une sauvegarde de temps en temps (par exemple pour changer de téléphone).</p><div class="row"><button class="btn" data-exp>Télécharger ma sauvegarde</button><label class="btn alt" style="display:inline-grid;place-items:center">Restaurer une sauvegarde<input type="file" accept=".json,application/json" data-imp hidden></label></div>`}
@@ -373,6 +390,7 @@ $('#menuB').addEventListener('click',async e=>{
     <li><b>[Darby : 3:1-5]</b> : après une ligne de péricope, indique les numéros de Darby quand ils diffèrent de ceux de la Segond.</li><li><b>Numérotation ajustée</b> : quelques références de la Segond suivent une autre numérotation (par ex. Jon 1:17 = Jon 2:1). L’application affiche le bon texte et le signale.</li><li><b>Référence corrigée</b> : 38 références de la Segond numérique portaient une faute de frappe évidente (par ex. « Mc 18:3 » au lieu de « Mt 18:3 »). Elles ont été corrigées et le signalent quand on les ouvre. Les 6 cas douteux restent en texte simple, non cliquable.</li></ul></div>`}
 });
 $('#menuB').addEventListener('change',e=>{
+  if(e.target.id==='voiceSel'){cfg.voice=e.target.value;store.set('cfg',cfg);toast('Voix enregistrée');return}
   const f=e.target.closest('[data-imp]');if(!f||!f.files[0])return;
   f.files[0].text().then(t=>{const d=JSON.parse(t);notes={...notes,...(d.notes||{})};marks={...marks,...(d.marks||{})};tags={...tags,...(d.tags||{})};saveAll();toast('Sauvegarde restaurée');render(pos.b,pos.c)}).catch(()=>toast('Fichier illisible'));
 });
@@ -404,6 +422,77 @@ async function offline(force){
     setTimeout(()=>$('#dl').classList.remove('on'),4000);
   }catch(e){store.set('offline3',false);show('Téléchargement interrompu : reconnectez-vous, puis Menu › Réglages › Vérifier / télécharger.',0);setTimeout(()=>$('#dl').classList.remove('on'),9000)}
 }
+
+/* ---------- abréviations pour le partage ---------- */
+const SH="Gen. Exo. Lév. Nomb. Deut. Jos. Jug. Ruth 1 Sam. 2 Sam. 1 Rois 2 Rois 1 Chr. 2 Chr. Esd. Néh. Esth. Job Ps. Prov. Eccl. Cant. Ésa. Jér. Lam. Ézé. Dan. Osée Joël Amos Abd. Jon. Mich. Nah. Hab. Soph. Agg. Zach. Mal. Matt. Marc Luc Jean Act. Rom. 1 Cor. 2 Cor. Gal. Éph. Phil. Col. 1 Thes. 2 Thes. 1 Tim. 2 Tim. Tite Philé. Héb. Jacq. 1 Pi. 2 Pi. 1 Jn 2 Jn 3 Jn Jude Apoc.".match(/([1-3] )?\S+/g);
+const shortName=b=>SH[B.indexOf(book(b))]||book(b).a;
+const ranges=ns=>{ns=[...ns].sort((a,b)=>a-b);const r=[];for(const n of ns){const l=r[r.length-1];if(l&&n===l[1]+1)l[1]=n;else r.push([n,n])}return r.map(([a,z])=>a===z?a:a+'-'+z).join(', ')};
+const plainV=t=>t.replace(/[\[\]✶]/g,'');
+async function shareVerses(ns){
+  const D=await get('darby',pos.b);ns=[...ns].sort((a,b)=>a-b);
+  const head=`${shortName(pos.b)} ${pos.c}:${ranges(ns)}`;
+  const body=ns.map(n=>(ns.length>1?n+' ':'')+plainV(D.t[pos.c-1][n-1])).join('\n');
+  const text=`*${head}*\n${body}\n\n— Bible du Dr Arkad`;
+  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);toast('Copié : collez-le dans WhatsApp')}catch(e){toast('Partage impossible sur cet appareil')}
+}
+/* ---------- sélection de plusieurs versets ---------- */
+let SEL=null;
+function startSel(n){SEL=new Set();document.body.classList.add('has-bar');$('#selBar').classList.add('on');toggleSel(n)}
+function endSel(){if(SEL)SEL.forEach(n=>document.getElementById('v'+n)?.classList.remove('sel'));SEL=null;$('#selBar').classList.remove('on');if(!$('#audBar').classList.contains('on'))document.body.classList.remove('has-bar')}
+function toggleSel(n){if(SEL.has(n))SEL.delete(n);else SEL.add(n);document.getElementById('v'+n)?.classList.toggle('sel',SEL.has(n));
+  if(!SEL.size){endSel();return}
+  $('#selRef').textContent=`${shortName(pos.b)} ${pos.c}:${ranges(SEL)}`;$('#selN').textContent=`${SEL.size} verset${SEL.size>1?'s':''}`}
+$('#sShare').onclick=()=>{shareVerses(SEL);};
+$('#sCopy').onclick=async()=>{const D=await get('darby',pos.b),ns=[...SEL].sort((a,b)=>a-b);const text=`${shortName(pos.b)} ${pos.c}:${ranges(ns)}\n`+ns.map(n=>(ns.length>1?n+' ':'')+plainV(D.t[pos.c-1][n-1])).join('\n');try{await navigator.clipboard.writeText(text);toast('Versets copiés')}catch(e){toast('Copie impossible')}};
+$('#sMark').onclick=()=>{SEL.forEach(n=>{const k=key(pos.b,pos.c,n);marks[k]='jaune';const el=document.getElementById('v'+n);if(el)el.dataset.mk='jaune'});saveAll();toast('Versets surlignés');endSel()};
+$('#sCancel').onclick=endSel;
+// appui long sur un verset = début de sélection
+{let lt=null;main.addEventListener('pointerdown',e=>{const v=e.target.closest('.v');if(!v||SEL)return;lt=setTimeout(()=>{lt=null;if(open)togglePanel(open);startSel(+v.dataset.v);main._skip=true},550)});
+ ['pointerup','pointercancel','pointermove'].forEach(t=>main.addEventListener(t,e=>{if(t==='pointermove'&&lt&&Math.abs(e.movementY)<4)return;clearTimeout(lt);lt=null}));
+ main.addEventListener('click',e=>{if(main._skip){main._skip=false;e.stopPropagation();e.preventDefault()}},true)}
+/* ---------- lecture audio ---------- */
+const TTS='speechSynthesis' in window?speechSynthesis:null;
+let AUD=null,wake=null;const SPEEDS=[0.85,1,1.15,1.3];
+function frVoice(){const vs=TTS.getVoices().filter(v=>/^fr/i.test(v.lang));return vs.find(v=>v.name===cfg.voice)||vs.find(v=>/fr[-_]FR/i.test(v.lang)&&v.localService)||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs[0]||null}
+async function audioQueue(){const D=await get('darby',pos.b),R=main._R,q=[];
+  D.t[pos.c-1].forEach((t,i)=>{const n=i+1;R.m.forEach(m=>{if(m[0]==='s'&&m[2]===pos.c&&m[3]===n)q.push({n,s:m[1]})});q.push({n,v:n,s:plainV(t)})});
+  return q}
+async function audioStart(fromV){
+  if(!TTS){toast('La lecture vocale n’est pas disponible sur cet appareil');return}
+  TTS.cancel();const q=await audioQueue();let i=fromV?q.findIndex(x=>x.v===fromV):0;if(i<0)i=0;
+  if(!fromV)q.unshift({n:1,s:`${book(pos.b).n}, chapitre ${pos.c}.`});
+  AUD={q,i,playing:true};$('#audBar').classList.add('on');document.body.classList.add('has-bar');$('#aPlay').textContent='❚❚';
+  $('#aSpeed').textContent=(cfg.rate||1)+'×';
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:`${book(pos.b).n} ${pos.c}`,artist:'Bible du Dr Arkad'});navigator.mediaSession.setActionHandler('pause',audioToggle);navigator.mediaSession.setActionHandler('play',audioToggle);navigator.mediaSession.setActionHandler('nexttrack',()=>audioJump(1));navigator.mediaSession.setActionHandler('previoustrack',()=>audioJump(-1))}
+  speakCur();
+}
+function speakCur(){
+  if(!AUD)return;const it=AUD.q[AUD.i];
+  document.querySelectorAll('.v.reading').forEach(x=>x.classList.remove('reading'));
+  if(!it){nextChapter();return}
+  if(it.v){const el=document.getElementById('v'+it.v);if(el){el.classList.add('reading');el.scrollIntoView({block:'center',behavior:'smooth'})}}
+  $('#audRef').textContent=`${shortName(pos.b)} ${pos.c}${it.v?':'+it.v:''}`;
+  const u=new SpeechSynthesisUtterance(it.s);u.lang='fr-FR';const vo=frVoice();if(vo)u.voice=vo;u.rate=cfg.rate||1;
+  $('#audInfo').textContent=vo?vo.name.replace(/\s*\(.*\)/,''):'Voix du téléphone';
+  const t0=Date.now();
+  u.onend=()=>{if(!(AUD&&AUD.playing&&AUD.q[AUD.i]===it))return;
+    if(Date.now()-t0<150&&it.s.length>20){AUD.fast=(AUD.fast||0)+1;if(AUD.fast>=3){audioStop();toast('La voix du téléphone ne répond pas. Vérifiez qu’une voix française est installée (Paramètres › Synthèse vocale).');return}}else AUD.fast=0;
+    AUD.i++;speakCur()};
+  u.onerror=e=>{if(e.error==='interrupted'||e.error==='canceled')return;audioStop();toast('Lecture vocale impossible : vérifiez qu’une voix française est installée sur le téléphone.')};
+  TTS.speak(u);
+}
+async function nextChapter(){const bk=book(pos.b),bi=B.indexOf(bk),nx=pos.c<bk.ch?[pos.b,pos.c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
+  if(!nx){audioStop();return}await render(...nx);audioStart(0)}
+function audioToggle(){if(!AUD)return;if(AUD.playing){AUD.playing=false;TTS.cancel();$('#aPlay').textContent='▶'}else{AUD.playing=true;$('#aPlay').textContent='❚❚';speakCur()}}
+function audioJump(d){if(!AUD)return;let i=AUD.i+d;while(AUD.q[i]&&!AUD.q[i].v)i+=d;AUD.i=Math.max(0,i);TTS.cancel();AUD.playing=true;$('#aPlay').textContent='❚❚';speakCur()}
+function audioStop(){if(TTS)TTS.cancel();AUD=null;document.querySelectorAll('.v.reading').forEach(x=>x.classList.remove('reading'));$('#audBar').classList.remove('on');if(!SEL)document.body.classList.remove('has-bar');try{wake&&wake.release()}catch(e){}wake=null}
+$('#bPlay').onclick=()=>{if(AUD)audioStop();else audioStart(0)};
+$('#aPlay').onclick=audioToggle;$('#aPrev').onclick=()=>audioJump(-1);$('#aNext').onclick=()=>audioJump(1);$('#aStop').onclick=audioStop;
+$('#aSpeed').onclick=()=>{const r=cfg.rate||1,n=SPEEDS[(SPEEDS.indexOf(r)+1)%SPEEDS.length];cfg.rate=n;store.set('cfg',cfg);$('#aSpeed').textContent=n+'×';if(AUD&&AUD.playing){TTS.cancel();speakCur()}};
+document.addEventListener('visibilitychange',async()=>{if(AUD&&document.visibilityState==='visible'&&!wake){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
+if(TTS)TTS.onvoiceschanged=()=>{};
 
 /* ---------- démarrage ---------- */
 addEventListener('unhandledrejection',e=>{if(main.textContent.trim()==='Chargement…'){main.innerHTML='<p class="load">Un problème est survenu à l’affichage. <button class="tb" onclick="location.reload()">Recharger</button></p>'}});
