@@ -163,7 +163,7 @@ const plain=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const COLORS=[['jaune','#fff27a'],['vert','#c8f2c0'],['bleu','#c9e4ff'],['rose','#ffd1e3'],['orange','#ffd9a8'],['violet','#e2d4ff']];
 const GRID=[['P','Pensée'],['I','Identité'],['V','Volonté'],['O','Œuvre'],['M','Modèle']];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Mémoire du téléphone indisponible')}}};
-let B=null,MAPS={},cache={},pos=store.get('pos',{b:'GEN',c:1}),open=null,backStack=[];
+let B=null,BUNDLES=null,MAPS={},cache={},pos=store.get('pos',{b:'GEN',c:1}),open=null,backStack=[];
 let notes=store.get('notes',{}),marks=store.get('marks',{}),tags=store.get('tags',{}),cfg=store.get('cfg',{size:'',lsg:false});
 const main=$('#main');
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -382,21 +382,27 @@ document.addEventListener('click',e=>{
 async function offline(force){
   if(!('caches' in window))return;
   if(store.get('offline3',false)&&!force)return;
-  const files=[];B.forEach(b=>['darby','lsg','ref'].forEach(k=>files.push(`data/${k}/${b.c}.json`)));
-  const c=await caches.open('bda-data-v3');let n=0;$('#dl').classList.add('on');
-  for(const f of files){
-    try{if(!(await c.match(f))){const r=await fetch(f);if(r.ok)await c.put(f,r)}n++}catch(e){}
-    $('#dltxt').textContent=`Enregistrement de la Bible pour l’usage hors connexion : ${Math.round(n*100/files.length)} %`;$('#dlbar').style.width=(n*100/files.length)+'%';
-  }
-  const ok=n===files.length;store.set('offline3',ok);
-  $('#dltxt').textContent=ok?'Toute la Bible est enregistrée : elle marche maintenant sans connexion.':'Téléchargement incomplet : reconnectez-vous puis Réglages › Vérifier.';
-  const di=$('#dlInfo');if(di)di.textContent=$('#dltxt').textContent;
-  setTimeout(()=>$('#dl').classList.remove('on'),ok?4000:9000);
+  const kinds=['darby','lsg','ref'],tot=kinds.reduce((a,k)=>a+((BUNDLES&&BUNDLES[k])||4e6),0),got={};
+  const show=(t,pct)=>{$('#dltxt').textContent=t;$('#dlbar').style.width=pct+'%';const di=$('#dlInfo');if(di)di.textContent=t};
+  $('#dl').classList.add('on');show('Enregistrement de la Bible pour l’usage hors connexion : 0 %',0);
+  try{
+    const c=await caches.open('bda-data-v3');
+    await Promise.all(kinds.map(async k=>{
+      const r=await fetch(`data/all-${k}.json`,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);
+      const rd=r.body.getReader(),parts=[];got[k]=0;
+      for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got[k]+=value.length;
+        const n=Object.values(got).reduce((a,b)=>a+b,0);show(`Enregistrement de la Bible pour l’usage hors connexion : ${Math.min(99,Math.round(n*100/tot))} %`,Math.min(99,n*100/tot))}
+      const all=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+      await Promise.all(Object.entries(all).map(([code,d])=>{cache[k+code]=d;return c.put(new URL(`data/${k}/${code}.json`,location.href).href,new Response(JSON.stringify(d),{headers:{'Content-Type':'application/json'}}))}));
+    }));
+    store.set('offline3',true);show('Toute la Bible est enregistrée : elle marche maintenant sans connexion.',100);
+    setTimeout(()=>$('#dl').classList.remove('on'),4000);
+  }catch(e){store.set('offline3',false);show('Téléchargement interrompu : reconnectez-vous, puis Menu › Réglages › Vérifier / télécharger.',0);setTimeout(()=>$('#dl').classList.remove('on'),9000)}
 }
 
 /* ---------- démarrage ---------- */
 applyCfg();
-fetch('data/books.json').then(r=>r.json()).then(d=>{B=d.books;MAPS=d.maps;if(!book(pos.b))pos={b:'GEN',c:1};render(pos.b,pos.c);setTimeout(()=>offline(false),1500)})
+fetch('data/books.json').then(r=>r.json()).then(d=>{B=d.books;MAPS=d.maps;BUNDLES=d.bundles;if(!book(pos.b))pos={b:'GEN',c:1};render(pos.b,pos.c);setTimeout(()=>offline(false),800)})
 .catch(()=>{main.innerHTML='<p class="load">Impossible de charger la Bible. Ouvrez l’application une première fois avec internet.</p>'});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
