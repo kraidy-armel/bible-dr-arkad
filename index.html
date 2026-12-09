@@ -10,13 +10,14 @@
 <link rel="icon" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#faf6ee,#10151f);--card:light-dark(#fffdf8,#171e2c);--ink:light-dark(#1c2a44,#e9e3d6);--soft:light-dark(#5d6577,#a7adba);--gold:light-dark(#9a7424,#d8b467);--goldbg:light-dark(#f3e7c9,#2a2617);--line:light-dark(#e6dcc8,#2a3243);--hl:light-dark(#fbefd2,#252a1f);--mark:light-dark(#fff1a8,#4a4320);--navy:#1c2a44}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.65 "Crimson Pro",Georgia,"Noto Serif",serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-body.s-m{font-size:17px}body.s-l{font-size:21px}body.s-xl{font-size:23px}
+:root{--fs:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.75 "Noto Serif",Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.s-m{--fs:17px}body.s-l{--fs:23px}body.s-xl{--fs:27px}
 button,input,textarea,select{font:inherit;color:inherit}
 .ui{font-family:Inter,system-ui,sans-serif}
 button{cursor:pointer}
@@ -29,7 +30,7 @@ button{cursor:pointer}
 .brand{font-size:11px;font-weight:600;color:var(--gold);display:block;line-height:1}
 .logo{width:40px;height:40px;border-radius:10px;flex:none}
 .where{flex:1;display:flex;flex-direction:column;align-items:flex-start;border:0;background:none;padding:4px 2px;text-align:left}
-.where b{font:700 22px/1.15 "Crimson Pro",Georgia,serif;color:var(--ink)}
+.where b{font:700 21px/1.15 "Noto Serif",Georgia,serif;color:var(--ink)}
 .where b::after{content:" ▾";font-size:14px;color:var(--soft)}
 .ib{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:18px;flex:none}
 .ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -45,38 +46,42 @@ main{max-width:760px;width:100%;margin:0 auto;padding:14px max(4vw,14px) 30px}
 .back{display:none;margin:0 0 10px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 14px;font:500 14px Inter,system-ui,sans-serif;min-height:40px}
 .back.on{display:inline-block}
 .chap{font:600 13px Inter,system-ui,sans-serif;color:var(--gold);margin:4px 0 2px}
-h2{font-size:1.22em;line-height:1.25;margin:34px 0 6px;font-weight:700;padding-top:14px;border-top:1px solid var(--line)}
-.chap+h2{border-top:0;padding-top:0;margin-top:14px}
-.pr{font:400 14px/1.7 Inter,system-ui,sans-serif;color:var(--soft);margin:22px 0 10px;padding:6px 0 6px 12px;border-left:3px solid var(--gold)}
-h2+.pr{margin-top:4px}
-.pr>span:first-child{font-weight:600;color:var(--ink)}
-.pr>span{white-space:pre-wrap}
-.pchip{border:0;background:none;font:inherit;font-weight:600;color:var(--gold);padding:2px 1px;border-bottom:1px dotted color-mix(in srgb,var(--gold) 60%,transparent);line-height:1.3}
-.pchip[aria-expanded=true]{background:var(--goldbg);border-radius:4px;border-bottom-color:transparent;padding:2px 4px}
+h2{font:700 calc(var(--fs)*1.35)/1.25 "Noto Serif",Georgia,serif;margin:1.6em 0 .25em}
+.chap+h2{margin-top:.5em}
+.pr{font:italic 700 calc(var(--fs)*.92)/1.6 "Noto Serif",Georgia,serif;color:var(--ink);margin:1.3em 0 .8em}
+h2+.pr{margin-top:.1em}
+.pr>span{white-space:pre-wrap}.pr>.nw{white-space:nowrap}
+.pchip{border:0;background:none;font:inherit;color:inherit;padding:0;border-bottom:2px dotted color-mix(in srgb,var(--gold) 70%,transparent);line-height:1.3}
+.pchip[aria-expanded=true]{background:var(--goldbg);border-radius:4px;border-bottom-color:transparent}
 .pout{display:block;margin-top:8px;font-style:normal;font-weight:400;color:var(--ink)}
 .pout:empty{display:none}
 .deq{font-style:normal;font-weight:600;color:var(--navy);background:var(--goldbg);border-radius:4px;padding:1px 5px;white-space:nowrap}
-.v{display:block;padding:3px 8px;margin:0 -8px;border-radius:8px;cursor:pointer}
+.para{font-size:var(--fs);line-height:1.75;text-align:justify;hyphens:auto;-webkit-hyphens:auto;margin:0 0 .7em;letter-spacing:.005em}
+.v{display:inline;cursor:pointer;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .v.on{background:var(--hl)}
-.v.mk .t{background:var(--mark);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 2px}
-.v sup{font:600 12px Inter,system-ui,sans-serif;color:var(--soft);margin-right:4px;vertical-align:.45em}
+.v[data-mk] .t{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 1px}
+.v[data-mk=jaune] .t{background:light-dark(#fff27a,#6b6020)}.v[data-mk=vert] .t{background:light-dark(#c8f2c0,#2c5a2a)}.v[data-mk=bleu] .t{background:light-dark(#c9e4ff,#24456b)}.v[data-mk=rose] .t{background:light-dark(#ffd1e3,#6b2a44)}.v[data-mk=orange] .t{background:light-dark(#ffd9a8,#6b4520)}.v[data-mk=violet] .t{background:light-dark(#e2d4ff,#463070)}
+.sw{width:34px;height:34px;border-radius:17px;border:2px solid var(--line);padding:0}.sw[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--navy)}
+.v sup{font:700 .62em "Noto Serif",Georgia,serif;color:var(--ink);margin:0 .18em 0 .1em;vertical-align:.5em;line-height:0}
 .v.has sup{color:var(--gold)}
+.panelhost{display:block}.panelhost:empty{display:none}
 .v .tag{font:700 10px Inter,system-ui,sans-serif;color:#fff;background:var(--gold);border-radius:4px;padding:1px 4px;margin-right:4px;vertical-align:.3em}
 .v .ni{font:12px Inter,sans-serif;color:var(--gold);margin-left:4px}
-.v .ls{display:block;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--soft);margin:2px 0 4px;padding-left:10px;border-left:2px solid var(--line)}
+.v .ls{display:block;font:calc(var(--fs)*.8)/1.55 Inter,system-ui,sans-serif;text-align:left;color:var(--soft);margin:2px 0 4px;padding-left:10px;border-left:2px solid var(--line)}
 .add{font-style:italic;color:var(--soft)}
-.panel{margin:4px 0 12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:4px 10px 10px 4px;font-family:Inter,system-ui,sans-serif}
+.panel{font-size:16px;line-height:1.5;text-align:left;margin:8px 0 14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:4px 10px 10px 4px;font-family:Inter,system-ui,sans-serif}
 .lab{font-size:13px;color:var(--soft);margin:2px 0 8px}
-.cmp{font:17px/1.6 "Crimson Pro",Georgia,serif;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.cmp{font:calc(var(--fs)*.95)/1.65 "Noto Serif",Georgia,serif;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line)}
 .cmp small{font:600 12px Inter,sans-serif;color:var(--gold);display:block}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:18px;min-height:38px;padding:4px 13px;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
 .chip[aria-expanded=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.pout .ref,.out .ref{font-style:normal;font-weight:400}
 .ref{margin-top:10px;padding:14px 16px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
 .ref h3{margin:0 0 8px;font:700 15px Inter,system-ui,sans-serif;color:var(--ink);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .ref h3 span{font-weight:500;font-size:12px;color:var(--soft)}
-.ref p{margin:0;font:17.5px/1.65 "Crimson Pro",Georgia,serif;color:var(--ink);max-height:55vh;overflow:auto;text-align:left}
-.ref p sup{font:700 10.5px Inter,sans-serif;color:var(--gold);margin:0 3px 0 1px}
+.ref p{margin:0;font:var(--fs)/1.7 "Noto Serif",Georgia,serif;color:var(--ink);max-height:60vh;overflow:auto;text-align:justify;hyphens:auto}
+.ref p sup{font:700 .62em "Noto Serif",Georgia,serif;margin:0 .18em 0 .1em;vertical-align:.5em;line-height:0}
 .ref .info{margin:0 0 8px;font-size:12px}
 .go{margin-top:8px;border:0;background:none;color:var(--gold);font:600 13px Inter,sans-serif;padding:6px 0}
 .tools{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
@@ -93,7 +98,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .sheet{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column;font-family:Inter,system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
 .sheet.on{display:flex}
 .sh{display:flex;align-items:center;gap:8px;padding:10px max(4vw,12px);border-bottom:1px solid var(--line);max-width:760px;width:100%;margin:0 auto}
-.sh h2{margin:0;flex:1;font:700 20px "Crimson Pro",Georgia,serif}
+.sh h2{margin:0;flex:1;font:700 20px "Noto Serif",Georgia,serif}
 .sb{flex:1;overflow:auto;max-width:760px;width:100%;margin:0 auto;padding:12px max(4vw,12px) 40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
 .grid button{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:44px;font-size:14px;padding:4px 6px}
@@ -108,7 +113,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .srch select{height:46px;border:1px solid var(--line);border-radius:23px;background:var(--card);padding:0 10px;font-size:14px}
 .res{border:0;border-bottom:1px solid var(--line);background:none;text-align:left;width:100%;padding:10px 2px}
 .res b{display:block;font-size:13px;color:var(--gold)}
-.res span{font:17px/1.5 "Crimson Pro",Georgia,serif}
+.res span{font:calc(var(--fs)*.9)/1.6 "Noto Serif",Georgia,serif}
 .res mark{background:var(--mark);color:inherit;border-radius:2px}
 .info{font-size:14px;color:var(--soft);margin:8px 0}
 .mi{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 4px;font-size:16px}
@@ -155,6 +160,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>esc(t).replace(/\[([^\]]*)\]/g,'<span class="add">$1</span>');
 const plain=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const COLORS=[['jaune','#fff27a'],['vert','#c8f2c0'],['bleu','#c9e4ff'],['rose','#ffd1e3'],['orange','#ffd9a8'],['violet','#e2d4ff']];
 const GRID=[['P','Pensée'],['I','Identité'],['V','Volonté'],['O','Œuvre'],['M','Modèle']];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Mémoire du téléphone indisponible')}}};
 let B=null,MAPS={},cache={},pos=store.get('pos',{b:'GEN',c:1}),open=null,backStack=[];
@@ -183,16 +189,20 @@ async function render(b,c,opts={}){
   let D,R,L=null;
   try{[D,R]=await Promise.all([get('darby',b),get('ref',b)]); if(cfg.lsg)L=await get('lsg',b)}
   catch(e){main.innerHTML='<p class="load">Ce livre n’est pas encore enregistré sur le téléphone. Connectez-vous une fois à internet pour le télécharger.</p>';return}
-  const vs=D[c-1]; let h='';
+  const vs=D.t[c-1],P=new Set(D.p[c-1]||[]); let h='',inPara=false;
   h+=`<button class="back ui${backStack.length?' on':''}" id="back">← Retour à ${backStack.length?esc(backStack[backStack.length-1].t):''}</button>`;
   h+=`<div class="chap">${esc(bk.n)} · chapitre ${c}</div>`;
+  const close=()=>{if(inPara){h+='</div>';inPara=false}};
   vs.forEach((t,i)=>{
-    const n=i+1;
-    R.m.forEach((m,mi)=>{if(m[2]===c&&m[3]===n)h+=m[0]==='s'?`<h2>${esc(m[1])}</h2>`:rLine(m[1],mi,m[4])});
-    const k=key(b,c,n),has=!!R.r[`${c}:${n}`],tg=tags[k];
+    const n=i+1;let brk=P.has(n);
+    R.m.forEach((m,mi)=>{if(m[2]===c&&m[3]===n){close();brk=true;h+=m[0]==='s'?`<h2>${esc(m[1])}</h2>`:rLine(m[1],mi,m[4])}});
+    if(brk)close();
+    if(!inPara){h+='<div class="para">';inPara=true}
+    const k=key(b,c,n),has=!!R.r[`${c}:${n}`],tg=tags[k],mk=marks[k]===true?'jaune':marks[k];
     let ls='';if(L){const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)ls=`<span class="ls">${esc(lt)}</span>`}
-    h+=`<span class="v${has?' has':''}${marks[k]?' mk':''}" role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}<span class="t">${fmt(t)}</span>${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${ls}</span><div id="p${n}"></div>`;
+    h+=`<span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}<span class="t">${fmt(t)}</span>${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${ls}</span> <span class="panelhost" id="p${n}"></span>`;
   });
+  close();
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
   main.innerHTML=h;sideEmpty();
@@ -204,7 +214,12 @@ async function render(b,c,opts={}){
   else scrollTo(0,0);
 }
 function rLine(segs,id,eq){
-  return `<div class="pr" data-id="${id}">${segs.map((g,i)=>g.length>1?`<button class="pchip" aria-expanded="false" data-i="${i}">${esc(g[0])}</button>`:`<span>${esc(g[0])}</span>`).join('')}${eq?` <span class="deq" title="Numérotation de Darby pour ces versets">[Darby : ${esc(eq)}]</span>`:''}<div class="pout"></div></div>`;
+  let o='';segs=segs.map(x=>x.slice());
+  segs.forEach((g,i)=>{
+    if(g.length>1){const nx=segs[i+1];let tail='';if(nx&&nx.length===1){const m=nx[0].match(/^[.,;:)\]]+/);if(m){tail=m[0];nx[0]=nx[0].slice(tail.length);nx._t=1}}
+      o+=`<span class="nw"><button class="pchip" aria-expanded="false" data-i="${i}">${esc(g[0])}</button>${esc(tail)}</span>`}
+    else o+=`<span>${esc(g[0])}</span>`});
+  return `<div class="pr" data-id="${id}">${o}${eq?` <span class="deq" title="Numérotation de Darby pour ces versets">[Darby : ${esc(eq)}]</span>`:''}<div class="pout"></div></div>`;
 }
 async function refCard(lab,code,list,how){
   let L; try{L=await get('lsg',code)}catch(e){return `<div class="ref"><h3>${esc(lab)}</h3><p>Texte non disponible hors connexion pour ce livre.</p></div>`}
@@ -224,7 +239,7 @@ async function togglePanel(n){
   let cmp='';try{const L=await get('lsg',b);const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)cmp=`<div class="cmp"><small>Segond 1910 ${lc!==c||lv!==n?`(${lc}:${lv})`:''}</small>${esc(lt)}</div>`}catch(e){}
   box.innerHTML=`<div class="panel">${cmp}<div class="lab">${refs.length?`Références de ${esc(label(b,c,n))} (Segond 1910)`:'Pas de référence pour ce verset dans la Segond 1910.'}</div>
   <div class="chips">${refs.map((r,i)=>`<button class="chip" aria-expanded="false" data-i="${i}">${esc(r[0])}</button>`).join('')}</div><div class="out"></div>
-  <div class="tools"><div class="row"><button class="tb" data-act="mark" aria-pressed="${!!marks[k]}">Surligner</button><button class="tb" data-act="copy">Copier</button></div>
+  <div class="tools"><div class="lab">Surligner</div><div class="row">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" title="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${(marks[k]===true?"jaune":marks[k])===cn}" style="background:${cv}"></button>`).join("")}<button class="tb" data-color="" aria-label="Retirer le surlignage">Aucun</button><button class="tb" data-act="copy">Copier</button></div>
   <div class="lab">Ma grille</div><div class="row">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div>
   <div class="lab">Ma note</div><textarea data-note placeholder="Écrivez votre note… (enregistrée sur ce téléphone)">${esc(notes[k]||'')}</textarea></div></div>`;
   box.dataset.k=k;
@@ -248,9 +263,12 @@ $('#app').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){const [b,c,v]=g.dataset.go.split(',');jump(b,+c,+v,true);return}
   const pc=e.target.closest('.pchip');if(pc){const box=pc.closest('.pr'),s=main._R.m[+box.dataset.id][1][+pc.dataset.i];toggleIn(box,pc,'.pout',refCard(s[1],s[2],s[3],s[4]));return}
   const ch=e.target.closest('.chip');if(ch){const box=ch.closest('.panel'),r=main._R.r[`${pos.c}:${open}`][+ch.dataset.i];toggleIn(box,ch,'.out',refCard(r[0],r[1],r[2],r[3]));return}
+  const sw=e.target.closest('[data-color]');if(sw){const k=sw.closest('[data-k]').dataset.k,vEl=document.getElementById('v'+open),cn=sw.dataset.color;
+    if(cn&&marks[k]!==cn)marks[k]=cn;else delete marks[k];
+    if(marks[k])vEl.dataset.mk=marks[k];else delete vEl.dataset.mk;
+    sw.closest('.row').querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.color===marks[k]));saveAll();return}
   const tb=e.target.closest('.tb');if(tb){const k=tb.closest('[data-k]').dataset.k,vEl=document.getElementById('v'+open);
-    if(tb.dataset.act==='mark'){marks[k]=!marks[k];if(!marks[k])delete marks[k];tb.setAttribute('aria-pressed',!!marks[k]);vEl.classList.toggle('mk',!!marks[k])}
-    else if(tb.dataset.act==='copy'){const t=vEl.querySelector('.t').textContent+' ('+label(pos.b,pos.c,open)+', Darby)';navigator.clipboard?.writeText(t).then(()=>toast('Verset copié'),()=>toast('Copie impossible'))}
+    if(tb.dataset.act==='copy'){const t=vEl.querySelector('.t').textContent+' ('+label(pos.b,pos.c,open)+', Darby)';navigator.clipboard?.writeText(t).then(()=>toast('Verset copié'),()=>toast('Copie impossible'))}
     else if(tb.dataset.tag){const g=tb.dataset.tag;tags[k]=tags[k]===g?undefined:g;if(!tags[k])delete tags[k];
       tb.parentNode.querySelectorAll('[data-tag]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tag===tags[k]));
       let tEl=vEl.querySelector('.tag');if(tags[k]){if(!tEl){tEl=document.createElement('span');tEl.className='tag';vEl.querySelector('sup').after(tEl)}tEl.textContent=tags[k]==='O'?'Œ':tags[k]}else tEl?.remove()}
@@ -299,7 +317,7 @@ $('#sForm').addEventListener('submit',async e=>{
   for(const bk of list){
     out.textContent=`Recherche… ${bk.n}`;
     let D;try{D=await get('darby',bk.c)}catch(err){continue}
-    D.forEach((ch,ci)=>ch.forEach((t,vi)=>{const p=plain(t);if(words.every(w=>p.includes(w)))res.push([bk.c,ci+1,vi+1,t])}));
+    D.t.forEach((ch,ci)=>ch.forEach((t,vi)=>{const p=plain(t);if(words.every(w=>p.includes(w)))res.push([bk.c,ci+1,vi+1,t])}));
     if(++done%8===0)await new Promise(r=>setTimeout(r));
   }
   const total=res.length;res=res.slice(0,400);
@@ -315,7 +333,7 @@ function menuHome(){
   $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="save">Sauvegarder / restaurer mes notes</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
 }
 $('#bMenu').onclick=()=>{menuHome();sheet('#shMenu')};
-async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D[m[2]-1][m[3]-1]}catch(e){return ''}}
+async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D.t[m[2]-1][m[3]-1]}catch(e){return ''}}
 const kLabel=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return label(m[1],+m[2],+m[3])};
 const kOrder=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return B.findIndex(b=>b.c===m[1])*1e6+m[2]*1e3+ +m[3]};
 async function listKeys(keys,extra){
@@ -336,7 +354,7 @@ $('#menuB').addEventListener('click',async e=>{
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div class="sec">Taille du texte</div><div class="row">${[['m','Petite'],['','Normale'],['l','Grande'],['xl','Très grande']].map(([s,n])=>`<button class="tb" data-size="${s}" aria-pressed="${cfg.size===s}">${n}</button>`).join('')}</div>
     <div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
-    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline2',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div>`}
+    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline3',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
     B2.innerHTML=back+`<p class="info">Vos notes, surlignages et votre grille sont gardés sur ce téléphone. Faites une sauvegarde de temps en temps (par exemple pour changer de téléphone).</p><div class="row"><button class="btn" data-exp>Télécharger ma sauvegarde</button><label class="btn alt" style="display:inline-grid;place-items:center">Restaurer une sauvegarde<input type="file" accept=".json,application/json" data-imp hidden></label></div>`}
   if(w==='about'){$('#menuT').textContent='À propos';
@@ -363,14 +381,14 @@ document.addEventListener('click',e=>{
 /* ---------- hors connexion ---------- */
 async function offline(force){
   if(!('caches' in window))return;
-  if(store.get('offline2',false)&&!force)return;
+  if(store.get('offline3',false)&&!force)return;
   const files=[];B.forEach(b=>['darby','lsg','ref'].forEach(k=>files.push(`data/${k}/${b.c}.json`)));
-  const c=await caches.open('bda-data-v2');let n=0;$('#dl').classList.add('on');
+  const c=await caches.open('bda-data-v3');let n=0;$('#dl').classList.add('on');
   for(const f of files){
     try{if(!(await c.match(f))){const r=await fetch(f);if(r.ok)await c.put(f,r)}n++}catch(e){}
     $('#dltxt').textContent=`Enregistrement de la Bible pour l’usage hors connexion : ${Math.round(n*100/files.length)} %`;$('#dlbar').style.width=(n*100/files.length)+'%';
   }
-  const ok=n===files.length;store.set('offline2',ok);
+  const ok=n===files.length;store.set('offline3',ok);
   $('#dltxt').textContent=ok?'Toute la Bible est enregistrée : elle marche maintenant sans connexion.':'Téléchargement incomplet : reconnectez-vous puis Réglages › Vérifier.';
   const di=$('#dlInfo');if(di)di.textContent=$('#dltxt').textContent;
   setTimeout(()=>$('#dl').classList.remove('on'),ok?4000:9000);
