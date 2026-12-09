@@ -62,8 +62,8 @@ h2+.pr{margin-top:.1em}
 .v[data-mk] .t{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 1px}
 .v[data-mk=jaune] .t{background:light-dark(#fff27a,#6b6020)}.v[data-mk=vert] .t{background:light-dark(#c8f2c0,#2c5a2a)}.v[data-mk=bleu] .t{background:light-dark(#c9e4ff,#24456b)}.v[data-mk=rose] .t{background:light-dark(#ffd1e3,#6b2a44)}.v[data-mk=orange] .t{background:light-dark(#ffd9a8,#6b4520)}.v[data-mk=violet] .t{background:light-dark(#e2d4ff,#463070)}
 .sw{width:34px;height:34px;border-radius:17px;border:2px solid var(--line);padding:0}.sw[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--navy)}
-.v sup{font:700 .62em "Noto Serif",Georgia,serif;color:var(--ink);margin:0 .18em 0 .1em;vertical-align:.5em;line-height:0}
-.v.has sup{color:var(--gold)}
+.v sup{font:700 .6em Inter,system-ui,sans-serif;color:var(--gold);margin:0 .25em 0 .15em;vertical-align:.55em;line-height:0;letter-spacing:0}
+
 .panelhost{display:block}.panelhost:empty{display:none}
 .v .tag{font:700 10px Inter,system-ui,sans-serif;color:#fff;background:var(--gold);border-radius:4px;padding:1px 4px;margin-right:4px;vertical-align:.3em}
 .v .ni{font:12px Inter,sans-serif;color:var(--gold);margin-left:4px}
@@ -412,7 +412,7 @@ $('#menuB').addEventListener('click',async e=>{
     <li><b>Texte</b> : traduction J.N. Darby (1885), domaine public.</li>
     <li><b>Titres des sections, références des sections et des versets</b> : Bible Segond 1910 à parallèles, domaine public. Elles sont reproduites telles quelles, avec leurs parenthèses, sans ajout.</li>
     <li><b>Texte des références</b> : Segond 1910, pour correspondre exactement à sa numérotation. Là où Darby et Segond numérotent autrement (Joël, Malachie, Job, Daniel…), l’application fait la correspondance quand vous allez au passage.</li>
-    <li><b>Numéro en or</b> : le verset a des références dans la Segond. <b>Numéro gris</b> : il n’en a pas.</li>
+    <li><b>Numéros des versets</b> : toujours en or. Touchez un verset pour voir ses références dans la Segond (s’il en a).</li>
     <li><b>Mots en italique gris</b> : mots ajoutés par Darby pour la clarté, absents de l’original.</li>
     <li><b>Le signe ✶</b> devant « Dieu » : Darby signale ainsi que l’hébreu porte <i>El</i> (le Dieu fort) et non <i>Élohim</i>.</li>
     <li><b>[Darby : 3:1-5]</b> : après une ligne de péricope, indique les numéros de Darby quand ils diffèrent de ceux de la Segond.</li><li><b>Numérotation ajustée</b> : quelques références de la Segond suivent une autre numérotation (par ex. Jon 1:17 = Jon 2:1). L’application affiche le bon texte et le signale.</li><li><b>Référence corrigée</b> : 38 références de la Segond numérique portaient une faute de frappe évidente (par ex. « Mc 18:3 » au lieu de « Mt 18:3 »). Elles ont été corrigées et le signalent quand on les ouvre. Les 6 cas douteux restent en texte simple, non cliquable.</li></ul></div>`}
