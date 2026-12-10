@@ -391,7 +391,7 @@ async function render(b,c,opts={}){
   let C=[],N={};if(COM.includes(b)){try{C=await get('etudes',b)}catch(e){}try{N=await get('neuchatel',b)}catch(e){}} // le commentaire est facultatif
   let S=null;if(RES.includes(b)){try{S=await get('resumes',b)}catch(e){}} // le sujet du chapitre est facultatif
   if(pos.b!==b||pos.c!==c)return; // un autre chapitre a été demandé entre-temps
-  const vs=D.t[c-1],P=new Set(D.p[c-1]||[]); let h='',inPara=false;
+  const vs=D.t[c-1]; let h='';
   h+=`<button class="back ui${backStack.length?' on':''}" id="back">← Retour à ${backStack.length?esc(backStack[backStack.length-1].t):''}</button>`;
   const PP=perOf(B.indexOf(bk)),Pk=PP.k;
   h+=`<div class="chapbar ${Pk}"><span class="chap"><button class="part" data-part="${Pk}">${PP.n}</button> ${esc(bk.n)} · chapitre ${c}</span>${c>1&&S&&S.a[c-1]?'':'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>'}</div>`;
@@ -400,17 +400,13 @@ async function render(b,c,opts={}){
   {const secs=R.m.map((m,i)=>[m,i]).filter(([m])=>m[0]==='s'&&m[2]===c),nv=vs.length;
    if(secs.length>1){h+=`<details class="inch"><summary>Dans ce chapitre · ${secs.length} sections</summary><ol>${secs.map(([m],j)=>{const a=m[3],z=j+1<secs.length?secs[j+1][0][3]-1:nv;return `<li><button data-scroll="${a}"><span>${esc(m[1])}</span><em>v. ${a}${z>a?'-'+z:''}</em></button></li>`}).join('')}</ol></details>`}
    else if(!secs.length){const prev=R.m.filter(m=>m[0]==='s'&&(m[2]<c)).pop();if(prev)h+=`<div class="inch suite">Suite : <b>${esc(prev[1])}</b></div>`}}
-  const close=()=>{if(inPara){h+='</div>';inPara=false}};
   vs.forEach((t,i)=>{
-    const n=i+1;let brk=P.has(n);
-    R.m.forEach((m,mi)=>{if(m[2]===c&&m[3]===n){close();brk=true;h+=m[0]==='s'?`<h2>${esc(m[1])}</h2>`:rLine(m[1],mi,m[4])}});
-    if(brk)close();
-    if(!inPara){h+='<div class="para">';inPara=true}
+    const n=i+1;
+    R.m.forEach((m,mi)=>{if(m[2]===c&&m[3]===n){h+=m[0]==='s'?`<h2>${esc(m[1])}</h2>`:rLine(m[1],mi,m[4])}});
     const k=key(b,c,n),has=!!R.r[`${c}:${n}`],tg=tags[k],mk=marks[k]===true?'jaune':marks[k];
     let ls='';if(L){const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)ls=`<span class="ls">${esc(lt)}</span>`}
-    h+=`<span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}<span class="t">${fmt(t)}</span>${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${ls}</span> <span class="panelhost" id="p${n}"></span>`;
+    h+=`<div class="para"><span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}<span class="t">${fmt(t)}</span>${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${ls}</span> <span class="panelhost" id="p${n}"></span></div>`;
   });
-  close();
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
   h+=comEnd(C,R,c);
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
