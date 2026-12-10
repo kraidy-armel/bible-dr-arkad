@@ -60,7 +60,7 @@ h2+.pr{margin-top:.1em}
 .v{display:inline;cursor:pointer;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .v.on{background:var(--hl)}
 .v[data-mk] .t{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 1px}
-.v[data-mk=jaune] .t{background:light-dark(#fff27a,#6b6020)}.v[data-mk=vert] .t{background:light-dark(#c8f2c0,#2c5a2a)}.v[data-mk=bleu] .t{background:light-dark(#c9e4ff,#1f566e)}.v[data-mk=hist] .t{background:light-dark(#a9c2ff,#334b9c)}.v[data-mk=loi] .t{background:light-dark(#ffb3ab,#7d2b2b)}.v[data-mk=rose] .t{background:light-dark(#ffd1e3,#6b2a44)}.v[data-mk=orange] .t{background:light-dark(#ffd9a8,#6b4520)}.v[data-mk=violet] .t{background:light-dark(#e2d4ff,#463070)}
+.v[data-mk=jaune] .t{background:light-dark(#fff27a,#6b6020)}.v[data-mk=vert] .t{background:light-dark(#c8f2c0,#2c5a2a)}.v[data-mk=bleu] .t{background:light-dark(#c9e4ff,#24456b)}.v[data-mk=rose] .t{background:light-dark(#ffd1e3,#6b2a44)}.v[data-mk=orange] .t{background:light-dark(#ffd9a8,#6b4520)}.v[data-mk=rouge] .t{background:light-dark(#ffb3ab,#7d2b2b)}.v[data-mk="bleu roi"] .t{background:light-dark(#a9c2ff,#334b9c)}.v[data-mk=violet] .t{background:light-dark(#e2d4ff,#463070)}
 .sw{width:34px;height:34px;border-radius:17px;border:2px solid var(--line);padding:0}.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .v sup{font:700 .6em Inter,system-ui,sans-serif;color:var(--gold);margin:0 .25em 0 .15em;vertical-align:.55em;line-height:0;letter-spacing:0}
 
@@ -258,8 +258,7 @@ body.has-bar main{padding-bottom:120px}
 /* fenêtre du verset */
 .panel.vp{padding:0;border-radius:20px;overflow:hidden}.vp [hidden]{display:none!important}
 .vph{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 0 18px}.vph b{font:700 20px/1.2 "Noto Serif",Georgia,serif;color:var(--ink)}.vpx{width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:16px;border-radius:22px}
-.vp .dots{display:flex;justify-content:space-between;gap:0;margin:0;padding:2px 12px 12px;border:0}.vp .sw{width:30px;height:30px;border-radius:15px;margin:5px;position:relative;flex:none}.vp .sw::after{content:"";position:absolute;inset:-7px}.vp .sw.none{border:1px solid var(--line)}
-.vp .dots{flex-wrap:wrap}.pcs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1 0 100%;margin:2px 0 8px}.vp .sw.pc{width:auto;height:38px;margin:0;border:0;border-radius:11px;background:var(--fill);color:var(--fg);font:600 13px Inter,system-ui,sans-serif;padding:0 2px}.vp .sw.pc::after{content:none}
+.vp .dots{display:flex;justify-content:space-between;gap:0;margin:0;padding:2px 12px 12px;border:0}.vp .sw{width:28px;height:28px;border-radius:14px;margin:5px 2px;position:relative;flex:none}.vp .sw::after{content:"";position:absolute;inset:-8px -2px}.vp .sw.none{border:1px solid var(--line)}
 .vts{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;margin:0 12px;background:light-dark(#f1e9d9,#0e131c);border-radius:13px;padding:4px}
 .vt{position:relative;border:0;background:none;border-radius:10px;min-height:42px;padding:0 2px;font:600 13.5px Inter,system-ui,sans-serif;color:var(--soft)}.vt[aria-selected=true]{background:light-dark(#fff,#2a3448);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}.vt.has::after{content:"";position:absolute;top:6px;right:8px;width:6px;height:6px;border-radius:3px;background:var(--gold)}
 .vs{padding:16px 18px 18px;min-height:150px}.vpe{margin:0;color:var(--soft)}
@@ -327,9 +326,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>esc(t).replace(/\[([^\]]*)\]/g,'<span class="add">$1</span>');
 const plain=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const COLORS=[['jaune','#fff27a'],['vert','#c8f2c0'],['bleu','#c9e4ff'],['rose','#ffd1e3'],['orange','#ffd9a8'],['violet','#e2d4ff'],['hist','#a9c2ff'],['loi','#ffb3ab']];
-// couleurs de la grille : Prophétie et Poésie reprennent le jaune et le bleu ciel déjà là ; Histoire et Loi ont la leur
-const PCOL=[['hist','hist','Histoire'],['loi','loi','Loi'],['jaune','pro','Prophétie'],['bleu','poe','Poésie']];
+const COLORS=[['jaune','#fff27a'],['vert','#c8f2c0'],['bleu','#c9e4ff'],['rose','#ffd1e3'],['orange','#ffd9a8'],['violet','#e2d4ff'],['rouge','#ffb3ab'],['bleu roi','#a9c2ff']];
 const GRID=[['P','Pensée'],['I','Identité'],['V','Volonté'],['O','Œuvre'],['M','Modèle']];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Mémoire du téléphone indisponible')}}};
 let B=null,BUNDLES=null,MAPS={},cache={},pos=store.get('pos',{b:'GEN',c:1}),open=null,backStack=[];
@@ -446,7 +443,7 @@ async function togglePanel(n){
   const VT=[['refs','Références'],['words',B.indexOf(book(b))<39?'Hébreu':'Grec'],['note','Note'],['class','Classer']];
   box.innerHTML=`<div class="panel vp">
   <div class="vph"><b>${esc(book(b).n)} ${c}:${n}</b><button class="vpx" data-vpx aria-label="Fermer">✕</button></div>
-  <div class="dots" role="group" aria-label="Surligner"><div class="pcs">${PCOL.map(([cn,P,nm])=>`<button class="sw pc ${P}" data-color="${cn}" aria-pressed="${cur===cn}">${nm}</button>`).join('')}</div>${COLORS.filter(x=>!PCOL.some(p=>p[0]===x[0])).map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
+  <div class="dots" role="group" aria-label="Surligner">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
   <div class="vts" role="tablist">${VT.map(([t,l])=>`<button class="vt" role="tab" data-vt="${t}" aria-selected="false">${l}</button>`).join('')}</div>
   <section class="vs" data-vs="refs">${refs.length||T.length?`<div class="tabs2"><button class="tab l${first==='l'?' on':''}" data-tab="l" ${refs.length?'':'disabled'}>Segond 1910 <b>${refs.length}</b></button><button class="tab t${first==='t'?' on':''}" data-tab="t" ${T.length?'':'disabled'}>TSK <b>${T.length}</b></button></div>
     <div class="refs l" data-pane="l" ${first==='l'?'':'hidden'}>${refs.map((r,i)=>chip('l',r[0],i)).join('')}</div>
