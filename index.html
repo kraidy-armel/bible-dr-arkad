@@ -222,6 +222,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 body.has-bar main{padding-bottom:120px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;font:14px Inter,sans-serif;padding:10px 16px;border-radius:20px;z-index:60;display:none}
 .toast.on{display:block}
+@keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}main.sw-l{animation:swl .25s ease-out}main.sw-r{animation:swr .25s ease-out}
 </style>
 </head>
 <body>
@@ -609,6 +610,15 @@ $('#sCancel').onclick=endSel;
 {let lt=null;main.addEventListener('pointerdown',e=>{const v=e.target.closest('.v');if(!v||SEL)return;lt=setTimeout(()=>{lt=null;if(open)togglePanel(open);startSel(+v.dataset.v);main._skip=true},550)});
  ['pointerup','pointercancel','pointermove'].forEach(t=>main.addEventListener(t,e=>{if(t==='pointermove'&&lt&&Math.abs(e.movementY)<4)return;clearTimeout(lt);lt=null}));
  main.addEventListener('click',e=>{if(main._skip){main._skip=false;e.stopPropagation();e.preventDefault()}},true)}
+// balayage horizontal = chapitre précédent / suivant
+{let sx=0,sy=0,st=0,ok=false;
+ main.addEventListener('touchstart',e=>{if(e.touches.length!==1||SEL||document.querySelector('.sheet.on'))return ok=false;const t=e.touches[0];
+   ok=!e.target.closest('.tabs2,.plan,.refs,input,textarea,.nav');sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+ main.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+   if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dx)<1.8*Math.abs(dy))return;
+   const s=getSelection();if(s&&String(s).length)return;
+   const btn=document.getElementById(dx>0?'prev':'next');if(!btn||btn.disabled)return;
+   main.classList.remove('sw-l','sw-r');void main.offsetWidth;main.classList.add(dx>0?'sw-r':'sw-l');btn.click()},{passive:true})}
 /* ---------- lecture audio ---------- */
 const TTS='speechSynthesis' in window?speechSynthesis:null;
 let AUD=null,wake=null;const SPEEDS=[0.85,1,1.15,1.3];
