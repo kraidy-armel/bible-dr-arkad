@@ -5,6 +5,9 @@ https://archive.org/details/french-1771-ostervald-old-testament-la-sainte-bible 
 Orthographe et ponctuation modernisées (étoit > était, Moyse > Moïse, & > et) ; aucun mot ajouté ni retiré.
 Genèse complète : les 50 Arguments et les 50 Réflexions (chapitres 4 à 50 dans ostervald/GEN-reflexions.txt).
 
+Autres livres : ostervald/<LIVRE>.txt, une ligne par texte (« chapitre A argument », « chapitre R réflexion »),
+collationnés mot à mot sur l'édition de 1771, contrôlée par celle de Neuchâtel 1779 (https://doi.org/10.3931/e-rara-2321).
+
 Écrit data/resumes/<LIVRE>.json : {"a": [argument par chapitre], "r": {"chapitre": réflexion}}
 Usage : python outils/ostervald.py"""
 import json, os
@@ -83,3 +86,15 @@ if __name__ == '__main__':
     with open(os.path.join(OUT, 'GEN.json'), 'w', encoding='utf8', newline='\n') as f:
         json.dump({'a': [t for _, t in a], 'r': GEN_R}, f, ensure_ascii=False, indent=0)
     print('Genèse :', len(a), 'arguments,', len(GEN_R), 'réflexions')
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ostervald')
+    for fn in sorted(os.listdir(src)):
+        if len(fn) != 7: continue # <LIVRE>.txt
+        A, R = {}, {}
+        with open(os.path.join(src, fn), encoding='utf8') as f:
+            for l in f:
+                n, k, t = l.strip().split(' ', 2)
+                (A if k == 'A' else R)[int(n)] = t
+        assert sorted(A) == list(range(1, len(A) + 1)), fn
+        with open(os.path.join(OUT, fn[:3] + '.json'), 'w', encoding='utf8', newline='\n') as f:
+            json.dump({'a': [A[n] for n in sorted(A)], 'r': R}, f, ensure_ascii=False, indent=0)
+        print(fn[:3], ':', len(A), 'arguments,', len(R), 'réflexions')
