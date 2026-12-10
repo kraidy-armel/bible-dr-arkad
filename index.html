@@ -276,7 +276,7 @@ body.has-bar main{padding-bottom:120px}
 .vp .tabs2{gap:20px;margin:0 0 10px}.vp .tab{flex:none;border:0;border-bottom:2px solid transparent;border-radius:0;background:none!important;min-height:36px;padding:0 1px;font-size:13.5px}.vp .tab.l.on{border-bottom-color:var(--gold)}.vp .tab.t.on{border-bottom-color:light-dark(#3c6fd1,#8fb4ff)}
 .vp .refs{gap:6px 18px}
 .vp textarea{display:block;min-height:120px;border-radius:14px;padding:12px 14px;font-size:16px}.vp .dict{margin-top:12px}
-.vp .thl{margin:0 0 8px}.vp .thbox{margin-top:18px}.vpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vp .vpg .tb{min-height:44px;border-radius:12px;font-size:14px;padding:2px 4px}
+.vp .thl{margin:0 0 8px}.vp .thbox{margin-top:18px}.vp .thl{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:10px}.vp .thl i{font-style:normal;font-weight:400;font-size:12.5px;color:var(--soft);margin-left:6px}.vp .thbox{border-top:1px solid var(--line);padding-top:16px}.vpg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.vp .vpg .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;border-radius:14px;font-size:12px;font-weight:600;padding:4px 0;color:var(--soft)}.vpg .tb b{font:700 21px/1 "Noto Serif",Georgia,serif;color:var(--gold)}.vp .vpg .tb[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#1c1503)}.vpg .tb[aria-pressed=true] b{color:inherit}
 .vp .wdv{margin-top:-4px}
 .vpn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:0;border-top:1px solid var(--line);background:none;padding:0 18px;font:600 15px Inter,system-ui,sans-serif;color:var(--gold);text-align:left}.vpn i{font-style:normal;font-size:20px}
 .vp .acts{margin:0;gap:0;border-top:1px solid var(--line)}.vp .pa{flex-direction:row;justify-content:center;gap:7px;min-height:52px;border-radius:0;font-size:13.5px;font-weight:600}.vp .pa+.pa{border-left:1px solid var(--line)}.vp .pa svg{width:18px;height:18px}
@@ -464,7 +464,7 @@ async function togglePanel(n){
     <div class="refs t" data-pane="t" ${first==='t'?'':'hidden'}>${T.map(([bi,cc,ns],i)=>chip('t',`${B[bi].l} ${cc}:${ranges(ns)}`,i)).join('')}</div>`:'<p class="vpe">Pas de référence pour ce verset.</p>'}<div class="out"></div></section>
   <section class="vs" data-vs="words"></section>
   <section class="vs" data-vs="note"><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><button class="mic" data-corr><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 4.5 4.5L20 6"/></svg><span>Corriger</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="cor" data-cor aria-live="polite"></div></section>
-  <section class="vs" data-vs="class"><div class="thl">Ma grille</div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div><div class="thbox">${thBox(k)}</div></section>
+  <section class="vs" data-vs="class"><div class="thl">Ma grille <i>un seul axe par verset</i></div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}"><b aria-hidden="true">${g==='O'?'Œ':g}</b>${nm}</button>`).join('')}</div><div class="thbox">${thBox(k)}</div></section>
   ${main._N[`${c}:${n}`]?`<button class="vpn" data-ban="${n}"><span>Commentaire de Neuchâtel</span><i aria-hidden="true">›</i></button>`:''}
   <div class="acts">${act('listen','Écouter')}${act('share','Partager')}${act('select','Plusieurs')}</div>
   </div>`;
@@ -535,12 +535,23 @@ $('#app').addEventListener('input',e=>{const t=e.target.closest('[data-note]');i
 main.addEventListener('keydown',e=>{const v=e.target.closest('.v');if(v&&e.target===v&&(e.key==='Enter'||e.key===' ')){e.preventDefault();togglePanel(+v.dataset.v)}});
 
 /* ---------- thèmes ---------- */
-const THEMES0=['Identité','Volonté de Dieu','Œuvre à accomplir','Modèle de vie']; // proposés d'office ; la personne ajoute les siens
+const THEMES0=['Alliance','Foi','Grâce','Prière']; // proposés d'office ; la personne ajoute les siens
+// Les axes de la grille ne sont pas des thèmes. Les anciens thèmes qui les doublaient passent dans la grille ;
+// si le verset a déjà un autre axe, le thème reste : rien n'est perdu.
+const AXES={'Pensée':'P','Identité':'I','Volonté':'V','Volonté de Dieu':'V','Œuvre':'O','Œuvre à accomplir':'O','Modèle':'M','Modèle de vie':'M'};
+function themesToGrid(){let ch=false;
+  for(const k of Object.keys(themes)){
+    const x=themes[k].filter(t=>{const g=AXES[t];if(!g)return true;if(!tags[k])tags[k]=g;return tags[k]!==g});
+    if(x.length<themes[k].length){ch=true;if(x.length)themes[k]=x;else delete themes[k]}
+  }
+  if(ch)saveAll()}
+themesToGrid();
 const byFr=(a,b)=>a.localeCompare(b,'fr');
 function allThemes(used){const s=new Set(Object.values(themes).flat());if(!used)THEMES0.forEach(t=>s.add(t));return [...s].sort(byFr)}
-const thBox=k=>`<div class="thl">Thèmes</div><div class="ths">${allThemes().map(t=>`<button class="thb" data-th="${esc(t)}" aria-pressed="${(themes[k]||[]).includes(t)}">${esc(t)}</button>`).join('')}<button class="thb new" data-thnew>+ Nouveau</button></div><div class="thadd" hidden><input data-thin maxlength="60" placeholder="Nouveau thème" aria-label="Nouveau thème" enterkeyhint="done"><button class="thb" data-thok>Ajouter</button></div>`;
+const thBox=k=>`<div class="thl">Thèmes <i>autant que vous voulez</i></div><div class="ths">${allThemes().filter(t=>!AXES[t]||(themes[k]||[]).includes(t)).map(t=>`<button class="thb" data-th="${esc(t)}" aria-pressed="${(themes[k]||[]).includes(t)}">${esc(t)}</button>`).join('')}<button class="thb new" data-thnew>+ Nouveau</button></div><div class="thadd" hidden><input data-thin maxlength="60" placeholder="Nouveau thème" aria-label="Nouveau thème" enterkeyhint="done"><button class="thb" data-thok>Ajouter</button></div>`;
 function setTheme(k,t,on){const s=new Set(themes[k]||[]);on?s.add(t):s.delete(t);if(s.size)themes[k]=[...s].sort(byFr);else delete themes[k];saveAll()}
 function addTheme(box){const i=box.querySelector('[data-thin]'),k=box.closest('[data-k]').dataset.k,v=i.value.trim().replace(/\s+/g,' ');if(!v)return;
+  const ax=Object.keys(AXES).find(a=>plain(a)===plain(v));if(ax){toast(`« ${ax} » se trouve déjà dans votre grille, au-dessus`,3500);return}
   setTheme(k,allThemes().find(t=>plain(t)===plain(v))||v,true);box.innerHTML=thBox(k)}
 $('#app').addEventListener('click',e=>{const t=e.target.closest('.thb');if(!t)return;const box=t.closest('.thbox'),k=t.closest('[data-k]').dataset.k;
   if(t.hasAttribute('data-thnew')){const ad=box.querySelector('.thadd');ad.hidden=!ad.hidden;if(!ad.hidden)ad.querySelector('input').focus();return}
@@ -649,7 +660,7 @@ function readBackup(t){
     if(!okK(k)||!Array.isArray(b))continue;const a=themes[k]||[],x=[...new Set([...a,...b.filter(t=>typeof t==='string'&&t.trim()).map(t=>t.trim().slice(0,60))])];
     if(x.length>a.length){themes[k]=x;r.add+=x.length-a.length;mt['h|'+k]=Date.now()}
   }
-  takeSnap();saveAll();return r;
+  takeSnap();saveAll();themesToGrid();return r;
 }
 function menuHome(){
   $('#menuT').textContent='Menu';
