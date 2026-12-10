@@ -248,6 +248,8 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 body.has-bar main{padding-bottom:120px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;font:14px Inter,sans-serif;padding:10px 16px;border-radius:20px;z-index:60;display:none}
 .toast.on{display:block}
+#print{display:none}.exs{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+@media print{@page{margin:20mm}:root{color-scheme:light!important}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12pt/1.5 "Noto Serif",Georgia,serif}#print h1{font-size:22pt;margin:0}#print h2{font-size:16pt;margin:18pt 0 6pt;break-after:avoid}#print h3{font-size:12pt;margin:12pt 0 3pt;color:#7a5a17;break-after:avoid}#print p{margin:0 0 6pt}#print .x-v{font-style:italic;padding-left:6mm}#print .x-sub,#print .x-t{color:#555;font-size:10pt}}
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}main.sw-l{animation:swl .25s ease-out}main.sw-r{animation:swr .25s ease-out}
 </style>
 </head>
@@ -288,6 +290,7 @@ body.has-bar main{padding-bottom:120px}
   <div class="sh"><h2 id="comT">Commentaire</h2><button class="ib" data-close aria-label="Fermer">✕</button></div>
   <div class="sb" id="comB"></div>
 </section>
+<div id="print"></div>
 <div class="toast" id="toast"></div>
 <div class="bar" id="selBar" role="region" aria-label="Sélection"><div class="in"><div class="t"><b id="selRef"></b><span id="selN"></span></div><button class="pri" id="sShare">Partager</button><button id="sCopy">Copier</button><button id="sMark">Surligner</button><button id="sCancel" aria-label="Annuler la sélection">✕</button></div></div>
 <div class="bar" id="audBar" role="region" aria-label="Lecture audio"><div class="in"><div class="t"><b id="audRef">Lecture</b><span id="audInfo">Voix du téléphone</span></div><button id="aPrev" aria-label="Verset précédent">⏮</button><button class="pri" id="aPlay" aria-label="Pause">❚❚</button><button id="aNext" aria-label="Verset suivant">⏭</button><button id="aSpeed" aria-label="Vitesse">1×</button><button id="aStop" aria-label="Arrêter">✕</button></div></div>
@@ -592,7 +595,7 @@ function readBackup(t){
 }
 function menuHome(){
   $('#menuT').textContent='Menu';
-  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
+  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="export">Exporter mes notes (Word, PDF)</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
 }
 $('#bMenu').onclick=()=>{menuHome();sheet('#shMenu')};
 async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D.t[m[2]-1][m[3]-1]}catch(e){return ''}}
@@ -607,6 +610,7 @@ async function listKeys(keys,extra){
 $('#menuB').addEventListener('click',e=>{
   const r=e.target.closest('[data-k]');if(r){const m=r.dataset.k.match(/^(\S+) (\d+):(\d+)$/);jump(m[1],+m[2],+m[3],false);return}
   const pf=e.target.closest('[data-pf]');if(pf){partF=pf.dataset.pf;openMenu(menuAt);return}
+  const ex=e.target.closest('[data-ex]');if(ex){exportNotes(ex.dataset.ex);return}
   const rn=e.target.closest('[data-thren]');if(rn){const o=rn.dataset.thren,v=(prompt('Nouveau nom du thème',o)||'').trim().replace(/\s+/g,' ').slice(0,60);
     if(v&&v!==o){for(const k in themes)if(themes[k].includes(o))themes[k]=[...new Set(themes[k].map(t=>t===o?v:t))].sort(byFr);saveAll();openMenu('th:'+v)}return}
   const m=e.target.closest('[data-m]');if(m){if(m.dataset.m!==menuAt)partF='';openMenu(m.dataset.m)}
@@ -625,7 +629,13 @@ async function openMenu(w){
     B2.innerHTML=back+(T.length?T.map(t=>{const n=Object.values(themes).filter(x=>x.includes(t)).length;return `<button class="mi" data-m="th:${esc(t)}">${esc(t)}<span class="cnt">${n} verset${n>1?'s':''}</span></button>`}).join(''):'<div class="info">Aucun thème pour l’instant. Touchez un verset, puis « Note » : vous pourrez le relier à un ou plusieurs thèmes.</div>')}
   if(w.startsWith('th:')){const t=w.slice(3);$('#menuT').textContent=t;
     const ks=Object.keys(themes).filter(k=>themes[k].includes(t)&&inPart(k));
-    B2.innerHTML=`<div class="row"><button class="tb" data-m="themes">‹ Thèmes</button><button class="tb" data-thren="${esc(t)}">Renommer</button></div>`+partChips()+`<div class="sec">${ks.length} verset${ks.length>1?'s':''}</div>`+await listKeys(ks,noteLine)}
+    B2.innerHTML=`<div class="row"><button class="tb" data-m="themes">‹ Thèmes</button><button class="tb" data-m="export:h:${esc(t)}">Exporter</button><button class="tb" data-thren="${esc(t)}">Renommer</button></div>`+partChips()+`<div class="sec">${ks.length} verset${ks.length>1?'s':''}</div>`+await listKeys(ks,noteLine)}
+  if(w.startsWith('export')){$('#menuT').textContent='Exporter mes notes';const sel=w.slice(7);
+    const ks=new Set([...Object.keys(notes),...Object.keys(themes)]),bs=B.filter(b=>[...ks].some(k=>k.startsWith(b.c+' '))),ts=allThemes(true);
+    const op=(v,t)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`;
+    B2.innerHTML=back+(ks.size?`<div class="sec">Quelles notes</div><select id="exSel" class="exs"><option value="">Toutes mes notes</option><optgroup label="Par partie">${PERIODS.map(P=>op('p:'+P.k,P.n)).join('')}</optgroup><optgroup label="Par livre">${bs.map(b=>op('b:'+b.c,b.n)).join('')}</optgroup>${ts.length?`<optgroup label="Par thème">${ts.map(t=>op('h:'+t,t)).join('')}</optgroup>`:''}</select>
+    <div class="info" id="exN"></div><div class="stack"><button class="btn" data-ex="word">Word</button><button class="btn alt" data-ex="pdf">PDF</button></div><p class="info">Pour le PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.</p>`:'<div class="info">Vous n’avez pas encore de note à exporter.</div>');
+    exCount()}
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div class="sec">Taille du texte</div><div class="row">${[['m','Petite'],['','Normale'],['l','Grande'],['xl','Très grande']].map(([s,n])=>`<button class="tb" data-size="${s}" aria-pressed="${cfg.size===s}">${n}</button>`).join('')}</div>
     <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
@@ -649,6 +659,7 @@ async function openMenu(w){
   B2.scrollTop=0;
 }
 $('#menuB').addEventListener('change',e=>{
+  if(e.target.id==='exSel'){exCount();return}
   if(e.target.id==='voiceSel'){cfg.voice=e.target.value;store.set('cfg',cfg);toast('Voix enregistrée');return}
   const f=e.target.closest('[data-imp]');if(!f||!f.files[0])return;
   f.files[0].text().then(t=>{const r=readBackup(t);toast(r.add+r.upd?`Récupéré : ${r.add} ajout${r.add>1?'s':''}, ${r.upd} mise${r.upd>1?'s':''} à jour`:'Tout était déjà sur cet appareil',4500);render(pos.b,pos.c);openMenu('save')}).catch(()=>toast('Ce fichier n’est pas une sauvegarde de cette Bible',4000)).finally(()=>{f.value=''});
@@ -661,6 +672,59 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-send]')){saveAll();navigator.share({files:[backupFile()],title:'Sauvegarde de ma Bible'}).then(backupDone).catch(x=>{if(x.name!=='AbortError')toast('Envoi impossible : utilisez « Enregistrer sur cet appareil »',4000)})}
   if(e.target.closest('[data-undo]')){const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;themes=u.themes||{};mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
 });
+
+/* ---------- export Word et PDF ---------- */
+function exKeys(){const v=$('#exSel')?.value||'',t=v.slice(0,2),x=v.slice(2);
+  return [...new Set([...Object.keys(notes),...Object.keys(themes)])].filter(k=>t==='h:'?(themes[k]||[]).includes(x):t==='b:'?k.startsWith(x+' '):t==='p:'?perOf(B.findIndex(b=>b.c===k.split(' ')[0])).k===x:true).sort((a,b)=>kOrder(a)-kOrder(b))}
+function exCount(){const e=$('#exN');if(!e)return;const n=exKeys().length;e.textContent=`${n} verset${n>1?'s':''}`}
+async function exportNotes(kind){
+  const ks=exKeys();if(!ks.length){toast('Aucune note à exporter ici');return}
+  const o=$('#exSel'),title=o.value?'Mes notes : '+o.selectedOptions[0].text:'Mes notes',day=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  // L : [style, texte] ; titre, sous-titre, h (livre), r (référence), v (verset), n (note), t (thèmes)
+  const L=[['title',title],['sub','Bible du Dr Arkad, '+day]];let last='';
+  for(const k of ks){const m=k.match(/^(\S+) (\d+):(\d+)$/),bn=book(m[1]).n;if(bn!==last)L.push(['h',last=bn]);
+    L.push(['r',`${bn} ${m[2]}:${m[3]}`]);const t=plainV(await verseText(k));if(t)L.push(['v',t]);
+    (notes[k]||'').split(/\n+/).filter(x=>x.trim()).forEach(x=>L.push(['n',x]));
+    if(themes[k])L.push(['t','Thèmes : '+themes[k].join(', ')])}
+  const name='notes-'+plain(title.replace('Mes notes : ','')).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  if(kind==='word'){download(new File([docx(L)],name+'.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));toast('Fichier Word enregistré dans vos téléchargements',3000);return}
+  const tag={title:'h1',h:'h2',r:'h3'};
+  $('#print').innerHTML=L.map(([s,t])=>`<${tag[s]||'p'} class="x-${s}">${esc(t)}</${tag[s]||'p'}>`).join('');
+  const dt=document.title;document.title=name;addEventListener('afterprint',()=>{document.title=dt},{once:true});
+  setTimeout(()=>{try{print()}catch(e){toast('Impression impossible : utilisez Word')}},50);
+}
+// Fabrique un vrai fichier Word (.docx = zip de fichiers XML, ici sans compression).
+function docx(L){
+  const x=s=>esc(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,''),W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/';
+  const id={title:'Title',sub:'Subtitle',h:'Heading1',r:'Heading2',v:'Verset',n:'Normal',t:'Themes'};
+  const st=(i,n,pp,rp)=>`<w:style w:type="paragraph" ${i==='Normal'?'w:default="1" ':''}w:styleId="${i}"><w:name w:val="${n}"/>${i==='Normal'?'':'<w:basedOn w:val="Normal"/>'}<w:qFormat/><w:pPr>${pp}</w:pPr><w:rPr>${rp}</w:rPr></w:style>`;
+  return zip({
+    '[Content_Types].xml':H+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`,
+    '_rels/.rels':H+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`,
+    'word/_rels/document.xml.rels':H+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/styles" Target="styles.xml"/></Relationships>`,
+    'word/styles.xml':H+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Cambria" w:hAnsi="Cambria" w:cs="Cambria"/><w:sz w:val="24"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault></w:docDefaults>`
+      +st('Normal','Normal','<w:spacing w:after="120" w:line="300" w:lineRule="auto"/>','')
+      +st('Title','Title','<w:spacing w:after="60"/>','<w:b/><w:color w:val="1C2A44"/><w:sz w:val="44"/>')
+      +st('Subtitle','Subtitle','<w:spacing w:after="240"/>','<w:color w:val="5D6577"/><w:sz w:val="22"/>')
+      +st('Heading1','heading 1','<w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/>','<w:b/><w:color w:val="1C2A44"/><w:sz w:val="32"/>')
+      +st('Heading2','heading 2','<w:keepNext/><w:spacing w:before="240" w:after="60"/><w:outlineLvl w:val="1"/>','<w:b/><w:color w:val="9A7424"/><w:sz w:val="24"/>')
+      +st('Verset','Verset','<w:spacing w:after="120" w:line="300" w:lineRule="auto"/><w:ind w:left="340"/>','<w:i/>')
+      +st('Themes','Themes','<w:spacing w:after="120"/>','<w:color w:val="5D6577"/><w:sz w:val="20"/>')+'</w:styles>',
+    'word/document.xml':H+`<w:document ${W}><w:body>${L.map(([s,t])=>`<w:p><w:pPr><w:pStyle w:val="${id[s]}"/></w:pPr><w:r><w:t xml:space="preserve">${x(t)}</w:t></w:r></w:p>`).join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1304" w:right="1304" w:bottom="1304" w:left="1304" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`
+  });
+}
+function zip(files){
+  const T=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+  const crc=b=>{let c=~0;for(const v of b)c=T[(c^v)&255]^(c>>>8);return ~c>>>0},E=new TextEncoder(),out=[],cen=[];let off=0,n=0;
+  const le=(...a)=>{const u=[];for(const [v,k] of a)for(let i=0;i<k;i++)u.push((v>>>(8*i))&255);return new Uint8Array(u)};
+  for(const [nm,tx] of Object.entries(files)){
+    const f=E.encode(nm),d=E.encode(tx),common=[[20,2],[0x800,2],[0,2],[0,2],[0x21,2],[crc(d),4],[d.length,4],[d.length,4],[f.length,2],[0,2]];
+    const h=le([0x04034b50,4],...common);out.push(h,f,d);
+    cen.push(le([0x02014b50,4],[20,2],...common,[0,2],[0,2],[0,2],[0,4],[off,4]),f);off+=h.length+f.length+d.length;n++;
+  }
+  const cs=cen.reduce((a,b)=>a+b.length,0);
+  return new Blob([...out,...cen,le([0x06054b50,4],[0,2],[0,2],[n,2],[n,2],[cs,4],[off,4],[0,2])]);
+}
 
 /* ---------- hors connexion ---------- */
 async function offline(force){
