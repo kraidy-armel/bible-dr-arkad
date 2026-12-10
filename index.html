@@ -98,12 +98,19 @@ h2+.pr{margin-top:.1em}
 .more{margin-top:10px}.more[hidden]{display:none}
 .panel .tb{min-height:32px;border-radius:16px;font-size:13px;padding:2px 12px}
 .panel textarea{min-height:70px;border-radius:12px;font-size:15px}
-.dict{display:flex;align-items:center;gap:10px;margin-top:8px}
+.dict{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
 .mic{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:4px 16px;font-size:14px;font-weight:500}
 .mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mic.on{background:#b3261e;border-color:#b3261e;color:#fff;animation:mic 1.4s ease-in-out infinite}
 @keyframes mic{50%{box-shadow:0 0 0 6px rgba(179,38,30,.22)}}
-.dmsg{font-size:13px;line-height:1.4;color:var(--soft)}
+.cor p{margin:12px 0 0;font-size:14px;line-height:1.45;color:var(--soft)}.cor a{color:var(--gold)}
+.cit{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:15px;line-height:1.5}
+.cit mark{background:none;color:inherit;font-weight:700;text-decoration:underline wavy #d0392e;text-underline-offset:4px}
+.cit small{display:block;font-size:13px;line-height:1.4;color:var(--soft);margin:4px 0 8px}
+.corb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.corb button{min-height:42px;border:1px solid var(--line);border-radius:21px;background:var(--card);padding:4px 16px;font-size:14px}
+.corb button.ok{border-color:var(--gold);background:var(--goldbg);font-weight:600}
+.dmsg{flex-basis:100%;font-size:13px;line-height:1.4;color:var(--soft)}
 .panel .ref{border:0;background:var(--goldbg);box-shadow:none;padding:12px 14px 8px;margin-top:8px}
 .panel .ref h3,.pout .ref h3{font:italic 700 calc(var(--fs)*.8) "Noto Serif",Georgia,serif}.ref h3 span{font-style:normal;font-family:Inter,system-ui,sans-serif}
 .lab{font-size:13px;color:var(--soft);margin:2px 0 8px}
@@ -456,7 +463,7 @@ async function togglePanel(n){
     <div class="refs l" data-pane="l" ${first==='l'?'':'hidden'}>${refs.map((r,i)=>chip('l',r[0],i)).join('')}</div>
     <div class="refs t" data-pane="t" ${first==='t'?'':'hidden'}>${T.map(([bi,cc,ns],i)=>chip('t',`${B[bi].l} ${cc}:${ranges(ns)}`,i)).join('')}</div>`:'<p class="vpe">Pas de référence pour ce verset.</p>'}<div class="out"></div></section>
   <section class="vs" data-vs="words"></section>
-  <section class="vs" data-vs="note"><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div></section>
+  <section class="vs" data-vs="note"><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><button class="mic" data-corr><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 4.5 4.5L20 6"/></svg><span>Corriger</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="cor" data-cor aria-live="polite"></div></section>
   <section class="vs" data-vs="class"><div class="thl">Ma grille</div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div><div class="thbox">${thBox(k)}</div></section>
   ${main._N[`${c}:${n}`]?`<button class="vpn" data-ban="${n}"><span>Commentaire de Neuchâtel</span><i aria-hidden="true">›</i></button>`:''}
   <div class="acts">${act('listen','Écouter')}${act('share','Partager')}${act('select','Plusieurs')}</div>
@@ -1100,6 +1107,51 @@ $('#app').addEventListener('focusin',e=>{if(e.target.closest('[data-note]'))dict
 document.addEventListener('click',e=>{if(DICT&&e.target.closest('#bPlay,#aPlay,#aPrev,#aNext'))dictStop()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)dictStop()});
 addEventListener('pagehide',()=>dictStop());
+
+/* ---------- correcteur des notes (LanguageTool) ---------- */
+// Rien n'est envoyé sans que la personne touche « Corriger », et rien n'est changé sans son choix.
+let COR=null;
+const corLink='<a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>';
+const corBox=k=>dictPanel(k)?.querySelector('[data-cor]');
+function corSay(k,h){const x=corBox(k);if(x)x.innerHTML=h}
+async function corStart(k){
+  if(DICT){dictStop();await new Promise(r=>setTimeout(r,700))}
+  const ta=dictPanel(k)?.querySelector('[data-note]');if(!ta)return;
+  const text=ta.value;COR=null;
+  if(!text.trim()){corSay(k,'<p>Écrivez ou dictez d’abord votre note.</p>');return}
+  if(!cfg.corOk){corSay(k,`<p>Pour la correction, le texte de cette note est envoyé par internet au service ${corLink}. Évitez-le pour une note confidentielle.</p><div class="corb"><button class="ok" data-corok>D’accord, corriger</button><button data-corno>Annuler</button></div>`);return}
+  if(new Blob([text]).size>19000){corSay(k,'<p>Cette note est trop longue pour le correcteur.</p>');return}
+  const my=COR={k,text,list:[],wait:true};corSay(k,'<p>Vérification…</p>');
+  let d;try{const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({language:'fr',text,disabledCategories:'TYPOGRAPHY'}),signal:AbortSignal.timeout?.(20000)});
+    if(!r.ok)throw r.status;d=await r.json()}
+  catch(e){if(COR===my){COR=null;corSay(k,e===429?'<p>Trop de vérifications à la suite. Réessayez dans une minute.</p>':'<p>Le correcteur ne répond pas. Vérifiez la connexion internet, puis réessayez.</p>')}return}
+  if(COR!==my)return;
+  const now=dictPanel(k)?.querySelector('[data-note]');
+  if(!now||now.value!==text){COR=null;corSay(k,'<p>La note a changé. Touchez de nouveau « Corriger ».</p>');return}
+  my.wait=false;my.n=0;my.list=d.matches.map(m=>({o:m.offset,l:m.length,msg:m.message,r:m.replacements.slice(0,3).map(x=>x.value)}));corShow()}
+function corShow(){const C=COR;if(!C)return;
+  const src=`<p>Correction : ${corLink}. Relisez toujours : il peut se tromper ou laisser passer des fautes.</p>`;
+  if(!C.list.length){corSay(C.k,`<p>${C.n?'Correction terminée. Votre note est enregistrée.':'Aucune faute trouvée.'}</p>${src}`);COR=null;return}
+  const t=C.text;
+  corSay(C.k,`<p>${C.list.length===1?'1 point à vérifier':C.list.length+' points à vérifier'}</p>`+C.list.map((m,i)=>{
+    const a=Math.max(0,m.o-30),b=Math.min(t.length,m.o+m.l+30);
+    return `<div class="cit">${a?'…':''}${esc(t.slice(a,m.o))}<mark>${esc(t.slice(m.o,m.o+m.l))}</mark>${esc(t.slice(m.o+m.l,b))}${b<t.length?'…':''}<small>${esc(m.msg)}</small><div class="corb">${m.r.map((r,j)=>`<button class="ok" data-cori="${i}" data-corj="${j}">${esc(r.trim()||'Supprimer')}</button>`).join('')}<button data-cori="${i}">Garder</button></div></div>`}).join('')+src)}
+function corApply(i,j){const C=COR;if(!C||!C.list[i])return;const m=C.list[i];
+  const ta=dictPanel(C.k)?.querySelector('[data-note]');
+  if(!ta||ta.value!==C.text){COR=null;corSay(dictPanel(C.k)?C.k:'','<p>La note a changé. Touchez de nouveau « Corriger ».</p>');return}
+  C.list.splice(i,1);
+  if(j!=null){const r=m.r[j],dl=r.length-m.l,end=m.o+m.l;
+    C.text=C.text.slice(0,m.o)+r+C.text.slice(end);C.n++;
+    C.list=C.list.filter(x=>x.o+x.l<=m.o||x.o>=end);C.list.forEach(x=>{if(x.o>=end)x.o+=dl});
+    ta.value=C.text;C.own=true;ta.dispatchEvent(new Event('input',{bubbles:true}));C.own=false}
+  corShow()}
+$('#app').addEventListener('click',e=>{const x=e.target.closest('[data-corr],[data-corok],[data-corno],[data-cori]');if(!x)return;const k=x.closest('[data-k]').dataset.k;
+  if('cori' in x.dataset)corApply(+x.dataset.cori,x.dataset.corj==null?null:+x.dataset.corj);
+  else if('corno' in x.dataset)corSay(k,'');
+  else{if('corok' in x.dataset){cfg.corOk=true;store.set('cfg',cfg)}corStart(k)}});
+// la personne modifie la note ou dicte : les propositions ne sont plus valables
+$('#app').addEventListener('input',e=>{if(COR&&!COR.own&&e.target.closest('[data-note]')){corSay(COR.k,'');COR=null}});
+$('#app').addEventListener('click',e=>{const m=e.target.closest('[data-mic]');if(m){COR=null;corSay(m.closest('[data-k]').dataset.k,'')}});
 
 /* ---------- démarrage ---------- */
 addEventListener('unhandledrejection',e=>{if(main.textContent.trim()==='Chargement…'){main.innerHTML='<p class="load">Un problème est survenu à l’affichage. <button class="tb" onclick="location.reload()">Recharger</button></p>'}});
