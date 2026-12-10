@@ -113,10 +113,15 @@ def aligner(N, D, bande=90):
             i -= 1
         else:
             j -= 1
-    # verset sans vis-à-vis : celui qui le précède
-    av = D[0][0]
-    for k, _ in N:
-        av = r.setdefault(k, av)
+    # verset sans vis-à-vis : le voisin, avant ou après, qui partage le plus de mots avec lui
+    mD, av, seuls = dict(D), D[0][0], {}
+    for q, (k, _) in enumerate(N):
+        if k in r:
+            av = r[k]
+        else:
+            ap = next((r[x] for x, _ in N[q + 1:] if x in r), av)
+            seuls[k] = max((av, ap), key=lambda d: len(mD[d] & N[q][1]))
+    r.update(seuls)
     return r
 
 
