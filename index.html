@@ -610,7 +610,7 @@ function mineOf(k){ // les références d'un verset : [{src, x, to (où l'on va)
   const L=(mine[k]||[]).filter(x=>mineP(x)).map(x=>({src:k,x,to:mineP(x)})),seen=new Set(L.map(l=>l.x.replace('!','')));
   for(const src in mine)if(src!==k&&!seen.has(src)&&mineP(src))for(const x of mine[src]){const m=mineP(x);
     if(m&&!m.one&&m.b===me.b&&m.c===me.c&&me.v>=m.v&&me.v<=m.z){L.push({src,x,to:mineP(src),rev:1});break}}
-  return L}
+  const o=m=>B.findIndex(b=>b.c===m.b)*1e6+m.c*1e3+m.v;return L.sort((p,q)=>o(p.to)-o(q.to)||p.to.z-q.to.z)} // de la Genèse à l'Apocalypse
 const mineLab=m=>label(m.b,m.c,m.v)+(m.z>m.v?'-'+m.z:'');
 const mineBox=k=>{const L=mineOf(k);return `${L.length?`<div class="thl">Mes références</div><div class="refs m">${L.map((l,i)=>`<button class="chip" aria-expanded="false" data-s="m" data-i="${i}">${esc(mineLab(l.to))}</button>`).join('')}</div>`:''}<div class="mout"></div>
   <button class="mnew" data-mnew>+ Ajouter une référence</button><div class="madd" hidden><div class="thadd"><input data-min maxlength="120" placeholder="Jean 3:16 ou Rm 8:28-30" aria-label="Votre référence" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="mnew" data-mok>Ajouter</button></div><label><input type="checkbox" data-mback${cfg.back===false?'':' checked'}> Créer aussi le lien dans l’autre verset</label></div>`};
