@@ -394,7 +394,7 @@ async function togglePanel(n){
   <div class="dots">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
   <div class="acts">${act('share','Partager')}${act('select','Plusieurs')}${act('listen','Écouter')}${act('grid','Grille',!!tags[k])}${act('note','Note',!!notes[k])}</div>
   <div class="more" data-more="grid" ${tags[k]?'':'hidden'}><div class="row">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div></div>
-  <div class="more" data-more="note" ${notes[k]?'':'hidden'}><textarea data-note placeholder="Votre note (gardée sur ce téléphone)">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><span class="dmsg" role="status"></span></div></div>
+  <div class="more" data-more="note" ${notes[k]?'':'hidden'}><textarea data-note placeholder="Votre note (gardée sur ce téléphone)">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div></div>
   ${main._N[`${c}:${n}`]?`<button class="combtn" data-ban="${n}">Commentaire de Neuchâtel ›</button>`:''}
   </div>`;
   box.dataset.k=k;
@@ -772,13 +772,21 @@ let DICT=null;
 const dictPanel=k=>[...document.querySelectorAll('[data-k]')].find(x=>x.dataset.k===k&&x.querySelector('[data-mic]'));
 function dictMsg(k,t){const p=dictPanel(k);if(p)p.querySelector('.dmsg').textContent=t}
 function dictUI(k,on){const p=dictPanel(k);if(!p)return;const m=p.querySelector('[data-mic]');m.classList.toggle('on',on);m.setAttribute('aria-pressed',on);m.querySelector('span').textContent=on?'Arrêter':'Dicter'}
-// Sur Android, Chrome renvoie souvent la phrase entière à chaque étape : on remplace au lieu de répéter.
-function dictText(res){const out=[];for(let i=0;i<res.length;i++){const t=res[i][0].transcript.trim();if(!t)continue;
-  const last=out[out.length-1];if(DROID&&last&&plain(t+' ').startsWith(plain(last+' ')))out[out.length-1]=t;else out.push(t)}
-  return out.join(' ')}
+// Sur Android, Chrome renvoie parfois la même phrase plusieurs fois, corrigée à chaque étape : on garde la dernière version.
+const words=t=>plain(t).split(/[^a-z0-9]+/).filter(Boolean);
+function sameSpeech(a,b){const A=words(a),W=words(b);if(!A.length)return true;if(W.length<A.length||A[0]!==W[0]&&A.length<4)return false;
+  let j=0,n=0;for(const w of A){const f=W.indexOf(w,j);if(f>=0){n++;j=f+1}}return n/A.length>=.6}
+// Ponctuation dite à voix haute (« point » seul n'est pas converti : c'est aussi un mot courant).
+const SAY=[[/\s*\bpoint[ ,]+à la ligne\b\s*/gi,'.\n'],[/\s*(?:^|(?<=\s))(?:à la ligne|nouvelle ligne)\b\s*/gi,'\n'],[/\s*\bpoint d['’]interrogation\b/gi,' ?'],[/\s*\bpoint d['’]exclamation\b/gi,' !'],[/\s*\bpoint[- ]virgule\b/gi,' ;'],[/\s*\bpoint final\b/gi,'.'],[/\s*\bvirgule\b/gi,',']];
+function dictText(res){const out=[],all=[...res].map(x=>({t:x[0].transcript.trim(),c:x[0].confidence})).filter(x=>x.t);
+  for(const x of all){const last=out[out.length-1];
+    if(DROID&&last&&sameSpeech(last.t,x.t))out[out.length-1]=x;else out.push(x)}
+  let t=out.map(x=>x.t).join(' ');for(const [re,to] of SAY)t=t.replace(re,to);
+  t=t.replace(/^ +/,'');
+  return t.replace(/([.!?]\s+|\n)(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase())}
 function dictJoin(base,t){if(!t)return base;const b=base.replace(/[ \t]+$/,'');
-  if(!b||/[.!?…\n]$/.test(b))t=t[0].toUpperCase()+t.slice(1);
-  return b+(b&&!b.endsWith('\n')?' ':'')+t}
+  if(/^\n/.test(t))return b+t;if(!b||/[.!?…\n]$/.test(b))t=t[0].toUpperCase()+t.slice(1);
+  return b+(b&&!b.endsWith('\n')&&!/^[,.]/.test(t)?' ':'')+t}
 function dictWrite(k,text){
   if(text.trim())notes[k]=text;else delete notes[k];
   const ta=dictPanel(k)?.querySelector('[data-note]');
@@ -805,7 +813,7 @@ function dictListen(D){
   r.onend=()=>{if(D.on){D.fast=!heard&&Date.now()-t0<800?(D.fast||0)+1:0;
       if(D.fast>=3){D.err='La dictée ne répond pas. '+KBD;D.on=false}
       else if(Date.now()-D.heard>60000){D.err='Dictée arrêtée après une minute de silence. Votre note est gardée.';D.on=false}
-      else{setTimeout(()=>{if(D.on)dictListen(D);else dictEnd(D)},D.fast?400:60);return}}
+      else{dictMsg(D.k,'Un instant, je reprends l’écoute…');setTimeout(()=>{if(D.on)dictListen(D);else dictEnd(D)},D.fast?400:0);return}}
     dictEnd(D)};
   try{r.start()}catch(e){D.err='La dictée ne répond pas. '+KBD;D.on=false;dictEnd(D)}}
 function dictEnd(D){
@@ -817,6 +825,8 @@ function dictStop(drop){const D=DICT;if(!D)return;D.on=false;D.drop=!!drop;try{d
 $('#app').addEventListener('click',e=>{const m=e.target.closest('[data-mic]');if(!m)return;const k=m.closest('[data-k]').dataset.k;
   if(DICT&&DICT.k===k)dictStop();else{dictStop();dictStart(k)}});
 $('#app').addEventListener('input',e=>{if(e.target.closest('[data-note]'))dictStop(true)});
+// la personne touche la note pour utiliser le clavier ou son micro : on libère le micro
+$('#app').addEventListener('focusin',e=>{if(e.target.closest('[data-note]'))dictStop(true)});
 document.addEventListener('click',e=>{if(DICT&&e.target.closest('#bPlay,#aPlay,#aPrev,#aNext'))dictStop()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)dictStop()});
 addEventListener('pagehide',()=>dictStop());
