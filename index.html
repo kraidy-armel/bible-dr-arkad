@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf6ee,#10151f);--card:light-dark(#fffdf8,#171e2c);--ink:light-dark(#1c2a44,#e9e3d6);--soft:light-dark(#5d6577,#a7adba);--gold:light-dark(#9a7424,#d8b467);--goldbg:light-dark(#f3e7c9,#2a2617);--line:light-dark(#e6dcc8,#2a3243);--hl:light-dark(#fbefd2,#252a1f);--mark:light-dark(#fff1a8,#4a4320);--navy:#1c2a44}
+:root{color-scheme:light dark;--bg:light-dark(#faf6ee,#10151f);--card:light-dark(#fffdf8,#171e2c);--ink:light-dark(#1c2a44,#e9e3d6);--soft:light-dark(#5d6577,#a7adba);--gold:light-dark(#9a7424,#d8b467);--goldbg:light-dark(#f3e7c9,#2a2617);--line:light-dark(#e6dcc8,#2a3243);--hl:light-dark(#fbefd2,#252a1f);--mark:light-dark(#fff1a8,#4a4320);--navy:light-dark(#1c2a44,#2f4a78)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
 :root{--fs:20px}
@@ -55,13 +55,13 @@ h2+.pr{margin-top:.1em}
 .pchip[aria-expanded=true]{background:var(--goldbg);border-radius:4px;border-bottom-color:transparent}
 .pout{display:block;margin-top:8px;font-style:normal;font-weight:400;color:var(--ink)}
 .pout:empty{display:none}
-.deq{font-style:normal;font-weight:600;color:var(--navy);background:var(--goldbg);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.deq{font-style:normal;font-weight:600;color:var(--ink);background:var(--goldbg);border-radius:4px;padding:1px 5px;white-space:nowrap}
 .para{font-size:var(--fs);line-height:1.75;text-align:justify;hyphens:auto;-webkit-hyphens:auto;margin:0 0 .7em;letter-spacing:.005em}
 .v{display:inline;cursor:pointer;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .v.on{background:var(--hl)}
 .v[data-mk] .t{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 1px}
 .v[data-mk=jaune] .t{background:light-dark(#fff27a,#6b6020)}.v[data-mk=vert] .t{background:light-dark(#c8f2c0,#2c5a2a)}.v[data-mk=bleu] .t{background:light-dark(#c9e4ff,#24456b)}.v[data-mk=rose] .t{background:light-dark(#ffd1e3,#6b2a44)}.v[data-mk=orange] .t{background:light-dark(#ffd9a8,#6b4520)}.v[data-mk=violet] .t{background:light-dark(#e2d4ff,#463070)}
-.sw{width:34px;height:34px;border-radius:17px;border:2px solid var(--line);padding:0}.sw[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--navy)}
+.sw{width:34px;height:34px;border-radius:17px;border:2px solid var(--line);padding:0}.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .v sup{font:700 .6em Inter,system-ui,sans-serif;color:var(--gold);margin:0 .25em 0 .15em;vertical-align:.55em;line-height:0;letter-spacing:0}
 
 .panelhost{display:block}.panelhost:empty{display:none}
@@ -248,7 +248,8 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 body.has-bar main{padding-bottom:120px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;font:14px Inter,sans-serif;padding:10px 16px;border-radius:20px;z-index:60;display:none}
 .toast.on{display:block}
-#print{display:none}.exs{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+#print{display:none}.fsz{display:flex;align-items:center;gap:8px;min-height:64px}.fsz button{flex:none;width:56px;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 18px "Noto Serif",Georgia,serif}.fsz button:disabled{opacity:.35}.fsz span{flex:1;text-align:center;font:var(--fs)/1.2 "Noto Serif",Georgia,serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.exs{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
 @media print{@page{margin:20mm}:root{color-scheme:light!important}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12pt/1.5 "Noto Serif",Georgia,serif}#print h1{font-size:22pt;margin:0}#print h2{font-size:16pt;margin:18pt 0 6pt;break-after:avoid}#print h3{font-size:12pt;margin:12pt 0 3pt;color:#7a5a17;break-after:avoid}#print p{margin:0 0 6pt}#print .x-v{font-style:italic;padding-left:6mm}#print .x-sub,#print .x-t{color:#555;font-size:10pt}}
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}main.sw-l{animation:swl .25s ease-out}main.sw-r{animation:swr .25s ease-out}
 </style>
@@ -337,7 +338,10 @@ function saveAll(){
 const flush=()=>{if(KINDS.some(([,g],i)=>JSON.stringify(g())!==JSON.stringify(snap[i])))saveAll()};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 addEventListener('storage',e=>{if(!['notes','marks','tags','themes','mt'].includes(e.key))return;notes=store.get('notes',{});marks=store.get('marks',{});tags=store.get('tags',{});themes=store.get('themes',{});mt=store.get('mt',{});takeSnap()});
-function applyCfg(){document.body.className=cfg.size?('s-'+cfg.size):''}
+const SIZES=[15,17,20,23,27,31,36],fsOf=()=>SIZES.includes(cfg.fs)?cfg.fs:({m:17,l:23,xl:27})[cfg.size]||20;
+function applyCfg(){document.body.style.setProperty('--fs',fsOf()+'px');document.documentElement.style.colorScheme=['light','dark'].includes(cfg.theme)?cfg.theme:''}
+const dispBox=()=>`<div class="sec">Taille du texte</div><div class="fsz"><button data-fs="-1" aria-label="Réduire le texte"${fsOf()===SIZES[0]?' disabled':''}>A−</button><span>Au commencement Dieu créa</span><button data-fs="1" aria-label="Agrandir le texte"${fsOf()===SIZES.at(-1)?' disabled':''}>A+</button></div>
+    <div class="sec">Couleurs</div><div class="tabs">${[['','Auto'],['light','Clair'],['dark','Sombre']].map(([v,n])=>`<button data-theme="${v}" aria-pressed="${(cfg.theme||'')===v}">${n}</button>`).join('')}</div>`;
 
 /* ---------- lecture ---------- */
 async function render(b,c,opts={}){
@@ -595,7 +599,7 @@ function readBackup(t){
 }
 function menuHome(){
   $('#menuT').textContent='Menu';
-  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="export">Exporter mes notes (Word, PDF)</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
+  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="export">Exporter mes notes (Word, PDF)</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button><div id="disp">${dispBox()}</div>`;
 }
 $('#bMenu').onclick=()=>{menuHome();sheet('#shMenu')};
 async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D.t[m[2]-1][m[3]-1]}catch(e){return ''}}
@@ -637,7 +641,7 @@ async function openMenu(w){
     <div class="info" id="exN"></div><div class="stack"><button class="btn" data-ex="word">Word</button><button class="btn alt" data-ex="pdf">PDF</button></div><p class="info">Pour le PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.</p>`:'<div class="info">Vous n’avez pas encore de note à exporter.</div>');
     exCount()}
   if(w==='cfg'){$('#menuT').textContent='Réglages';
-    B2.innerHTML=back+`<div class="sec">Taille du texte</div><div class="row">${[['m','Petite'],['','Normale'],['l','Grande'],['xl','Très grande']].map(([s,n])=>`<button class="tb" data-size="${s}" aria-pressed="${cfg.size===s}">${n}</button>`).join('')}</div>
+    B2.innerHTML=back+`<div id="disp">${dispBox()}</div>
     <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
     <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline6',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
@@ -665,7 +669,8 @@ $('#menuB').addEventListener('change',e=>{
   f.files[0].text().then(t=>{const r=readBackup(t);toast(r.add+r.upd?`Récupéré : ${r.add} ajout${r.add>1?'s':''}, ${r.upd} mise${r.upd>1?'s':''} à jour`:'Tout était déjà sur cet appareil',4500);render(pos.b,pos.c);openMenu('save')}).catch(()=>toast('Ce fichier n’est pas une sauvegarde de cette Bible',4000)).finally(()=>{f.value=''});
 });
 document.addEventListener('click',e=>{
-  const s=e.target.closest('[data-size]');if(s){cfg.size=s.dataset.size;store.set('cfg',cfg);applyCfg();s.parentNode.querySelectorAll('[data-size]').forEach(x=>x.setAttribute('aria-pressed',x===s))}
+  const s=e.target.closest('[data-fs],[data-theme]');if(s){if(s.dataset.fs)cfg.fs=SIZES[Math.max(0,Math.min(SIZES.length-1,SIZES.indexOf(fsOf())+ +s.dataset.fs))];else cfg.theme=s.dataset.theme;
+    store.set('cfg',cfg);applyCfg();$('#disp').innerHTML=dispBox()}
   const l=e.target.closest('[data-lsg]');if(l){cfg.lsg=!cfg.lsg;store.set('cfg',cfg);l.setAttribute('aria-pressed',cfg.lsg);render(pos.b,pos.c)}
   if(e.target.closest('[data-dl]'))offline(true);
   if(e.target.closest('[data-exp]')){saveAll();download(backupFile());backupDone();toast('Sauvegarde enregistrée dans vos téléchargements',3000)}
