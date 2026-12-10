@@ -110,6 +110,10 @@ h2+.pr{margin-top:.1em}
 .corb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .corb button{min-height:42px;border:1px solid var(--line);border-radius:21px;background:var(--card);padding:4px 16px;font-size:14px}
 .corb button.ok{border-color:var(--gold);background:var(--goldbg);font-weight:600}
+.vox{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}.vox [data-rec] svg{stroke:none;color:#d0392e}.vox [data-rec].on svg{color:#fff}.vxmsg{font-size:13px;line-height:1.4;color:var(--soft);margin-top:8px}.vxmsg:empty{display:none}
+.vxr{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 4px 8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.vxr button{flex:none;width:44px;height:44px;border:0;border-radius:22px;padding:0;background:none;color:var(--soft)}.vxr .vxp{background:var(--goldbg);color:var(--gold)}.vxr svg{display:block;margin:auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.vxp path{fill:currentColor;stroke:none}.vxp .i2,.vxr.on .i1{display:none}.vxr.on .i2{display:inline}
+.vxm{flex:1;min-width:0}.vxm span,.vxm small{display:block;font-size:12.5px;line-height:1.3;color:var(--soft)}.vxm input{width:100%;margin:4px 0;accent-color:var(--gold)}
+.v .na svg{width:.72em;height:.72em;margin-left:4px;fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round}
 .dmsg{flex-basis:100%;font-size:13px;line-height:1.4;color:var(--soft)}
 .panel .ref{border:0;background:var(--goldbg);box-shadow:none;padding:12px 14px 8px;margin-top:8px}
 .panel .ref h3,.pout .ref h3{font:italic 700 calc(var(--fs)*.8) "Noto Serif",Georgia,serif}.ref h3 span{font-style:normal;font-family:Inter,system-ui,sans-serif}
@@ -380,7 +384,7 @@ const dispBox=()=>`<div class="sec">Taille du texte</div><div class="fsz"><butto
 
 /* ---------- lecture ---------- */
 async function render(b,c,opts={}){
-  dictStop();
+  micStop();
   const bk=book(b); c=Math.min(Math.max(1,c),bk.ch);
   pos={b,c}; store.set('pos',pos); open=null;
   $('#wtxt').textContent=`${bk.n} ${c}`;
@@ -405,7 +409,7 @@ async function render(b,c,opts={}){
     R.m.forEach((m,mi)=>{if(m[2]===c&&m[3]===n){h+=m[0]==='s'?`<h2>${esc(m[1])}</h2>`:rLine(m[1],mi,m[4])}});
     const k=key(b,c,n),has=!!R.r[`${c}:${n}`],tg=tags[k],mk=marks[k]===true?'jaune':marks[k];
     let ls='';if(L){const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)ls=`<span class="ls">${esc(lt)}</span>`}
-    h+=`<div class="para"><span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}<span class="t">${fmt(t)}</span>${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${ls}</span> <span class="panelhost" id="p${n}"></span></div>`;
+    h+=`<div class="para"><span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}<span class="t">${fmt(t)}</span>${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${VOX[k]?voxIcon:''}${ls}</span> <span class="panelhost" id="p${n}"></span></div>`;
   });
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
   h+=comEnd(C,R,c);
@@ -441,7 +445,7 @@ async function refCard(lab,code,list,how,src){
   return `<div class="ref${src==="t"?" t":""}"><h3>${esc(lab)}<span>${src==="t"?"TSK · texte Segond 1910":"Segond 1910"}</span></h3>${nt}<p>${body}</p><button class="go" data-go="${code},${list[0][0]},${list[0][1]}">Aller au passage ›</button></div>`;
 }
 async function togglePanel(n){
-  dictStop();
+  micStop();
   const b=pos.b,c=pos.c,R=main._R,v=document.getElementById('v'+n),box=wide()?$('#side'):document.getElementById('p'+n);
   if(open){const o=open;document.getElementById('v'+o)?.classList.remove('on');const ob=document.getElementById('p'+o);if(ob)ob.innerHTML='';sideEmpty();open=null;if(o===n)return}
   v.classList.add('on');open=n;
@@ -459,7 +463,7 @@ async function togglePanel(n){
     <div class="refs l" data-pane="l" ${first==='l'?'':'hidden'}>${refs.map((r,i)=>chip('l',r[0],i)).join('')}</div>
     <div class="refs t" data-pane="t" ${first==='t'?'':'hidden'}>${T.map(([bi,cc,ns],i)=>chip('t',`${B[bi].l} ${cc}:${ranges(ns)}`,i)).join('')}</div>`:'<p class="vpe">Pas de référence pour ce verset.</p>'}<div class="out"></div></section>
   <section class="vs" data-vs="words"></section>
-  <section class="vs" data-vs="note"><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><button class="mic" data-corr><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 4.5 4.5L20 6"/></svg><span>Corriger</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="cor" data-cor aria-live="polite"></div></section>
+  <section class="vs" data-vs="note"><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><button class="mic" data-corr><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 4.5 4.5L20 6"/></svg><span>Corriger</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="cor" data-cor aria-live="polite"></div><div class="vox" data-vox>${voxHtml(k)}</div></section>
   <section class="vs" data-vs="class"><div class="thl">Ma grille <i>un seul axe par verset</i></div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}"><b aria-hidden="true">${g==='O'?'Œ':g}</b>${nm}</button>`).join('')}</div><div class="thbox">${thBox(k)}</div></section>
   ${main._N[`${c}:${n}`]?`<button class="vpn" data-ban="${n}"><span>Commentaire de Neuchâtel</span><i aria-hidden="true">›</i></button>`:''}
   <div class="acts">${act('listen','Écouter')}${act('share','Partager')}${act('select','Plusieurs')}</div>
@@ -474,9 +478,9 @@ function vpTab(box,t){
   if(t==='words')showWords(box.querySelector('[data-vs="words"]'),pos.b,pos.c,open);
 }
 // point doré sur les onglets qui contiennent déjà quelque chose de personnel
-function vpDots(box){const k=box.dataset.k,on={note:!!notes[k],class:!!(tags[k]||themes[k])};box.querySelectorAll('.vt').forEach(x=>x.classList.toggle('has',!!on[x.dataset.vt]))}
+function vpDots(box){const k=box.dataset.k,on={note:!!(notes[k]||VOX[k]),class:!!(tags[k]||themes[k])};box.querySelectorAll('.vt').forEach(x=>x.classList.toggle('has',!!on[x.dataset.vt]))}
 $('#app').addEventListener('click',e=>{
-  const t=e.target.closest('.vt');if(t){if(t.dataset.vt!=='note')dictStop();vpTab(t.closest('[data-k]'),t.dataset.vt);return}
+  const t=e.target.closest('.vt');if(t){if(t.dataset.vt!=='note')micStop();vpTab(t.closest('[data-k]'),t.dataset.vt);return}
   if(e.target.closest('[data-vpx]')&&open)togglePanel(open);
 });
 // après chaque changement (note, dictée, grille, thème), met les points à jour
@@ -624,19 +628,20 @@ $('#sForm').addEventListener('submit',async e=>{
 $('#sOut').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r){const [b,c,v]=r.dataset.r.split(',');jump(b,+c,+v,false)}});
 
 /* ---------- menu ---------- */
-const tally=()=>[[Object.keys(notes).length,'note'],[Object.keys(marks).length,'surlignage'],[Object.keys(tags).length,'étiquette'],[allThemes(true).length,'thème']].map(([n,w])=>`${n} ${w}${n>1?'s':''}`).join(', ');
+const tally=()=>[[Object.keys(notes).length,'note'],[voxAll().length,'note audio'],[Object.keys(marks).length,'surlignage'],[Object.keys(tags).length,'étiquette'],[allThemes(true).length,'thème']].map(([n,w])=>`${n} ${n>1?w.replace(/^\S+/,'$&s'):w}`).join(', ');
 // « à faire » : des notes jamais sauvegardées, ou modifiées depuis une sauvegarde vieille de plus d'une semaine
-function backupDue(){const l=store.get('bak',0);if(!l)return Object.keys(notes).length+Object.keys(marks).length+Object.keys(tags).length+Object.keys(themes).length>0;
-  return Date.now()-l>7*864e5&&Object.values(mt).some(t=>t>l)}
+function backupDue(){const l=store.get('bak',0);if(!l)return Object.keys(notes).length+Object.keys(marks).length+Object.keys(tags).length+Object.keys(themes).length+voxAll().length>0;
+  return Date.now()-l>7*864e5&&(Object.values(mt).some(t=>t>l)||voxAll().some(x=>x.t>l))}
 function backupFile(){const d=new Date(),z=n=>String(n).padStart(2,'0');
   // .txt : les téléphones refusent de partager un fichier .json
-  return new File([JSON.stringify({bible:'dr-arkad',v:2,date:d.toISOString(),notes,marks,tags,themes,mt},null,1)],`bible-dr-arkad-notes-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`,{type:'text/plain'})}
+  const j=JSON.stringify({bible:'dr-arkad',v:2,date:d.toISOString(),notes,marks,tags,themes,mt},null,1);
+  return new File(VPACK&&VPACK.n?[j.slice(0,j.lastIndexOf('}')),',"audio":[\n',VPACK.blob,']}']:[j],`bible-dr-arkad-notes-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`,{type:'text/plain'})}
 function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 const canSend=()=>{try{return !!navigator.canShare?.({files:[backupFile()]})}catch(e){return false}};
 function backupDone(){store.set('bak',Date.now());if($('#bakInfo'))$('#bakInfo').innerHTML=bakInfo()}
 const bakInfo=()=>{const l=store.get('bak',0);return `<b>${tally()}</b>Dernière sauvegarde : ${l?new Date(l).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'jamais'}`};
 // Réunit un fichier de sauvegarde et les notes de l'appareil. Rien n'est supprimé ; pour un même verset, le plus récent l'emporte.
-function readBackup(t){
+async function readBackup(t){
   const d=JSON.parse(t.replace(/^\uFEFF/,''));
   if(!d||typeof d!=='object'||!['notes','marks','tags','themes'].some(k=>d[k]&&typeof d[k]==='object'))throw new Error('format');
   saveAll();store.set('undo',{notes,marks,tags,themes,mt});
@@ -656,7 +661,9 @@ function readBackup(t){
     if(!okK(k)||!Array.isArray(b))continue;const a=themes[k]||[],x=[...new Set([...a,...b.filter(t=>typeof t==='string'&&t.trim()).map(t=>t.trim().slice(0,60))])];
     if(x.length>a.length){themes[k]=x;r.add+=x.length-a.length;mt['h|'+k]=Date.now()}
   }
-  takeSnap();saveAll();themesToGrid();return r;
+  takeSnap();saveAll();themesToGrid();
+  const a=await voxImport(d.audio);r.add+=a.add;r.bad=a.bad;if(a.ids.length)store.set('undo',{...store.get('undo',{}),vox:a.ids});
+  return r;
 }
 function menuHome(){
   $('#menuT').textContent='Menu';
@@ -666,7 +673,7 @@ $('#bMenu').onclick=()=>{menuHome();sheet('#shMenu')};
 async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D.t[m[2]-1][m[3]-1]}catch(e){return ''}}
 const kLabel=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return label(m[1],+m[2],+m[3])};
 const kOrder=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return B.findIndex(b=>b.c===m[1])*1e6+m[2]*1e3+ +m[3]};
-const noteLine=k=>notes[k]||themes[k]?`<span class="nl">${notes[k]?'✎ '+esc(notes[k]):''}${themes[k]?`<i>${themes[k].map(esc).join(' · ')}</i>`:''}</span>`:'';
+const noteLine=k=>notes[k]||themes[k]||VOX[k]?`<span class="nl">${notes[k]?'✎ '+esc(notes[k]):''}${VOX[k]?`<i>${VOX[k].length} note${VOX[k].length>1?'s':''} audio</i>`:''}${themes[k]?`<i>${themes[k].map(esc).join(' · ')}</i>`:''}</span>`:'';
 async function listKeys(keys,extra){
   keys.sort((a,b)=>kOrder(a)-kOrder(b));
   const rows=await Promise.all(keys.map(async k=>`<button class="res" data-k="${esc(k)}"><b>${esc(kLabel(k))}</b><span>${esc(await verseText(k))}</span>${extra?extra(k):''}</button>`));
@@ -688,7 +695,7 @@ async function openMenu(w){
   if(w==='grid'){$('#menuT').textContent='Ma grille';let h=back+partChips();
     for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));h+=`<div class="sec">${nm} (${ks.length})</div>`+await listKeys(ks)}
     B2.innerHTML=h}
-  if(w==='notes'){$('#menuT').textContent='Mes notes';const ks=Object.keys(notes).filter(inPart),mk=Object.keys(marks).filter(k=>!notes[k]&&inPart(k));
+  if(w==='notes'){$('#menuT').textContent='Mes notes';await voxReady;const ks=[...new Set([...Object.keys(notes),...Object.keys(VOX)])].filter(inPart),mk=Object.keys(marks).filter(k=>!notes[k]&&!VOX[k]&&inPart(k));
     B2.innerHTML=back+partChips()+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)}
   if(w==='themes'){$('#menuT').textContent='Mes thèmes';const T=allThemes(true);
     B2.innerHTML=back+(T.length?T.map(t=>{const n=Object.values(themes).filter(x=>x.includes(t)).length;return `<button class="mi" data-m="th:${esc(t)}">${esc(t)}<span class="cnt">${n} verset${n>1?'s':''}</span></button>`}).join(''):'<div class="info">Aucun thème pour l’instant. Touchez un verset, puis « Note » : vous pourrez le relier à un ou plusieurs thèmes.</div>')}
@@ -707,11 +714,11 @@ async function openMenu(w){
     <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline6',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div><div class="row"><button class="tb" data-dlx>Télécharger aussi le lexique (11 Mo)</button></div><div class="info" id="lexInfo">${store.get('lexOff',false)?'Le lexique est enregistré sur cet appareil.':'Sans téléchargement, le lexique s’ouvre avec internet.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
     B2.innerHTML=back+`<div class="bak" id="bakInfo">${bakInfo()}</div>
-    <p class="info">Vos notes sont gardées sur cet appareil seulement. Sans sauvegarde, elles sont perdues si vous le perdez.</p>
-    <div class="stack">${canSend()?'<button class="btn" data-send>Envoyer ma sauvegarde</button><button class="btn alt" data-exp>Enregistrer sur cet appareil</button>':'<button class="btn" data-exp>Enregistrer ma sauvegarde</button>'}<label class="btn alt" tabindex="0">Récupérer une sauvegarde<input type="file" accept=".txt,.json,text/plain,application/json" data-imp hidden></label>${store.get('undo',null)?'<button class="btn alt" data-undo>Annuler la dernière récupération</button>':''}</div>
+    <p class="info">Vos notes sont gardées sur cet appareil seulement. Sans sauvegarde, elles sont perdues si vous le perdez.</p><p class="info" id="voxInfo">Préparation des notes audio…</p>
+    <div class="stack">${canSend()?'<button class="btn" data-send disabled>Envoyer ma sauvegarde</button><button class="btn alt" data-exp disabled>Enregistrer sur cet appareil</button>':'<button class="btn" data-exp disabled>Enregistrer ma sauvegarde</button>'}<label class="btn alt" tabindex="0">Récupérer une sauvegarde<input type="file" accept=".txt,.json,text/plain,application/json" data-imp hidden></label>${store.get('undo',null)?'<button class="btn alt" data-undo>Annuler la dernière récupération</button>':''}</div>
     <div class="sec">Passer vos notes d’un appareil à l’autre</div>
     <ol class="steps"><li>Sur le premier appareil, touchez <b>${canSend()?'Envoyer ma sauvegarde':'Enregistrer ma sauvegarde'}</b> et envoyez-vous le fichier (WhatsApp, e-mail ou Google Drive).</li><li>Sur le second, enregistrez ce fichier.</li><li>Ouvrez cette page sur le second, touchez <b>Récupérer une sauvegarde</b> et choisissez le fichier.</li></ol>
-    <p class="info">Les notes des deux appareils sont réunies et aucune n’est supprimée. Si une même note a changé des deux côtés, la plus récente est gardée.</p>`}
+    <p class="info">Les notes des deux appareils sont réunies et aucune n’est supprimée. Si une même note a changé des deux côtés, la plus récente est gardée.</p>`;voxSaveUI()}
   if(w==='about'){$('#menuT').textContent='À propos';
     B2.innerHTML=back+`<div class="about"><p><b>Bible du Dr Arkad.</b></p><ul>
     <li><b>Texte</b> : traduction J.N. Darby (1885), domaine public.</li>
@@ -728,7 +735,7 @@ $('#menuB').addEventListener('change',e=>{
   if(e.target.id==='exSel'){exCount();return}
   if(e.target.id==='voiceSel'){cfg.voice=e.target.value;store.set('cfg',cfg);toast('Voix enregistrée');return}
   const f=e.target.closest('[data-imp]');if(!f||!f.files[0])return;
-  f.files[0].text().then(t=>{const r=readBackup(t);toast(r.add+r.upd?`Récupéré : ${r.add} ajout${r.add>1?'s':''}, ${r.upd} mise${r.upd>1?'s':''} à jour`:'Tout était déjà sur cet appareil',4500);render(pos.b,pos.c);openMenu('save')}).catch(()=>toast('Ce fichier n’est pas une sauvegarde de cette Bible',4000)).finally(()=>{f.value=''});
+  f.files[0].text().then(readBackup).then(r=>{toast(r.bad?`Récupéré, sauf ${r.bad} note${r.bad>1?'s':''} audio (mémoire pleine ou fichier abîmé)`:r.add+r.upd?`Récupéré : ${r.add} ajout${r.add>1?'s':''}, ${r.upd} mise${r.upd>1?'s':''} à jour`:'Tout était déjà sur cet appareil',4500);render(pos.b,pos.c);openMenu('save')}).catch(()=>toast('Ce fichier n’est pas une sauvegarde de cette Bible',4000)).finally(()=>{f.value=''});
 });
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-fs],[data-theme]');if(s){if(s.dataset.fs)cfg.fs=SIZES[Math.max(0,Math.min(SIZES.length-1,SIZES.indexOf(fsOf())+ +s.dataset.fs))];else cfg.theme=s.dataset.theme;
@@ -738,7 +745,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-dlx]'))lexOffline();
   if(e.target.closest('[data-exp]')){saveAll();download(backupFile());backupDone();toast('Sauvegarde enregistrée dans vos téléchargements',3000)}
   if(e.target.closest('[data-send]')){saveAll();navigator.share({files:[backupFile()],title:'Sauvegarde de ma Bible'}).then(backupDone).catch(x=>{if(x.name!=='AbortError')toast('Envoi impossible : utilisez « Enregistrer sur cet appareil »',4000)})}
-  if(e.target.closest('[data-undo]')){const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;themes=u.themes||{};mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
+  if(e.target.closest('[data-undo]')){voxHush();const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;themes=u.themes||{};mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}Promise.all((u.vox||[]).map(voxDel)).catch(()=>{}).then(voxSaveUI);render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
 });
 
 /* ---------- export Word et PDF ---------- */
@@ -1081,6 +1088,7 @@ function dictWrite(k,text){
 function dictStart(k){
   if(!SR){dictMsg(k,'Ce navigateur ne permet pas la dictée ici. '+KBD);return}
   if(AUD)audioStop();
+  recStop();voxHush();
   const D=DICT={k,on:true,heard:Date.now(),err:'',lock:null,r:null};
   dictUI(k,true);dictMsg(k,'Préparation du micro…');
   dictPanel(k)?.querySelector('[data-note]').blur();
@@ -1114,6 +1122,111 @@ $('#app').addEventListener('focusin',e=>{if(e.target.closest('[data-note]'))dict
 document.addEventListener('click',e=>{if(DICT&&e.target.closest('#bPlay,#aPlay,#aPrev,#aNext'))dictStop()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)dictStop()});
 addEventListener('pagehide',()=>dictStop());
+
+/* ---------- notes audio ---------- */
+// Les enregistrements sont dans IndexedDB (base « bda-audio ») ; VOX n'en garde que la liste, par verset.
+let VOX={},REC=null,VPL=null,VPACK=null,voxGen=0;
+const voxDur=s=>{s=Math.max(0,Math.round(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const voxAll=()=>Object.values(VOX).flat();
+function vdb(){return vdb.p||(vdb.p=new Promise((ok,ko)=>{const q=indexedDB.open('bda-audio',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('a',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}).catch(e=>{vdb.p=null;throw e}))}
+async function vtx(mode,fn){const d=await vdb();return new Promise((ok,ko)=>{const t=d.transaction('a',mode),q=fn(t.objectStore('a'));
+  t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ko(t.error||new Error('audio'))})}
+async function voxPut(x){await vtx('readwrite',s=>s.put(x));(VOX[x.k]=VOX[x.k]||[]).push({id:x.id,k:x.k,t:x.t,d:x.d});VOX[x.k].sort((a,b)=>a.t-b.t);voxChanged(x.k)}
+async function voxDel(id){const x=voxAll().find(y=>y.id===id);if(!x)return;await vtx('readwrite',s=>s.delete(id));
+  if(VPL&&VPL.id===id)voxHush();VOX[x.k]=VOX[x.k].filter(y=>y.id!==id);if(!VOX[x.k].length)delete VOX[x.k];voxChanged(x.k)}
+const voxReady=(async()=>{const ids=await vtx('readonly',s=>s.getAllKeys());
+  for(const id of ids){const x=await vtx('readonly',s=>s.get(id));if(x&&!voxAll().some(y=>y.id===id))(VOX[x.k]=VOX[x.k]||[]).push({id,k:x.k,t:x.t,d:x.d})}
+  for(const k in VOX){VOX[k].sort((a,b)=>a.t-b.t);voxMark(k);voxDraw(k)}})().catch(()=>{});
+function voxChanged(k){VPACK=null;voxGen++;voxMark(k);voxDraw(k)}
+const voxIcon='<span class="na" role="img" aria-label="note audio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>';
+// petit micro doré après le verset qui a une note audio
+function voxMark(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);if(!m||m[1]!==pos.b||+m[2]!==pos.c)return;
+  const t=document.querySelector(`#v${m[3]} .t`);if(!t)return;const v=t.parentNode;v.querySelector('.na')?.remove();
+  if(VOX[k]){(v.querySelector('.ni')||t).insertAdjacentHTML('afterend',voxIcon)}}
+const voxRow=x=>`<div class="vxr" data-vid="${esc(x.id)}"><button class="vxp" data-vplay aria-label="Écouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i1" d="M8 5v14l11-7z"/><path class="i2" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div class="vxm"><span>${new Date(x.t).toLocaleString('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span><input type="range" data-vseek min="0" max="${x.d}" step="0.1" value="0" aria-label="Position dans la note audio"><small>${voxDur(x.d)}</small></div><button class="vxd" data-vdel aria-label="Supprimer cette note audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>`;
+const voxHtml=k=>`<button class="mic" data-rec aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg><span>Enregistrer un audio</span></button><div class="vxmsg" role="status"></div><div class="vxl">${(VOX[k]||[]).map(voxRow).join('')}</div>`;
+const voxBox=k=>dictPanel(k)?.querySelector('[data-vox]');
+function voxDraw(k){const b=voxBox(k);if(!b)return;b.querySelector('.vxl').innerHTML=(VOX[k]||[]).map(voxRow).join('');voxUI(k);voxPlayUI();const x=b.closest('[data-k]');if(x)vpDots(x)}
+function voxMsg(k,t){const b=voxBox(k);if(b)b.querySelector('.vxmsg').textContent=t}
+function voxUI(k){const m=voxBox(k)?.querySelector('[data-rec]');if(!m)return;const on=!!REC&&REC.k===k,live=on&&REC.t0;
+  m.classList.toggle('on',on);m.setAttribute('aria-pressed',on);m.querySelector('span').textContent=live?`Arrêter · ${voxDur((Date.now()-REC.t0)/1000)}`:on?'Annuler':'Enregistrer un audio'}
+/* enregistrement */
+const recFree=R=>{clearInterval(R.tick);R.s?.getTracks().forEach(t=>t.stop());R.s=null;try{R.lock?.release()}catch(e){}R.lock=null};
+async function recStart(k){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!window.indexedDB){voxMsg(k,'Ce navigateur ne permet pas d’enregistrer du son.');return}
+  if(AUD)audioStop();voxHush();
+  const R=REC={k,on:true,parts:[],t0:0};voxUI(k);voxMsg(k,'Préparation du micro…');
+  try{R.s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(!R.on){recFree(R);return}
+    const ty=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported?.(t));
+    const r=R.r=new MediaRecorder(R.s,{audioBitsPerSecond:32000,...(ty?{mimeType:ty}:{})});
+    r.ondataavailable=e=>{if(e.data.size)R.parts.push(e.data)};
+    r.onstop=()=>recSave(R);
+    r.start(1000);
+  }catch(e){recFree(R);if(REC===R)REC=null;voxUI(k);if(!R.on)return;R.on=false;
+    voxMsg(k,e.name==='NotAllowedError'?'Le micro est bloqué. Autorisez-le pour ce site dans les réglages de Chrome, puis réessayez.':'Aucun micro disponible. Vérifiez qu’une autre application ne l’utilise pas.');return}
+  R.t0=Date.now();R.tick=setInterval(()=>voxUI(k),500);voxUI(k);voxMsg(k,'Parlez. Touchez « Arrêter » quand vous avez fini.');
+  try{navigator.wakeLock?.request('screen').then(l=>{if(R.on)R.lock=l;else l.release()}).catch(()=>{})}catch(e){}
+  try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}}
+function recStop(){const R=REC;if(!R)return;REC=null;R.on=false;R.t1=Date.now();voxUI(R.k);voxMsg(R.k,'');
+  if(R.r&&R.r.state!=='inactive')try{R.r.stop()}catch(e){}
+  recFree(R)}
+async function recSave(R){ // appelé aussi quand le téléphone coupe lui-même le micro (appel entrant)
+  if(REC===R){REC=null;R.on=false}const t1=R.t1||Date.now();recFree(R);voxUI(R.k);
+  const blob=new Blob(R.parts,{type:R.r.mimeType||'audio/webm'});
+  if(!blob.size){voxMsg(R.k,'Aucun son n’a été enregistré. Réessayez.');return}
+  const x={id:R.t0.toString(36)+'-'+Math.random().toString(36).slice(2,10),k:R.k,t:R.t0,d:Math.max(1,Math.round((t1-R.t0)/1000)),blob};
+  try{await voxPut(x);voxMsg(R.k,'');toast('Note audio enregistrée')}
+  catch(e){download(new File([blob],`note-audio-${R.k.replace(/[ :]/g,'-')}.${/mp4/.test(blob.type)?'m4a':'webm'}`,{type:blob.type}));
+    toast('Mémoire pleine : la note audio a été placée dans vos téléchargements',6000)}}
+/* écoute */
+function voxPlayUI(){document.querySelectorAll('.vxr').forEach(r=>{const on=!!VPL&&VPL.id===r.dataset.vid,p=on&&!VPL.a.paused,x=voxAll().find(y=>y.id===r.dataset.vid);
+  r.classList.toggle('on',p);r.querySelector('[data-vplay]').setAttribute('aria-label',p?'Pause':'Écouter');
+  const c=on?Math.min(VPL.a.currentTime,x?x.d:1e9):0;if(!on||!VPL.drag)r.querySelector('[data-vseek]').value=c;
+  if(x)r.querySelector('small').textContent=on?`${voxDur(c)} / ${voxDur(x.d)}`:voxDur(x.d)})}
+function voxHush(){voxHush.n=(voxHush.n||0)+1;const P=VPL;VPL=null;if(P){P.a.pause();URL.revokeObjectURL(P.url)}voxPlayUI()}
+async function voxPlay(id,at){
+  if(VPL&&VPL.id===id){if(at!=null)VPL.a.currentTime=at;else if(VPL.a.paused)VPL.a.play().catch(()=>{});else VPL.a.pause();return}
+  recStop();dictStop();if(AUD)audioStop();voxHush();
+  const n=voxHush.n;let x;try{x=await vtx('readonly',s=>s.get(id))}catch(e){}
+  if(n!==voxHush.n)return;if(!x){toast('Cette note audio est introuvable');return}
+  const url=URL.createObjectURL(x.blob),a=new Audio(url);VPL={id,a,url};
+  ['timeupdate','play','pause'].forEach(v=>a.addEventListener(v,()=>{if(VPL&&VPL.a===a)voxPlayUI()}));
+  a.onended=()=>{if(VPL&&VPL.a===a)voxHush()};
+  a.onerror=()=>{if(VPL&&VPL.a===a){voxHush();toast('Cet appareil ne sait pas lire cette note audio',4000)}};
+  if(at)a.currentTime=at;a.play().catch(()=>{})}
+const micStop=()=>{dictStop();recStop();voxHush()};
+$('#app').addEventListener('click',e=>{const b=e.target.closest('[data-rec],[data-vplay],[data-vdel]');if(!b)return;const id=b.closest('[data-vid]')?.dataset.vid;
+  if('rec' in b.dataset){const k=b.closest('[data-k]').dataset.k;if(REC)recStop();else{const w=DICT?600:0;dictStop();if(w)setTimeout(()=>{if(!REC&&voxBox(k))recStart(k)},w);else recStart(k)}}
+  else if('vplay' in b.dataset)voxPlay(id);
+  else if(confirm('Supprimer définitivement cette note audio ?'))voxDel(id).then(()=>toast('Note audio supprimée')).catch(()=>toast('Suppression impossible'))});
+$('#app').addEventListener('input',e=>{const s=e.target.closest('[data-vseek]');if(s&&VPL&&VPL.id===s.closest('[data-vid]').dataset.vid)VPL.drag=true});
+$('#app').addEventListener('change',e=>{const s=e.target.closest('[data-vseek]');if(!s)return;if(VPL)VPL.drag=false;voxPlay(s.closest('[data-vid]').dataset.vid,+s.value)});
+document.addEventListener('click',e=>{if(e.target.closest('#bPlay,#aPlay,#aPrev,#aNext')){recStop();voxHush()}},true);
+// quitter l'application arrête et garde l'enregistrement : Android coupe le micro en arrière-plan
+document.addEventListener('visibilitychange',()=>{if(document.hidden)recStop()});
+addEventListener('pagehide',recStop);
+/* sauvegarde : les audios sont préparés d'avance, car Android n'ouvre « Partager » que juste après le toucher */
+async function voxPack(){
+  await voxReady;if(VPACK)return VPACK;const g=voxGen,parts=[],ids=await vtx('readonly',s=>s.getAllKeys());
+  for(const id of ids){const x=await vtx('readonly',s=>s.get(id));if(!x)continue;
+    const b64=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result.slice(f.result.indexOf(',')+1));f.onerror=()=>ko(f.error);f.readAsDataURL(x.blob)});
+    parts.push((parts.length?',\n':'')+JSON.stringify({id:x.id,k:x.k,t:x.t,d:x.d,type:x.blob.type,data:b64}))}
+  const P={blob:new Blob(parts),n:ids.length};if(g!==voxGen)return voxPack();return VPACK=P}
+const mo=n=>n<1e5?'moins de 0,1 Mo':(n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo';
+async function voxSaveUI(){const i=$('#voxInfo');if(!i)return;let t='';
+  await voxReady;const l=$('#bakInfo');if(l)l.innerHTML=bakInfo();
+  if(voxAll().length){try{const P=await voxPack();t=`Vos notes audio sont comprises dans la sauvegarde (${mo(P.blob.size)}).`}
+    catch(e){t='Attention : vos notes audio n’ont pas pu être ajoutées. La sauvegarde ne contiendra que vos notes écrites.'}}
+  if(!i.isConnected)return;i.textContent=t;i.hidden=!t;document.querySelectorAll('#menuB [data-send],#menuB [data-exp]').forEach(b=>b.disabled=false)}
+async function voxImport(list){const r={add:0,bad:0,ids:[]};if(!Array.isArray(list))return r;await voxReady;
+  for(const x of list){
+    const m=x&&typeof x.k==='string'&&x.k.match(/^(\S+) (\d+):(\d+)$/);
+    if(!m||!book(m[1])||+m[2]>book(m[1]).ch||!/^[\w-]{1,60}$/.test(x.id)||!/^audio\/[\w.+-]+(;\s*codecs=[\w."-]+)?$/.test(x.type)||typeof x.data!=='string'||!(+x.t>0)||!(+x.d>0)){r.bad++;continue}
+    if(voxAll().some(y=>y.id===x.id))continue;
+    try{const b=Uint8Array.from(atob(x.data),c=>c.charCodeAt(0));await voxPut({id:x.id,k:x.k,t:+x.t,d:+x.d,blob:new Blob([b],{type:x.type})});r.add++;r.ids.push(x.id)}catch(e){r.bad++}}
+  return r}
 
 /* ---------- correcteur des notes (LanguageTool) ---------- */
 // Rien n'est envoyé sans que la personne touche « Corriger », et rien n'est changé sans son choix.
