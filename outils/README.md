@@ -33,3 +33,11 @@ Python 3.10+ suffit, sans dépendance externe.
 
 Après un changement de données, augmenter les versions de cache dans `sw.js` (SHELL et DATA)
 et, si DATA change, la clé `offlineN` et le nom de cache dans `offline()` de `index.html`.
+
+## Lexique hébreu et grec
+
+`strong.py` écrit `data/strong`, `data/lex` et `data/conc` (environ 2 min). À relancer si le texte Darby change.
+Il lit les fichiers de STEPBible (Tyndale House, licence CC BY 4.0, https://STEPBible.github.io/STEPBible-Data) à placer
+dans `sources/step/` (non republiés ici, comme le demande la licence) : `tahot-*.txt` (4 fichiers TAHOT), `tagnt-*.txt`
+(2 fichiers TAGNT), `tbesh.txt` et `tbesg.txt`.
+Le lien entre le mot de Darby et le mot original est calculé, non saisi à la main : les liens peu sûrs sont écartés.

@@ -249,6 +249,11 @@ body.has-bar main{padding-bottom:120px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;font:14px Inter,sans-serif;padding:10px 16px;border-radius:20px;z-index:60;display:none}
 .toast.on{display:block}
 #print{display:none}.fsz{display:flex;align-items:center;gap:8px;min-height:64px}.fsz button{flex:none;width:56px;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 18px "Noto Serif",Georgia,serif}.fsz button:disabled{opacity:.35}.fsz span{flex:1;text-align:center;font:var(--fs)/1.2 "Noto Serif",Georgia,serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wdv{font:var(--fs)/1.75 "Noto Serif",Georgia,serif;margin:0 0 8px}.wd{border:0;background:none;font:inherit;color:inherit;padding:0;border-bottom:2px solid color-mix(in srgb,var(--gold) 60%,transparent);line-height:1.4}
+.wl{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:6px 2px}.wl b{flex:none;width:42%;font:400 22px/1.3 "Times New Roman","Noto Serif Hebrew","Noto Serif",serif;text-align:left}.wl span{flex:1;font-size:14px;color:var(--soft)}.wl em{display:block;font-style:normal;color:var(--ink);font-weight:600}
+.lxh{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;padding:14px 16px}.lxh b{display:block;font:400 36px/1.3 "Times New Roman","Noto Serif Hebrew","Noto Serif",serif;text-align:left}.lxh span{display:block;font:italic 18px "Noto Serif",Georgia,serif}.lxh small{font-size:13px;color:var(--soft)}
+.lxg{display:flex;flex-wrap:wrap;gap:6px}.lxg span{background:var(--goldbg);border-radius:16px;padding:5px 12px;font:16px "Noto Serif",Georgia,serif}.lxg i{font:500 12px Inter,sans-serif;color:var(--soft)}.lxe{font-size:15px}.lxs{font-size:12.5px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px;margin-top:18px}
+.parts button{font-size:13px!important;padding:4px 9px!important}
 .exs{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
 @media print{@page{margin:20mm}:root{color-scheme:light!important}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12pt/1.5 "Noto Serif",Georgia,serif}#print h1{font-size:22pt;margin:0}#print h2{font-size:16pt;margin:18pt 0 6pt;break-after:avoid}#print h3{font-size:12pt;margin:12pt 0 3pt;color:#7a5a17;break-after:avoid}#print p{margin:0 0 6pt}#print .x-v{font-style:italic;padding-left:6mm}#print .x-sub,#print .x-t{color:#555;font-size:10pt}}
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}main.sw-l{animation:swl .25s ease-out}main.sw-r{animation:swr .25s ease-out}
@@ -286,6 +291,10 @@ body.has-bar main{padding-bottom:120px}
 <section class="sheet" id="shIntro" aria-label="Introduction du livre">
   <div class="sh"><h2 id="introT">Introduction</h2><button class="ib" data-close aria-label="Fermer">✕</button></div>
   <div class="sb" id="introB"></div>
+</section>
+<section class="sheet" id="shLex" aria-label="Lexique">
+  <div class="sh"><h2 id="lexT">Lexique</h2><button class="ib" data-close aria-label="Fermer">✕</button></div>
+  <div class="sb" id="lexB"></div>
 </section>
 <section class="sheet" id="shCom" aria-label="Commentaire">
   <div class="sh"><h2 id="comT">Commentaire</h2><button class="ib" data-close aria-label="Fermer">✕</button></div>
@@ -413,7 +422,7 @@ async function togglePanel(n){
   v.classList.add('on');open=n;
   const refs=R.r[`${c}:${n}`]||[],k=key(b,c,n);
   let cmp='';if(false)try{const L=await get('lsg',b);const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)cmp=`<div class="cmp"><small>Segond 1910 ${lc!==c||lv!==n?`(${lc}:${lv})`:''}</small>${esc(lt)}</div>`}catch(e){}
-  const IC={share:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/>',select:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',listen:'<path d="M8 5v14l11-7z"/>',grid:'<path d="M4 6h16M4 12h16M4 18h10"/>',note:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
+  const IC={share:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/>',select:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',listen:'<path d="M8 5v14l11-7z"/>',grid:'<path d="M4 6h16M4 12h16M4 18h10"/>',note:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',words:'<path d="M4 5h9a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M8 10h4M8 14h4M16 8h4v12h-4"/>'};
   const act=(a,t,on)=>`<button class="pa${on?' on':''}" data-act="${a}" aria-label="${t}"><svg viewBox="0 0 24 24">${IC[a]}</svg><span>${t}</span></button>`;
   const cur=marks[k]===true?'jaune':marks[k];
   box.innerHTML=`<div class="panel">
@@ -425,7 +434,8 @@ async function togglePanel(n){
     <div class="refs t" data-pane="t" ${first==='t'?'':'hidden'}>${tl.map((l,i)=>`<button class="chip" aria-expanded="false" data-s="t" data-i="${i}">${esc(l)}</button>`).join('<i aria-hidden="true">·</i>')}</div>`})()}
   <div class="out"></div>
   <div class="dots">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
-  <div class="acts">${act('share','Partager')}${act('select','Plusieurs')}${act('listen','Écouter')}${act('grid','Grille',!!tags[k])}${act('note','Note',!!(notes[k]||themes[k]))}</div>
+  <div class="acts">${act('share','Partager')}${act('select','Plusieurs')}${act('listen','Écouter')}${act('grid','Grille',!!tags[k])}${act('note','Note',!!(notes[k]||themes[k]))}${act('words',B.indexOf(book(b))<39?'Hébreu':'Grec')}</div>
+  <div class="more" data-more="words" hidden></div>
   <div class="more" data-more="grid" ${tags[k]?'':'hidden'}><div class="row">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div></div>
   <div class="more" data-more="note" ${notes[k]||themes[k]?'':'hidden'}><textarea data-note placeholder="Votre note (gardée sur ce téléphone)">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="thbox">${thBox(k)}</div></div>
   ${main._N[`${c}:${n}`]?`<button class="combtn" data-ban="${n}">Commentaire de Neuchâtel ›</button>`:''}
@@ -463,6 +473,7 @@ $('#app').addEventListener('click',e=>{
     if(a==='share'){shareVerses([n]);return}
     if(a==='select'){togglePanel(n);startSel(n);return}
     if(a==='listen'){togglePanel(n);audioStart(n);return}
+    if(a==='words')showWords(pa.closest('.panel').querySelector('[data-more="words"]'),pos.b,pos.c,n);
     const m=pa.closest('.panel').querySelector(`[data-more="${a}"]`);m.hidden=!m.hidden;pa.classList.toggle('on',!m.hidden);if(a==='note'&&!m.hidden)m.querySelector('textarea').focus();return}
   const tb=e.target.closest('.tb');if(tb){const k=tb.closest('[data-k]').dataset.k,vEl=document.getElementById('v'+open);
     if(tb.dataset.act==='share'){shareVerses([open]);return}
@@ -643,7 +654,7 @@ async function openMenu(w){
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div id="disp">${dispBox()}</div>
     <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
-    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline6',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div>`}
+    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline6',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div><div class="row"><button class="tb" data-dlx>Télécharger aussi le lexique (11 Mo)</button></div><div class="info" id="lexInfo">${store.get('lexOff',false)?'Le lexique est enregistré sur cet appareil.':'Sans téléchargement, le lexique s’ouvre avec internet.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
     B2.innerHTML=back+`<div class="bak" id="bakInfo">${bakInfo()}</div>
     <p class="info">Vos notes sont gardées sur cet appareil seulement. Sans sauvegarde, elles sont perdues si vous le perdez.</p>
@@ -656,6 +667,7 @@ async function openMenu(w){
     <li><b>Texte</b> : traduction J.N. Darby (1885), domaine public.</li>
     <li><b>Titres des sections, références des sections et des versets (onglet or « Segond 1910 »)</b> : Bible Segond 1910 à parallèles, domaine public, reproduites telles quelles.</li><li><b>Onglet bleu « TSK »</b> : Treasury of Scripture Knowledge (1830, domaine public), environ 430 000 renvois, via OpenBible.info (licence CC BY). Toutes les références sont données, sauf celles que la communauté a rejetées. Classées de Genèse à Apocalypse.</li>
     <li><b>Texte des références</b> : Segond 1910, pour correspondre exactement à sa numérotation. Là où Darby et Segond numérotent autrement (Joël, Malachie, Job, Daniel…), l’application fait la correspondance quand vous allez au passage.</li>
+    <li><b>Hébreu et grec</b> : texte original et lexique de STEPBible.org, Tyndale House (licence CC BY 4.0). Le lien avec les mots de Darby est calculé automatiquement et peut contenir des erreurs.</li>
     <li><b>Numéros des versets</b> : toujours en or. Touchez un verset pour voir ses références dans la Segond (s’il en a).</li>
     <li><b>Mots en italique gris</b> : mots ajoutés par Darby pour la clarté, absents de l’original.</li>
     <li><b>Le signe ✶</b> devant « Dieu » : Darby signale ainsi que l’hébreu porte <i>El</i> (le Dieu fort) et non <i>Élohim</i>.</li>
@@ -673,6 +685,7 @@ document.addEventListener('click',e=>{
     store.set('cfg',cfg);applyCfg();$('#disp').innerHTML=dispBox()}
   const l=e.target.closest('[data-lsg]');if(l){cfg.lsg=!cfg.lsg;store.set('cfg',cfg);l.setAttribute('aria-pressed',cfg.lsg);render(pos.b,pos.c)}
   if(e.target.closest('[data-dl]'))offline(true);
+  if(e.target.closest('[data-dlx]'))lexOffline();
   if(e.target.closest('[data-exp]')){saveAll();download(backupFile());backupDone();toast('Sauvegarde enregistrée dans vos téléchargements',3000)}
   if(e.target.closest('[data-send]')){saveAll();navigator.share({files:[backupFile()],title:'Sauvegarde de ma Bible'}).then(backupDone).catch(x=>{if(x.name!=='AbortError')toast('Envoi impossible : utilisez « Enregistrer sur cet appareil »',4000)})}
   if(e.target.closest('[data-undo]')){const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;themes=u.themes||{};mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
@@ -788,6 +801,54 @@ function showBan(n){
   $('#comB').scrollTop=0;
 }
 $('#comB').addEventListener('click',e=>{const b=e.target.closest('[data-ban]');if(b)showBan(+b.dataset.ban)});
+
+/* ---------- lexique hébreu et grec ---------- */
+const WTOK=/[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:-[A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*/g; // le même découpage que outils/strong.py
+async function showWords(box,b,c,n){
+  if(box.dataset.ok)return;box.dataset.ok=1;box.innerHTML='<div class="info">…</div>';
+  try{
+    const heb=B.indexOf(book(b))<39,[S,X,D]=await Promise.all([get('strong',b),get('lex',heb?'h':'g'),get('darby',b)]);
+    const ws=((S[c-1]||[])[n-1]||'').split('|').filter(Boolean).map(x=>x.split(',')),t=D.t[c-1][n-1],of={};
+    ws.forEach(w=>{if(w[2])of[w[2]]=w[1]});
+    let o='',last=0,i=0;for(const m of t.matchAll(WTOK)){if(of[i]){o+=fmt0(t.slice(last,m.index))+`<button class="wd" data-lex="${of[i]}">${esc(m[0])}</button>`;last=m.index+m[0].length}i++}
+    box.innerHTML=ws.length?`<p class="wdv">${o+fmt0(t.slice(last))}</p><div class="lab">Touchez un mot souligné, ou un mot de la liste.</div>`+ws.map(([w,s])=>{const L=X[s.slice(1)]||['','','','',0,[]];return `<button class="wl" data-lex="${s}"><b${heb?' lang="he" dir="rtl"':' lang="el"'}>${esc(w)}</b><span>${esc(L[1])}<em>${esc(L[5].slice(0,2).map(x=>x[0]).join(', '))}</em></span></button>`}).join(''):'<div class="info">Pas de texte original pour ce verset.</div>';
+  }catch(e){delete box.dataset.ok;box.innerHTML='<div class="info">Lexique non enregistré. Connectez-vous à internet pour l’ouvrir.</div>'}
+}
+const fmt0=t=>esc(plainV(t));
+let LEX=null;
+async function showLex(s){
+  const heb=s[0]==='H';let X,C,vc;
+  try{[X,C,vc]=await Promise.all([get('lex',heb?'h':'g'),get('conc',s[0].toLowerCase()+Math.floor(+s.slice(1)/1000)),get('conc','v')])}catch(e){toast('Lexique non enregistré : connectez-vous à internet');return}
+  const L=X[s.slice(1)];if(!L)return;
+  let a=0;const ids=(C[s.slice(1)]||'').split('.').filter(Boolean).map(d=>a+=parseInt(d,36));
+  const keys=[];let base=0,j=0; // numéro de verset dans toute la Bible → « GEN 1:1 »
+  for(const bk of B)vc[bk.c].forEach((n,ci)=>{while(j<ids.length&&ids[j]<base+n)keys.push(key(bk.c,ci+1,ids[j++]-base+1));base+=n});
+  LEX={s,keys,n:0};
+  $('#lexT').textContent=heb?'Hébreu':'Grec';
+  $('#lexB').innerHTML=`<div class="lxh"><b${heb?' lang="he" dir="rtl"':' lang="el"'}>${esc(L[0])}</b><span>${esc(L[1])}</span><small>${[L[2],'Strong '+s].filter(Boolean).map(esc).join(' · ')}</small></div>
+    <div class="sec">Traduit dans Darby par</div>${L[5].length?`<div class="lxg">${L[5].map(([w,n])=>`<span>${esc(w)} <i>${n}</i></span>`).join('')}</div>`:'<div class="info">Mot rare : pas de traduction sûre à proposer.</div>'}
+    ${L[3]?`<div class="sec">Sens général (anglais)</div><div class="lxe">${esc(L[3])}</div>`:''}
+    <div class="sec">${keys.length} verset${keys.length>1?'s':''}</div><div id="lexL"></div>
+    <p class="src lxs">Texte original et lexique : STEPBible.org, Tyndale House (CC BY 4.0). Le lien avec les mots de Darby est calculé automatiquement ; il peut contenir des erreurs.</p>`;
+  sheet('#shLex');$('#lexB').scrollTop=0;lexMore();
+}
+async function lexMore(){
+  const x=LEX,part=x.keys.slice(x.n,x.n+30);x.n+=part.length;
+  const h=await listKeys(part);if(LEX!==x)return;
+  $('#lexL').querySelector('[data-lxm]')?.remove();
+  $('#lexL').insertAdjacentHTML('beforeend',h+(x.n<x.keys.length?'<button class="btn alt" data-lxm style="width:100%;margin-top:10px">Voir la suite</button>':''));
+}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-lex]');if(w)showLex(w.dataset.lex)});
+$('#lexB').addEventListener('click',e=>{
+  if(e.target.closest('[data-lxm]')){lexMore();return}
+  const r=e.target.closest('[data-k]');if(r){const m=r.dataset.k.match(/^(\S+) (\d+):(\d+)$/);jump(m[1],+m[2],+m[3],false)}});
+async function lexOffline(){
+  const L=[...B.map(b=>'strong/'+b.c),'lex/h','lex/g','conc/v',...Array.from({length:9},(_,i)=>'conc/h'+i),...Array.from({length:6},(_,i)=>'conc/g'+i)],di=()=>$('#lexInfo');
+  try{const c=await caches.open('bda-data-v6');let n=0;
+    for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(async f=>{const u=new URL(`data/${f}.json`,location.href).href;if(!await c.match(u)){const r=await fetch(u);if(!r.ok)throw new Error(r.status);await c.put(u,r)}n++;if(di())di().textContent=`Lexique : ${Math.round(n*100/L.length)} %`}));
+    store.set('lexOff',true);if(di())di().textContent='Le lexique est enregistré sur cet appareil.'}
+  catch(e){if(di())di().textContent='Téléchargement interrompu. Réessayez avec internet.'}
+}
 
 /* ---------- introduction du livre ---------- */
 async function showIntro(b){
