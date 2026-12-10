@@ -1,6 +1,6 @@
 // Bible du Dr Arkad — service worker (hors connexion)
-const SHELL='bda-shell-v33', DATA='bda-data-v6';
-const SHELL_FILES=['./','index.html','manifest.json','data/books.json','data/resumes/GEN.json','icons/icon-192.png','icons/icon-512.png','icons/favicon-64.png','icons/apple-180.png','icons/mark-192.png'];
+const SHELL='bda-shell-v34', DATA='bda-data-v6';
+const SHELL_FILES=['./','index.html','manifest.json','data/books.json','data/resumes/GEN.json','data/resumes/EXO.json','data/resumes/LEV.json','data/resumes/NUM.json','data/resumes/DEU.json','icons/icon-192.png','icons/icon-512.png','icons/favicon-64.png','icons/apple-180.png','icons/mark-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>![SHELL,DATA,'bda-fonts'].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
