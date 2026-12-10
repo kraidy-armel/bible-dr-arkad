@@ -122,6 +122,7 @@ def aligner(N, D, bande=90):
 
 def livre(code, nom, nch):
     D = json.load(open(os.path.join(ICI, '..', 'data', 'darby', f'{code}.json'), encoding='utf-8'))['t']
+    nch = {'JOL': 3, 'MAL': 4}.get(code, nch)         # le Darby compte 4 et 3 chapitres, Neuchâtel 3 et 4
     TR, NO, absents = {}, {}, []
     for c in range(1, nch + 1):
         if '--sur-place' in sys.argv and not os.path.exists(os.path.join(SRC, f'{nom}-{c}.htm')):

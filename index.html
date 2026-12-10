@@ -1139,7 +1139,7 @@ function sujet(S,c,Pk,b){
 }
 /* ---------- commentaire ---------- */
 // data/etudes/ : Darby, tous les livres ; data/neuchatel/ : Bible annotée. Un fichier qui change reçoit un numéro plus grand.
-const DAR=2,NEU={GEN:2,EXO:1,LEV:1,NUM:1,DEU:1,JOS:1,RUT:1,EZK:1};
+const DAR=2,NEU={GEN:2,EXO:1,LEV:1,NUM:1,DEU:1,JOS:1,JDG:1,RUT:1,'1SA':1,'2SA':1,'1KI':1,'2KI':1,'1CH':1,'2CH':1,EZR:1,NEH:1,EST:1,JOB:1,PSA:1,PRO:1,ECC:1,SNG:1,ISA:1,JER:1,LAM:1,EZK:2,DAN:1,HOS:1,JOL:1,AMO:1,OBA:1,JON:1,MIC:1,NAM:1,HAB:1,ZEP:1,HAG:1,ZEC:1,MAL:1};
 const comV=(kind,b)=>kind==='etudes'?'?v='+DAR:kind==='neuchatel'?'?v='+NEU[b]:'';
 const banBtn=(c,n)=>main._N[`${c}:${n}`]?`<button class="vpn" data-ban="${n}"><span>Commentaire de Neuchâtel</span><i aria-hidden="true">›</i></button>`:'';
 // le commentaire arrive après le chapitre, qu'il ne doit jamais faire attendre
