@@ -1,0 +1,35 @@
+# Outils de fabrication des données
+
+Ces programmes Python fabriquent les fichiers du dossier `data/` de la Bible du Dr Arkad.
+
+## Lancer
+
+```
+python outils/recuperer_sources.py   # une seule fois : télécharge les sources externes (~50 Mo)
+python outils/build_all.py           # reconstruit tout data/ (environ 15 s)
+```
+
+Python 3.10+ suffit, sans dépendance externe.
+
+## Les sources
+
+| Source | Rôle | Emplacement |
+|---|---|---|
+| Louis Segond 1910 « à parallèles » (USFM, domaine public, UBS) | titres de péricopes, lignes de références, paragraphes, introductions | `sources/lsg/p.sfm/` (inclus) |
+| scrollmapper/bible_databases | texte Darby français (FreJND), KJV (noms anglais), références TSK/OpenBible | `sources/bible_databases/` (téléchargé) |
+| Copenhagen-Alliance/versification-specification | correspondance de versification anglaise ↔ originale | `sources/versification-specification/` (téléchargé) |
+
+## Les fichiers
+
+- `build_all.py` : programme principal. Écrit `data/darby`, `data/lsg`, `data/ref`, `data/books.json` et les paquets `data/all-*.json` (téléchargement hors connexion).
+- `lsgparse.py` : lecture du Segond USFM, paragraphes, nettoyage, analyse des références.
+- `align.py` : alignement des versets Segond ↔ Darby (cartes `maps` de books.json).
+- `vmap.py` : versification anglaise → originale (pour les références TSK).
+- `build_data.py` : extraction des références TSK/OpenBible (toutes, sans limite de votes).
+- `proposals.py` : corrections de coquilles dans les références Segond (38 corrections).
+- `intro.py` : introductions de livres tirées du Segond.
+- `fiches.py` : fiches de livre (auteur, date, destinataires, but, thème, clé), rédigées comme synthèse.
+- `bad_refs.json` / `fixed_refs.json` : références non résolues (6) et corrigées, régénérées à chaque build.
+
+Après un changement de données, augmenter les versions de cache dans `sw.js` (SHELL et DATA)
+et, si DATA change, la clé `offlineN` et le nom de cache dans `offline()` de `index.html`.

@@ -1,0 +1,57 @@
+BIBLE DU DR ARKAD — RÉFÉRENCES FAUTIVES DE LA SEGOND 1910 NUMÉRIQUE
+
+Ces 44 références n'existent pas telles qu'écrites. Elles restent pour l'instant en texte simple (non cliquable).
+Pour chacune, voici la correction que je propose, avec mon degré de certitude.
+Rien ne sera appliqué sans votre accord.
+
+1. CORRECTIONS SÛRES (faute de frappe évidente, le texte proposé correspond exactement)
+  • GEN 2:2 : « Ex 20:11, 31, 17 »  →  Ex 20:11; 31:17
+  • GEN 28:12 : « Jn 1:52 »  →  Jn 1:51
+  • GEN 35:10 : « 2 Ch 17:34 »  →  2 R 17:34
+  • DEU 19:15 : « No 35:50 »  →  No 35:30
+  • JOS 5:13 : « És 23:23 »  →  Ex 23:23
+  • JOS 14:6 : « No 12:24 »  →  No 14:24
+  • 2KI 12:17 : « 2 R 24:23 »  →  2 Ch 24:23
+  • 2CH 35:7 : « 2 R 30:24 »  →  2 Ch 30:24
+  • PRO 3:31 : « Pr 37:1 »  →  Ps 37:1
+  • PRO 3:31 : « Pr 73:3 »  →  Ps 73:3
+  • PRO 13:16 : « Pr 12:33 »  →  Pr 12:23
+  • ISA 11:6 : « És 65:26 »  →  És 65:25
+  • JER 7:16 : « Jé 11:34 »  →  Jé 11:14
+  • JER 41:1 : « 2 R 25:35 »  →  2 R 25:25
+  • MAT 5:35 : « Jé 66:1 »  →  És 66:1
+  • MAT 19:14 : « Mc 18:3 »  →  Mt 18:3
+  • MAT 20:27 : « Mc 23:11 »  →  Mt 23:11
+  • MRK 1:17 : « És 16:16 »  →  Jé 16:16
+  • LUK 1:13 : « Lu 11:60 »  →  Lu 1:60
+  • LUK 22:69 : « Mc 15:62 »  →  Mc 14:62
+  • LUK 24:27 : « Éz 34:33 »  →  Éz 34:23
+  • JHN 5:20 : « Jn 2:35 »  →  Jn 3:35
+  • JHN 18:15 : « Mt 25:58 »  →  Mt 26:58
+  • GAL 1:20 : « 2 Co 11:41 »  →  2 Co 11:31
+  • COL 4:2  [ligne de péricope] : « Ép 8:18-20 »  →  Ép 6:18-20
+  • 1JN 3:1 : « 1 Jn 1:12 »  →  Jn 1:12
+  • 1JN 3:7 : « Jn 2:29 »  →  1 Jn 2:29
+  • REV 7:3 : « Ép 9:4 »  →  Éz 9:4
+  • REV 19:16 : « 1 Th 6:15 »  →  1 Ti 6:15
+  • REV 20:12 : « Ex 33:32 »  →  Ex 32:32
+
+2. CORRECTIONS PROBABLES (à confirmer)
+  • GEN 9:4 : « Lé 3:27 »  →  Lé 3:17
+  • NEH 9:26 : « 2 Ch 24:30 »  →  2 Ch 24:20
+  • SNG 2:15 : « Lu 13:52 »  →  Lu 13:32
+  • ISA 23:1 : « Éz 26:27, 28 »  →  Éz 26; 27; 28 (chapitres)
+  • JER 1:3 : « 2 R 5:23, 34 »  →  2 R 23:34
+  • JER 32:29 : « Jé 21:20 »  →  Jé 21:10
+  • 1TH 3:10 : « Ro 5:23 »  →  Ro 1:10, 11
+  • 1TH 4:9 : « 2 Pi 4:8 »  →  1 Pi 4:8
+  • HEB 2:13 : « Ps 8:13 »  →  És 8:17, 18
+
+3. INCERTAINES (je ne propose rien : laissées en texte simple)
+  • NEH 2:1  [ligne de péricope] : « Ps 10:24 »
+  • MAL 3:6 : « És 15:26, 27 »
+  • MAT 23:22 : « 2 Ch 8:33 »
+  • JHN 16:25  [ligne de péricope] : « Jn 14:18-23, 37 »
+  • 1PE 4:14 : « 1 Pi 2:30 »
+
+Déjà réglé automatiquement : 43 références qui suivaient une autre numérotation (ex. Jon 1:17 = Jon 2:1, No 30:2 = No 30:3, Lé 6:26 = Lé 6:19). L'application affiche le bon texte et l'indique.
