@@ -42,3 +42,7 @@ Il lit les fichiers de STEPBible (Tyndale House, licence CC BY 4.0, https://STEP
 dans `sources/step/` (non republiés ici, comme le demande la licence) : `tahot-*.txt` (4 fichiers TAHOT), `tagnt-*.txt`
 (2 fichiers TAGNT), `tbesh.txt` et `tbesg.txt`.
 Le lien entre le mot de Darby et le mot original est calculé, non saisi à la main : les liens peu sûrs sont écartés.
+
+## Plan de lecture par péricope
+
+`python outils/pericopes.py` (depuis la racine) refait `data/pericopes.json` à partir des titres de `data/ref/`.

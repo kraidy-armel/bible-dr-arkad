@@ -300,6 +300,8 @@ select.psel{display:none}.sel{display:flex;align-items:center;gap:10px;width:100
 .pnb{display:flex;flex-wrap:wrap;gap:8px}.pnb button{min-width:48px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 16px Inter,system-ui,sans-serif}.pnb button[aria-pressed=true],.pbk button[aria-pressed=true]{background:var(--goldbg);border-color:var(--gold)}
 .pbk{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:7px}.pbk button{display:flex;align-items:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 12px;font:500 15px/1.25 Inter,system-ui,sans-serif;text-align:left}.pbk span{flex:1}.pbk b{display:grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--gold);color:var(--card);font-size:13px}
 .por{display:flex;align-items:center;gap:8px;min-height:54px;border-bottom:1px solid var(--line);font:600 16px/1.3 Inter,system-ui,sans-serif}.por>span{flex:1}.por small{display:block;font-weight:400;font-size:13.5px;color:var(--soft)}.por button{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 17px Inter,system-ui,sans-serif}.por button:disabled{opacity:.3}
+.rpin{margin:18px 0 8px;padding:12px 14px;border-left:3px solid var(--gold);border-radius:12px;background:var(--card);font:14px/1.4 Inter,system-ui,sans-serif;color:var(--soft)}.rpin b{color:var(--ink)}.rpin .stack{margin-top:10px}
+.rpd{gap:14px}.rpd span{flex:none}.rpd small{display:block;font-weight:400;font-size:14px;color:var(--soft)}.rpd b,.btn .tt,.rpin b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.rpp[aria-pressed=true]{color:var(--gold)}
 /* confort selon l'écran */
 #side .ref p,.panel .ref p{text-align:left}
 @media (max-width:479px){.para{text-align:left}}
@@ -433,12 +435,13 @@ async function render(b,c,opts={}){
   {const secs=R.m.map((m,i)=>[m,i]).filter(([m])=>m[0]==='s'&&m[2]===c),nv=vs.length;
    if(secs.length>1){h+=`<details class="inch"><summary>Dans ce chapitre · ${secs.length} sections</summary><ol>${secs.map(([m],j)=>{const a=m[3],z=j+1<secs.length?secs[j+1][0][3]-1:nv;return `<li><button data-scroll="${a}"><span>${esc(m[1])}</span><em>v. ${a}${z>a?'-'+z:''}</em></button></li>`}).join('')}</ol></details>`}
    else if(!secs.length){const prev=R.m.filter(m=>m[0]==='s'&&(m[2]<c)).pop();if(prev)h+=`<div class="inch suite">Suite : <b>${esc(prev[1])}</b></div>`}}
+  const rpi=planInAt(b,c);
   vs.forEach((t,i)=>{
     const n=i+1;
     R.m.forEach((m,mi)=>{if(m[2]===c&&m[3]===n){h+=m[0]==='s'?`<h2>${esc(m[1])}</h2>`:rLine(m[1],mi,m[4])}});
     const k=key(b,c,n),has=!!R.r[`${c}:${n}`],tg=tags[k],mk=marks[k]===true?'jaune':marks[k];
     let ls='';if(L){const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)ls=`<span class="ls">${esc(lt)}</span>`}
-    h+=`<div class="para"><span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}<span class="t">${fmt(t)}</span>${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${VOX[k]?voxIcon:''}${ls}</span> <span class="panelhost" id="p${n}"></span></div>`;
+    h+=`<div class="para"><span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}<span class="t">${fmt(t)}</span>${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${VOX[k]?voxIcon:''}${ls}</span> <span class="panelhost" id="p${n}"></span></div>`+rpi(n);
   });
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
   h+=comEnd(C,R,c)+`<div id="planBox">${planEnd(b,c)}</div>`;
@@ -451,6 +454,7 @@ async function render(b,c,opts={}){
   $('#next').onclick=()=>{if(next){audioStop();render(...next);scrollTo(0,0)}};
   $('#back').onclick=()=>{const p=backStack.pop();render(p.b,p.c,{v:p.v})};
   main._R=R;main._N=N;
+  if(opts.keep)scrollTo(0,opts.keep);
   if(opts.v){const el=document.getElementById('v'+opts.v);if(el){el.scrollIntoView({block:'center'});if(opts.openPanel)togglePanel(opts.v);else{el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)}}}
   else scrollTo(0,0);
 }
@@ -587,50 +591,77 @@ main.addEventListener('keydown',e=>{const v=e.target.closest('.v');if(v&&e.targe
 
 /* ---------- plan de lecture ---------- */
 // plan = {_:{id,n,t} le plan choisi, 'GEN 1': date de lecture, …} : enregistré, sauvegardé et synchronisé comme les notes
-const PLANS=[['perso','Mon plan personnel','Vous choisissez vos livres et leur ordre'],['all','Toute la Bible','De la Genèse à l’Apocalypse'],['g4','Les quatre parties ensemble','Un chapitre de chaque partie, à tour de rôle'],['hist','Histoire','Josué à Esther, Actes'],['loi','Loi','Genèse à Deutéronome, Matthieu à Jean'],['pro','Prophétie','Ésaïe à Malachie, Apocalypse'],['poe','Poésie','Job à Cantique, Romains à Jude'],['nt','Nouveau Testament','Matthieu à Apocalypse']];
-function planList(P){ // P : le plan {id, l : livres du plan personnel, dans l'ordre}
-  const id=P.id;if(id==='perso')return (Array.isArray(P.l)?[...new Set(P.l)]:[]).map(book).filter(Boolean).flatMap(b=>Array.from({length:b.ch},(_,j)=>[b.c,j+1]));
-  const ch=f=>B.flatMap((b,i)=>f(i)?Array.from({length:b.ch},(_,j)=>[b.c,j+1]):[]);
+const PLANS=[['perso','Mon plan personnel','Vous choisissez vos livres et leur ordre'],['all','Toute la Bible','De la Genèse à l’Apocalypse'],['g4','Les quatre parties ensemble','Une lecture de chaque partie, à tour de rôle'],['hist','Histoire','Josué à Esther, Actes'],['loi','Loi','Genèse à Deutéronome, Matthieu à Jean'],['pro','Prophétie','Ésaïe à Malachie, Apocalypse'],['poe','Poésie','Job à Cantique, Romains à Jude'],['nt','Nouveau Testament','Matthieu à Apocalypse']];
+// une étape du plan : [livre, chapitre] ou, par péricope, [livre, chapitre, verset, ch. fin, v. fin, titre]
+let PER=null;const perLoad=()=>PER?Promise.resolve():fetch('data/pericopes.json').then(r=>r.json()).then(d=>{PER=d;const P=plan._;if(P&&P.m==='p'){const c=pos;if(main.querySelector('.v'))render(c.b,c.c,{keep:scrollY})}}).catch(()=>{});
+function planList(P){ // P : le plan {id, m : 'p' par péricope, l : livres du plan personnel, dans l'ordre}
+  const id=P.id,un=b=>P.m==='p'?(PER&&PER[b.c]||[]).map(x=>[b.c,...x]):Array.from({length:b.ch},(_,j)=>[b.c,j+1]);
+  if(id==='perso')return (Array.isArray(P.l)?[...new Set(P.l)]:[]).map(book).filter(Boolean).flatMap(un);
+  const ch=f=>B.flatMap((b,i)=>f(i)?un(b):[]);
   if(id==='g4'){const Q=PERIODS.map(P=>ch(i=>perOf(i)===P)),out=[];for(let j=0;Q.some(q=>j<q.length);j++)for(const q of Q)if(q[j])out.push(q[j]);return out}
   if(PERIODS.some(P=>P.k===id))return ch(i=>perOf(i).k===id);
   return ch(i=>id!=='nt'||i>38)}
-const planRead=([b,c])=>!!plan[`${b} ${c}`],planCur=()=>{const P=plan._;return P&&PLANS.some(x=>x[0]===P.id)?P:null};
+const planKey=u=>u.length>2?`${u[0]} ${u[1]}:${u[2]}`:`${u[0]} ${u[1]}`;
+// date de lecture d'une étape (0 : pas lue). Une péricope dont tous les chapitres sont déjà lus compte comme lue
+const planT=u=>{const t=plan[planKey(u)];if(t||u.length<3)return t||0;let m=0;for(let c=u[1];c<=u[3];c++){const x=plan[`${u[0]} ${c}`];if(!x)return 0;m=Math.max(m,x)}return m};
+const planRead=u=>!!planT(u),planCur=()=>{const P=plan._;return P&&PLANS.some(x=>x[0]===P.id)?P:null};
 const planPct=()=>{const P=planCur();if(!P)return '';const L=planList(P);return L.length?Math.floor(L.filter(planRead).length*100/L.length)+' %':''};
-const planDay=()=>{const d=new Date();d.setHours(0,0,0,0);return Object.entries(plan).filter(([k,t])=>k!=='_'&&t>=+d).map(([k])=>k.split(' '))};
-const planN=P=>Math.min(20,Math.max(1,+P.n||3));
-function planMark(b,c,on,t){const k=`${b} ${c}`;if(on)plan[k]=t||Date.now();else delete plan[k];saveAll()}
+const planN=P=>Math.min(20,Math.max(1,+P.n||(P.m==='p'?1:3)));
+const perRef=u=>`${u[0]==='PSA'?'Psaume':book(u[0]).n} `+(u.length<3?u[1]:u[0]!=='OBA'&&!u[5]?u[1]:`${u[1]}:${u[2]}`+(u[3]!==u[1]?`–${u[3]}:${u[4]}`:u[4]>u[2]?`-${u[4]}`:''));
+const planNm=u=>u[5]||perRef(u),planUn=(P,n)=>(P.m==='p'?'péricope':'chapitre')+(n>1?'s':'');
+function planMark(u,on,t){
+  if(on)plan[planKey(u)]=t||Date.now();
+  else{ // péricope comptée lue par ses chapitres : les autres péricopes de ces chapitres restent lues
+    if(u.length>2&&PER)for(let c=u[1];c<=u[3];c++){const k=`${u[0]} ${c}`;if(!plan[k])continue;const L=PER[u[0]].map(x=>[u[0],...x]).filter(x=>x[1]<=c&&x[3]>=c&&planRead(x));for(const x of L)plan[planKey(x)]=plan[planKey(x)]||1;delete plan[k]}
+    delete plan[planKey(u)]}
+  saveAll()}
+const planGo=u=>{audioStop();render(u[0],u[1],u[2]>1?{v:u[2]}:{})};
+const planNext=(L,u)=>{const i=u?L.findIndex(x=>planKey(x)===planKey(u)):-1;return L.slice(i+1).find(x=>!planRead(x))||L.find(x=>!planRead(x)&&!(u&&planKey(x)===planKey(u)))};
+const planBtns=(L,u)=>{const lu=planRead(u),nx=planNext(L,u),d=x=>`data-ru="${planKey(x)}"`;
+  return `<div class="stack">${lu?'':`<button class="btn" data-rp="lu" ${d(u)}>J’ai lu ${u.length>2?'cette péricope':'ce chapitre'}</button>`}${nx?`<button class="btn${lu?'':' alt'}" data-rp="go" ${d(nx)}><span class="tt">Suite du plan : ${esc(planNm(nx))} ›</span></button>`:''}${lu?`<button class="btn alt" data-rp="non" ${d(u)}>Pas encore lu</button>`:''}</div>`};
+// à la fin de chaque péricope du plan, dans le texte
+function planEndsAt(b,c){const P=planCur();if(!P||P.m!=='p')return {};return Object.fromEntries(planList(P).filter(u=>u[0]===b&&u[3]===c).map(u=>[u[4],u]))}
+function planIn(u){const P=planCur();if(!P||!u)return '';const L=planList(P),n=L.filter(planRead).length;
+  return `<b>${planRead(u)?'✓ ':''}${esc(planNm(u))}</b>${planRead(u)?'Péricope lue':'Fin de la péricope'} · ${n} sur ${L.length}${planBtns(L,u)}`}
+const planInAt=(b,c)=>{const E=planEndsAt(b,c);return n=>E[n]?`<div class="rpin ui" data-rpin="${n}">${planIn(E[n])}</div>`:''};
 function planEnd(b,c){ // en bas du chapitre
-  const P=planCur();if(!P)return '';const L=planList(P);if(!L.some(x=>x[0]===b&&x[1]===c))return '';
-  const n=L.filter(planRead).length,lu=planRead([b,c]),nx=L.find(x=>!planRead(x)&&!(x[0]===b&&x[1]===c));
-  return `<div class="rpbox"><b>Plan de lecture</b> : ${n} chapitre${n>1?'s':''} sur ${L.length}${lu?', celui-ci est lu ✓':''}<div class="stack">${lu?'':`<button class="btn" data-rp="lu">J’ai lu ce chapitre</button>`}${nx?`<button class="btn${lu?'':' alt'}" data-rp="go" data-rb="${nx[0]}" data-rc="${nx[1]}">Suite du plan : ${esc(book(nx[0]).n)} ${nx[1]} ›</button>`:''}${lu?'<button class="btn alt" data-rp="non">Pas encore lu</button>':''}</div></div>`}
+  const P=planCur();if(!P)return '';const L=planList(P);
+  if(P.m==='p'){const u=L.find(x=>x[0]===b&&x[1]<=c&&x[3]>c);if(!u)return '';
+    return `<div class="rpbox"><b>Plan de lecture</b> : la péricope « ${esc(planNm(u))} » continue au chapitre ${c+1}.<div class="stack"><button class="btn" data-rp="ch">Continuer : ${esc(book(b).n)} ${c+1} ›</button></div></div>`}
+  const u=L.find(x=>x[0]===b&&x[1]===c);if(!u)return '';const n=L.filter(planRead).length;
+  return `<div class="rpbox"><b>Plan de lecture</b> : ${n} chapitre${n>1?'s':''} sur ${L.length}${planRead(u)?', celui-ci est lu ✓':''}${planBtns(L,u)}</div>`}
 main.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b)return;
-  if(b.dataset.rp==='go'){audioStop();render(b.dataset.rb,+b.dataset.rc);return}
-  planMark(pos.b,pos.c,b.dataset.rp==='lu');$('#planBox').innerHTML=planEnd(pos.b,pos.c)});
+  if(b.dataset.rp==='ch'){audioStop();render(pos.b,pos.c+1);return}
+  const P=planCur(),u=P&&planList(P).find(x=>planKey(x)===b.dataset.ru);if(!u)return;
+  if(b.dataset.rp==='go'){planGo(u);return}
+  planMark(u,b.dataset.rp==='lu');planView()});
 function planPage(back){
-  $('#menuT').textContent='Plan de lecture';const P=planCur(),B2=$('#menuB');
-  PD=P?{id:P.id,n:planN(P),l:[...(P.l||[])]}:{id:'perso',n:3,l:[]};const pick='<div id="pickBox"></div>';
-  if(!P){B2.innerHTML=back+'<p class="info">La Bible retient les chapitres lus et vous ramène toujours au bon endroit.</p>'+pick;planPick();return}
-  const L=planList(P),n=L.filter(planRead).length,N=planN(P),D=planDay().filter(([b,c])=>L.some(x=>x[0]===b&&x[1]===+c)).map(([b,c])=>[b,+c]),todo=L.filter(x=>!planRead(x)).slice(0,Math.max(0,N-D.length)),nx=L.find(x=>!planRead(x));
-  const nm=([b,c])=>`${esc(book(b).n)} ${c}`,row=(x,t)=>`<button class="rpd" data-rpgo="${x[0]},${x[1]}"><b>${nm(x)}</b><span>${t}</span></button>`;
-  B2.innerHTML=back+`<div class="bak"><b>${esc(PLANS.find(x=>x[0]===P.id)[1])}</b>${P.id==='perso'?esc([...new Set(L.map(x=>x[0]))].map(c=>book(c).n).join(', '))+'<br>':''}${n} chapitre${n>1?'s':''} sur ${L.length} (${planPct()})<div class="rpbar"><i style="width:${n*100/L.length}%"></i></div>${nx?`Fin prévue : ${planDate(L.length-n,N)}`:'Plan terminé. Dieu soit loué !'}</div>
-   ${nx?`<div class="stack" style="margin-top:12px"><button class="btn" data-rpgo="${nx[0]},${nx[1]}">Reprendre : ${nm(nx)}</button></div>`:''}
+  $('#menuT').textContent='Plan de lecture';if(!PER){$('#menuB').innerHTML=back;perLoad().then(()=>{if(PER){if($('#menuT').textContent==='Plan de lecture')planPage(back)}else $('#menuB').innerHTML=back+'<p class="info">Connectez-vous une fois à internet pour ouvrir le plan de lecture.</p>'});return}
+  const P=planCur(),B2=$('#menuB');
+  PD=P?{id:P.id,m:P.m==='p'?'p':'c',n:planN(P),l:[...(P.l||[])]}:{id:'perso',m:'c',n:3,l:[]};const pick='<div id="pickBox"></div>';
+  if(!P){B2.innerHTML=back+'<p class="info">La Bible retient ce que vous avez lu et vous ramène toujours au bon endroit.</p>'+pick;planPick();return}
+  const L=planList(P),n=L.filter(planRead).length,N=planN(P),D=L.filter(x=>planT(x)>=new Date().setHours(0,0,0,0)).sort((x,y)=>planT(x)-planT(y)),todo=L.filter(x=>!planRead(x)).slice(0,Math.max(0,N-D.length)),nx=L.find(x=>!planRead(x));
+  const pr=P.m==='p',nm=u=>esc(planNm(u)),row=(x,t)=>`<button class="rpd" data-rpgo="${planKey(x)}"><span style="flex:1;font-size:inherit;color:inherit"><b>${nm(x)}</b>${x[5]?`<small>${esc(perRef(x))}</small>`:''}</span><span>${t}</span></button>`;
+  B2.innerHTML=back+`<div class="bak"><b>${esc(PLANS.find(x=>x[0]===P.id)[1])}</b>${P.id==='perso'?esc([...new Set(L.map(x=>x[0]))].map(c=>book(c).n).join(', '))+'<br>':''}${n} ${planUn(P,n)} sur ${L.length} (${planPct()})<div class="rpbar"><i style="width:${n*100/L.length}%"></i></div>${nx?`Fin prévue : ${planDate(L.length-n,N)}`:'Plan terminé. Dieu soit loué !'}</div>
+   ${nx?`<div class="stack" style="margin-top:12px"><button class="btn" data-rpgo="${planKey(nx)}"><span class="tt">Reprendre : ${nm(nx)}</span></button></div>`:''}
    <div class="sec">Aujourd’hui : ${D.length} sur ${N}</div>${D.map(x=>row(x,'✓ lu')).join('')}${todo.map(x=>row(x,'à lire')).join('')}${!todo.length&&nx?'<p class="info">Votre lecture du jour est faite.</p>':''}
-   <div class="sec">Tous les chapitres</div><p class="info">Touchez un chapitre pour le marquer comme lu ou non lu.</p>${(P.id==='perso'?[...new Set(L.map(x=>x[0]))].map(book):B.filter(b=>L.some(x=>x[0]===b.c))).map(b=>`<details class="cdet" data-rpb="${b.c}"><summary>${esc(b.n)} · <span>${planCnt(b)}</span></summary></details>`).join('')}
-   <details class="cdet" id="planMod" style="margin-top:18px"><summary>Modifier le plan ou ajouter un livre</summary>${pick}<div class="stack" style="margin:8px 0 12px"><button class="btn alt" data-rpoff>Arrêter le plan</button><button class="btn alt" data-rpzero>Remettre tous les chapitres à « non lu »</button></div></details>`;
+   <div class="sec">${pr?'Toutes les péricopes':'Tous les chapitres'}</div><p class="info">Touchez ${pr?'une péricope pour la marquer comme lue ou non lue':'un chapitre pour le marquer comme lu ou non lu'}.</p>${(P.id==='perso'?[...new Set(L.map(x=>x[0]))].map(book):B.filter(b=>L.some(x=>x[0]===b.c))).map(b=>`<details class="cdet" data-rpb="${b.c}"><summary>${esc(b.n)} · <span>${planCnt(b,P)}</span></summary></details>`).join('')}
+   <details class="cdet" id="planMod" style="margin-top:18px"><summary>Modifier le plan ou ajouter un livre</summary>${pick}<div class="stack" style="margin:8px 0 12px"><button class="btn alt" data-rpoff>Arrêter le plan</button><button class="btn alt" data-rpzero>Tout remettre à « non lu »</button></div></details>`;
   planPick()}
-const planCnt=b=>`${Array.from({length:b.ch},(_,i)=>[b.c,i+1]).filter(planRead).length}/${b.ch}`;
+const planCnt=(b,P)=>{const L=planList({id:'perso',m:P.m,l:[b.c]});return `${L.filter(planRead).length}/${L.length}`};
 const planDate=(left,n)=>new Date(Date.now()+Math.max(0,Math.ceil(left/n)-1)*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 // choix du plan : PD est le brouillon, enregistré seulement avec le bouton
-let PD={id:'perso',n:3,l:[]};
+let PD={id:'perso',m:'c',n:3,l:[]};
 function planPick(){const e=$('#pickBox');if(!e)return;const D=PD,per=D.id==='perso',all=planList(D).length,l=planList(D).filter(x=>!planRead(x)).length,cur=planCur();
   const bks=(t,L)=>`<div class="sec">${t}</div><div class="pbk">${L.map(b=>{const i=D.l.indexOf(b.c);return `<button data-pb="${b.c}" aria-pressed="${i>=0}"><span>${esc(b.n)}</span>${i>=0?`<b>${i+1}</b>`:''}</button>`}).join('')}</div>`;
-  e.innerHTML=`<div class="sec">Votre plan</div><div role="radiogroup" aria-label="Plan">${PLANS.map(([k,n,d])=>`<button class="opt" role="radio" data-pid="${k}" aria-checked="${D.id===k}"><span>${n}<small>${d}${k==='perso'?'':` · ${planList({id:k}).length} chapitres`}</small></span></button>`).join('')}</div>
-  ${per?`<div class="sec">Votre ordre de lecture</div>${D.l.length?D.l.map((c,i)=>`<div class="por"><span>${i+1}. ${esc(book(c).n)}<small>${book(c).ch} chapitre${book(c).ch>1?'s':''}</small></span><button data-pmv="${i},-1" aria-label="Monter ${esc(book(c).n)}"${i?'':' disabled'}>↑</button><button data-pmv="${i},1" aria-label="Descendre ${esc(book(c).n)}"${i<D.l.length-1?'':' disabled'}>↓</button><button data-pb="${c}" aria-label="Retirer ${esc(book(c).n)}">✕</button></div>`).join(''):'<p class="info">Touchez les livres ci-dessous, dans l’ordre où vous voulez les lire. Par exemple Matthieu, puis Jean.</p>'}${bks('Ancien Testament',B.slice(0,39))}${bks('Nouveau Testament',B.slice(39))}`:''}
-  <div class="sec">Chapitres par jour</div><div class="pnb">${[1,2,3,4,5,6,8,10].map(n=>`<button data-pn="${n}" aria-pressed="${D.n===n}">${n}</button>`).join('')}</div>
-  <p class="info">${!all?'Choisissez au moins un livre.':l?`${l} chapitre${l>1?'s':''} à lire, en ${Math.ceil(l/D.n)} jour${Math.ceil(l/D.n)>1?'s':''} : jusqu’au ${planDate(l,D.n)}.`:'Tous ces chapitres sont déjà lus.'}</p>
+  e.innerHTML=`<div class="sec">Comment voulez-vous lire ?</div><div role="radiogroup" aria-label="Façon de lire">${[['c','Par chapitre','Un chapitre entier à la fois'],['p','Par péricope','Un récit ou un enseignement complet à la fois, avec son titre']].map(([k,n,d])=>`<button class="opt" role="radio" data-pm="${k}" aria-checked="${D.m===k}"><span>${n}<small>${d}</small></span></button>`).join('')}</div>${D.m==='p'?'<p class="info">Les Psaumes, Proverbes, Ecclésiaste, Cantique et Nahum n’ont pas de titres de péricopes : ils se lisent par chapitre.</p>':''}<div class="sec">Que voulez-vous lire ?</div><div role="radiogroup" aria-label="Plan">${PLANS.map(([k,n,d])=>`<button class="opt" role="radio" data-pid="${k}" aria-checked="${D.id===k}"><span>${n}<small>${d}${k==='perso'?'':` · ${planList({id:k,m:D.m}).length} ${planUn(D,2)}`}</small></span></button>`).join('')}</div>
+  ${per?`<div class="sec">Votre ordre de lecture</div>${D.l.length?D.l.map((c,i)=>`<div class="por"><span>${i+1}. ${esc(book(c).n)}<small>${(x=>x+' '+planUn(D,x))(planList({id:'perso',m:D.m,l:[c]}).length)}</small></span><button data-pmv="${i},-1" aria-label="Monter ${esc(book(c).n)}"${i?'':' disabled'}>↑</button><button data-pmv="${i},1" aria-label="Descendre ${esc(book(c).n)}"${i<D.l.length-1?'':' disabled'}>↓</button><button data-pb="${c}" aria-label="Retirer ${esc(book(c).n)}">✕</button></div>`).join(''):'<p class="info">Touchez les livres ci-dessous, dans l’ordre où vous voulez les lire. Par exemple Matthieu, puis Jean.</p>'}${bks('Ancien Testament',B.slice(0,39))}${bks('Nouveau Testament',B.slice(39))}`:''}
+  <div class="sec">${D.m==='p'?'Péricopes':'Chapitres'} par jour</div><div class="pnb">${[1,2,3,4,5,6,8,10].map(n=>`<button data-pn="${n}" aria-pressed="${D.n===n}">${n}</button>`).join('')}</div>
+  <p class="info">${!all?'Choisissez au moins un livre.':l?`${l} ${planUn(D,l)} à lire, en ${Math.ceil(l/D.n)} jour${Math.ceil(l/D.n)>1?'s':''} : jusqu’au ${planDate(l,D.n)}.`:'Vous avez déjà tout lu.'}</p>
   <div class="stack"><button class="btn" data-rpset${all?'':' disabled'}>${cur?'Enregistrer ce plan':'Commencer ce plan'}</button></div>`}
 $('#menuB').addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
   if(x=q('[data-pid]'))PD.id=x.dataset.pid;
+  else if(x=q('[data-pm]')){if(PD.m!==x.dataset.pm){PD.m=x.dataset.pm;PD.n=PD.m==='p'?1:3}}
   else if(x=q('[data-pn]'))PD.n=+x.dataset.pn;
   else if(x=q('[data-pb]')){const c=x.dataset.pb;PD.l=PD.l.includes(c)?PD.l.filter(y=>y!==c):[...PD.l,c]}
   else if(x=q('[data-pmv]')){const [i,d]=x.dataset.pmv.split(',').map(Number);[PD.l[i],PD.l[i+d]]=[PD.l[i+d],PD.l[i]]}
@@ -639,14 +670,19 @@ $('#menuB').addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
   const sb=$('#menuB'),at=Object.keys(x.dataset)[0],cls=x.closest('.pbk')?'.pbk ':x.closest('.por')?'.por ':'',y=x.getBoundingClientRect().top,sel=`${cls}[data-${at}="${x.dataset[at]}"]`;
   planPick();const z=$('#pickBox').querySelector(sel);if(z){sb.scrollTop+=z.getBoundingClientRect().top-y;z.focus({preventScroll:true})}});
 $('#menuB').addEventListener('toggle',e=>{const d=e.target;if(!d.open||!d.dataset.rpb||d.querySelector('.rpg'))return;const b=book(d.dataset.rpb);
+  const P=planCur();if(P&&P.m==='p'){d.insertAdjacentHTML('beforeend',`<div class="rpg" style="display:block">${planList({id:'perso',m:'p',l:[b.c]}).map(u=>{const on=planRead(u);return `<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)"><button class="rpd rpp" style="border:0;border-radius:0;background:none;font-weight:400" data-rpp="${planKey(u)}" aria-pressed="${on}"><span style="flex:1;font-size:inherit;color:inherit"><b>${esc(planNm(u))}</b>${u[5]?`<small>${esc(perRef(u))}</small>`:''}</span><span class="ck">${on?'✓ lue':''}</span></button></div>`}).join('')}</div>`);return}
   d.insertAdjacentHTML('beforeend',`<div class="rpg">${Array.from({length:b.ch},(_,i)=>`<button data-rpc="${i+1}" aria-pressed="${planRead([b.c,i+1])}">${i+1}</button>`).join('')}</div>`)},true);
 $('#menuB').addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
-  if(x=q('[data-rpset]')){plan._={id:PD.id,n:PD.n,t:Date.now(),...(PD.id==='perso'||PD.l.length?{l:PD.l}:{})};saveAll();planView();openMenu('plan');toast('Plan enregistré')}
-  else if(x=q('[data-rpgo]')){const [b,c]=x.dataset.rpgo.split(',');closeSheets();if(b!==pos.b||+c!==pos.c){audioStop();render(b,+c)}}
-  else if(x=q('[data-rpc]')){const d=x.closest('[data-rpb]'),on=x.getAttribute('aria-pressed')!=='true';x.setAttribute('aria-pressed',on);planMark(d.dataset.rpb,+x.dataset.rpc,on,1);d.querySelector('summary span').textContent=planCnt(book(d.dataset.rpb));planView()}
-  else if(q('[data-rpoff]')&&confirm('Arrêter le plan ? Les chapitres déjà lus restent marqués.')){delete plan._;saveAll();planView();openMenu('plan')}
-  else if(q('[data-rpzero]')&&confirm('Remettre tous les chapitres à « non lu » ?')){const P=plan._;plan=P?{_:P}:{};saveAll();planView();openMenu('plan')}});
-const planView=()=>{const x=$('#planBox');if(x)x.innerHTML=planEnd(pos.b,pos.c)};
+  if(x=q('[data-rpset]')){plan._={id:PD.id,n:PD.n,t:Date.now(),...(PD.m==='p'?{m:'p'}:{}),...(PD.id==='perso'||PD.l.length?{l:PD.l}:{})};saveAll();planView();openMenu('plan');toast('Plan enregistré')}
+  else if(x=q('[data-rpgo]')){const P=planCur(),u=P&&planList(P).find(y=>planKey(y)===x.dataset.rpgo);if(!u)return;closeSheets();if(u.length>2||u[0]!==pos.b||u[1]!==pos.c)planGo(u)}
+  else if(x=q('[data-rpp]')){const P=planCur(),u=planList(P).find(y=>planKey(y)===x.dataset.rpp),d=x.closest('[data-rpb]');if(!u)return;planMark(u,!planRead(u),1);d.querySelectorAll('[data-rpp]').forEach(y=>{const on=planRead(planList(P).find(z=>planKey(z)===y.dataset.rpp));y.setAttribute('aria-pressed',on);y.querySelector('.ck').textContent=on?'✓ lue':''});d.querySelector('summary span').textContent=planCnt(book(d.dataset.rpb),P);planView()}
+  else if(x=q('[data-rpc]')){const d=x.closest('[data-rpb]'),on=x.getAttribute('aria-pressed')!=='true';x.setAttribute('aria-pressed',on);planMark([d.dataset.rpb,+x.dataset.rpc],on,1);d.querySelector('summary span').textContent=planCnt(book(d.dataset.rpb),planCur());planView()}
+  else if(q('[data-rpoff]')&&confirm('Arrêter le plan ? Ce que vous avez lu reste marqué.')){delete plan._;saveAll();planView();openMenu('plan')}
+  else if(q('[data-rpzero]')&&confirm('Tout remettre à « non lu » ?')){const P=plan._;plan=P?{_:P}:{};saveAll();planView();openMenu('plan')}});
+// après un changement de plan, les repères du chapitre affiché sont refaits
+const planView=()=>{const x=$('#planBox');if(x)x.innerHTML=planEnd(pos.b,pos.c);const E=planEndsAt(pos.b,pos.c);
+  main.querySelectorAll('[data-rpin]').forEach(d=>{if(E[d.dataset.rpin])d.innerHTML=planIn(E[d.dataset.rpin]);else d.remove()});
+  for(const n in E)if(!main.querySelector(`[data-rpin="${n}"]`)){const v=document.getElementById('v'+n);v&&v.closest('.para').insertAdjacentHTML('afterend',`<div class="rpin ui" data-rpin="${n}">${planIn(E[n])}</div>`)}};
 // reprise : le verset du haut de l'écran est retenu, pour rouvrir la Bible au même endroit
 {let w=0;addEventListener('scroll',()=>{if(w)return;w=setTimeout(()=>{w=0;const y=$('.top').offsetHeight+4;let n=1;
   if(scrollY>60){let f=0;for(const v of main.querySelectorAll('.v[data-v]'))if(v.getBoundingClientRect().bottom>y){f=1;n=+v.dataset.v;break}if(!f)return}
@@ -803,8 +839,8 @@ async function readBackup(t){
   const a=await voxImport(d.audio);r.add+=a.add;r.bad=a.bad;if(a.ids.length)store.set('undo',{...store.get('undo',{}),vox:a.ids});
   return r;
 }
-// une clé de plan : « _ » (le plan choisi) ou « GEN 1 » (chapitre lu, avec la date)
-const okPlan=(k,v)=>{if(k==='_')return !!v&&typeof v==='object';const m=k.match(/^(\S+) (\d+)$/);return !!m&&!!book(m[1])&&+m[2]<=book(m[1]).ch&&v>0};
+// une clé de plan : « _ » (le plan choisi), « GEN 1 » (chapitre lu, avec la date) ou « GEN 1:1 » (péricope lue)
+const okPlan=(k,v)=>{if(k==='_')return !!v&&typeof v==='object';const m=k.match(/^(\S+) (\d+)(?::\d+)?$/);return !!m&&!!book(m[1])&&+m[2]<=book(m[1]).ch&&v>0};
 function menuHome(){
   $('#menuT').textContent='Menu';
   $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="plan">Plan de lecture${plan._?`<span class="cnt">${planPct()}</span>`:''}</button><button class="mi" data-m="sermon">Préparer une prédication</button><button class="mi" data-m="export">Exporter mes notes (Word, PDF)</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="sync">Synchroniser mes appareils${SYNC?`<span class="cnt">${SYNC.err?'à vérifier':'activé'}</span>`:''}</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button><div id="disp">${dispBox()}</div>`;
@@ -1721,7 +1757,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')pickClose()});addEventListene
 /* ---------- démarrage ---------- */
 addEventListener('unhandledrejection',e=>{if(main.textContent.trim()==='Chargement…'){main.innerHTML='<p class="load">Un problème est survenu à l’affichage. <button class="tb" onclick="location.reload()">Recharger</button></p>'}});
 applyCfg();
-fetch('data/books.json').then(r=>r.json()).then(d=>{B=d.books;MAPS=d.maps;BUNDLES=d.bundles;if(!book(pos.b))pos={b:'GEN',c:1};{const p=store.get('posv',{}),v=p.b===pos.b&&p.c===pos.c&&p.v>1?p.v:0;render(pos.b,pos.c,v?{v}:{});if(v)toast(`Reprise au verset ${v}`)}setTimeout(()=>offline(false),800);syncBar();syncLink();syncSoon(2500)})
+fetch('data/books.json').then(r=>r.json()).then(d=>{B=d.books;MAPS=d.maps;BUNDLES=d.bundles;if(!book(pos.b))pos={b:'GEN',c:1};{const p=store.get('posv',{}),v=p.b===pos.b&&p.c===pos.c&&p.v>1?p.v:0;perLoad();render(pos.b,pos.c,v?{v}:{});if(v)toast(`Reprise au verset ${v}`)}setTimeout(()=>offline(false),800);syncBar();syncLink();syncSoon(2500)})
 .catch(()=>{main.innerHTML='<p class="load">Impossible de charger la Bible. Ouvrez l’application une première fois avec internet.</p>'});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
