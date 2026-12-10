@@ -3,7 +3,7 @@
 Transcrits à l'oeil sur le fac-similé de La Sainte Bible, 3e édition, Bienne, Heilmann, 1771 :
 https://archive.org/details/french-1771-ostervald-old-testament-la-sainte-bible (Genèse : vues n11 à n70).
 Orthographe et ponctuation modernisées (étoit > était, Moyse > Moïse, & > et) ; aucun mot ajouté ni retiré.
-Essai : Genèse, les 50 Arguments ; Réflexions des chapitres 1 à 3.
+Genèse complète : les 50 Arguments et les 50 Réflexions (chapitres 4 à 50 dans ostervald/GEN-reflexions.txt).
 
 Écrit data/resumes/<LIVRE>.json : {"a": [argument par chapitre], "r": {"chapitre": réflexion}}
 Usage : python outils/ostervald.py"""
@@ -69,6 +69,12 @@ GEN_R = {
  2: "Nous devons remarquer trois choses dans ce chapitre : La première, que le monde ayant été créé en six jours, Dieu se reposa le septième jour, et qu’il le consacra, afin que la célébration du jour du Repos servît dans la suite à conserver parmi les hommes la mémoire de la Création du monde. Il faut remarquer, en second lieu, qu’Adam fut mis dans le Paradis terrestre, pour y être heureux ; et que Dieu, pour éprouver son obéissance, lui donna une loi, accompagnée de menaces, en lui défendant, sous peine de mort, de manger du fruit de l’arbre de la connaissance du bien et du mal. Cette conduite de Dieu marque sa grande bonté envers l’homme innocent ; mais cela montre aussi que l’homme ne pouvait pas être indépendant ; qu’il était obligé de se soumettre aux lois de son Créateur, et que ce n’était que par l’obéissance qu’il pouvait avoir part aux effets de l’amour de Dieu. III. Ce que Moïse rapporte de l’institution du mariage nous engage à reconnaître la grande sagesse et la bonté de Dieu, qui paraissent dans cet ordre qu’il établit au commencement, pour la conservation et pour le bien du genre humain. Cela nous oblige à respecter le mariage, comme un état sacré, et dont Dieu est l’auteur ; et à nous éloigner de tout ce qui est contraire à une si sainte institution, et particulièrement de l’impureté et de toute sorte de souillure.",
  3: "Le but de ce chapitre est de nous apprendre comment le péché et la mort sont entrés dans le monde ; et cette histoire du péché d’Adam a été rédigée par écrit, afin qu’il parût que Dieu n’est pas l’auteur du péché, mais que l’homme y est tombé volontairement et par sa faute. Outre cela, on voit dans la chute de notre premier père, combien il est dangereux de ne pas croire ce que Dieu a dit ; de prêter l’oreille aux tentations, et de suivre les désirs de la chair ; et avec quel soin nous devons veiller sur nous-mêmes, et obéir à toutes les lois du Seigneur, même dans les choses qui paraissent de la moindre importance. Ce qui arriva à Adam et à Ève après leur péché, et la punition que Dieu leur infligea, en les assujettissant aux misères de cette vie et à la mort, et en les chassant du jardin d’Héden, fait voir que les menaces de Dieu ne sont jamais vaines, et qu’il ne peut laisser la désobéissance de l’homme impunie. Mais Dieu fit paraître en même temps sa miséricorde, en promettant que la postérité de la femme écraserait la tête du Serpent ; ce qui voulait dire que Dieu délivrerait les hommes du péché et de la mort, qui étaient entrés au monde par la séduction du Diable. Nous devons bénir Dieu, de ce qu’il a accompli cette promesse en envoyant Jésus-Christ pour détruire les œuvres du Démon, et pour nous procurer l’entrée dans le Paradis céleste, où il nous prépare un bonheur qui ne finira jamais.",
 }
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ostervald', 'GEN-reflexions.txt'), encoding='utf8') as f:
+    for l in f:
+        if l.strip():
+            n, t = l.strip().split(' ', 1)
+            GEN_R[int(n)] = t
+assert sorted(GEN_R) == list(range(1, 51))
 
 if __name__ == '__main__':
     a = [l.split(' ', 1) for l in GEN_A.strip().split('\n')]
