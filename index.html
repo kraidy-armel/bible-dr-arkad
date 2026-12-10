@@ -152,6 +152,21 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .chead p{margin:2px 0 0;font-size:13px;color:var(--soft)}
 .grid.cg button{border-radius:10px;font:600 15px Inter,system-ui,sans-serif}
 .grid.cg button.cur{background:var(--c);border-color:var(--c);color:#fff}
+.navtabs{display:flex;gap:4px}
+.navtabs button{border:0;background:none;font:700 14px Inter,system-ui,sans-serif;letter-spacing:.02em;color:var(--soft);padding:10px 12px;border-bottom:3px solid transparent}
+.navtabs button.on{color:var(--ink);border-bottom-color:var(--gold)}
+.hist{--fill:light-dark(#d64545,#b33a3a);--fg:#ffffff}
+.loi{--fill:light-dark(#2b5fc4,#3563bf);--fg:#ffffff}
+.pro{--fill:light-dark(#f4cd3d,#c9a51f);--fg:#3a2c00}
+.poe{--fill:light-dark(#9fd6f3,#4aa3cf);--fg:light-dark(#0c3a52,#06263a)}
+.abg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.ab{border:0;border-radius:8px;background:var(--fill);color:var(--fg);min-height:48px;font:600 15px "Noto Serif",Georgia,serif;padding:0 2px;white-space:nowrap}
+.ab.cur{outline:3px solid var(--gold);outline-offset:-3px}
+.abg.num button{border:0;border-radius:8px;min-height:46px;font:600 15px Inter,system-ui,sans-serif;background:color-mix(in srgb,var(--fill) 45%,var(--card));color:var(--ink)}
+.abg.num button.cur{background:var(--fill);color:var(--fg)}
+.navh{font:700 20px "Noto Serif",Georgia,serif;margin:2px 2px 12px;padding-left:10px;border-left:5px solid var(--fill)}
+.navh small{display:block;font:400 13px Inter,system-ui,sans-serif;color:var(--soft)}
+.legend i{background:var(--fill)!important}
 .sec{font-size:13px;font-weight:600;color:var(--gold);margin:14px 0 6px}
 .srch{display:flex;gap:6px;margin-bottom:10px}
 .srch input{flex:1;height:46px;border:1px solid var(--line);border-radius:23px;background:var(--card);padding:0 16px;font-size:16px}
@@ -379,22 +394,31 @@ const PERIODS=[
  {k:'pro',n:'Prophétie',g:'Œuvre',d:'L’œuvre à accomplir',at:[22,38],nt:[65,65],ic:'<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5.8 2.5 2 2.5-1-2.5 0-5 0-7z"/><path d="M8 21h8"/>'},
  {k:'poe',n:'Poésie',g:'Modèle',d:'Le témoignage à laisser',at:[17,21],nt:[44,64],ic:'<path d="M7 3c-1 5 0 11 5 15 5-4 6-10 5-15"/><path d="M9 6v9M12 5v12M15 6v9"/>'}];
 function perOf(bi){return PERIODS.find(P=>(bi>=P.at[0]&&bi<=P.at[1])||(bi>=P.nt[0]&&bi<=P.nt[1]))}
-function showBooks(){
-  $('#navT').textContent='Livres';
-  const tile=b=>{const P=perOf(B.indexOf(b));return `<button data-b="${b.c}" class="bk ${P.k}${b.c===pos.b?' cur':''}" title="${esc(b.n)} · ${P.n}">${esc(b.n)}</button>`};
-  const last=book(pos.b);
-  $('#navB').innerHTML=`<button class="resume" data-c="${pos.b},${pos.c}"><span>Reprendre</span><b>${esc(last.n)} ${pos.c}</b><i>›</i></button>
-  <div class="legend">${PERIODS.map(P=>`<span class="${P.k}"><i></i>${P.n}</span>`).join('')}</div>
-  <div class="tst">Ancien Testament</div><div class="bks">${B.slice(0,39).map(tile).join('')}</div>
-  <div class="tst">Nouveau Testament</div><div class="bks">${B.slice(39).map(tile).join('')}</div>`;
-  sheet('#shNav');
+const AB3="Gen Exo Lév Nom Deu Jos Jug Ru 1 Sa|2 Sa|1 Ro|2 Ro|1 Ch|2 Ch|Esd Néh Est Job Psa Pro Ecc Can Ésa Jér Lam Ézé Dan Osé Joë Amo Abd Jon Mic Nah Hab Sop Agg Zac Mal Mat Mar Luc Jn Act Rom 1 Co|2 Co|Gal Éph Phi Col 1 Th|2 Th|1 Ti|2 Ti|Tit Phm Héb Jac 1 Pi|2 Pi|1 Jn|2 Jn|3 Jn|Jud Apo".replace(/\|/g,'§').split(/(?<=[^\d§]) (?!\S§)|§/).map(x=>x.trim()).filter(Boolean);
+let NAV={b:null,c:null,tab:'b'};
+function showBooks(){NAV={b:pos.b,c:pos.c,tab:'b'};drawNav();sheet('#shNav')}
+function drawNav(){
+  const bk=book(NAV.b),P=perOf(B.indexOf(bk));
+  $('#navT').innerHTML=`<span class="navtabs" role="tablist">${[['b','Livre'],['c','Chapitre'],['v','Verset']].map(([k,t])=>`<button role="tab" data-tab="${k}" class="${NAV.tab===k?'on':''}">${t}</button>`).join('')}</span>`;
+  let html='';
+  if(NAV.tab==='b'){
+    const cell=(b,i)=>`<button data-b="${b.c}" class="ab ${perOf(i).k}${b.c===pos.b?' cur':''}" title="${esc(b.n)}">${esc(AB3[i]||b.a)}</button>`;
+    html=`<div class="legend">${PERIODS.map(P=>`<span class="${P.k}"><i></i>${P.n}</span>`).join('')}</div>
+    <div class="tst">Ancien Testament</div><div class="abg">${B.slice(0,39).map((b,i)=>cell(b,i)).join('')}</div>
+    <div class="tst">Nouveau Testament</div><div class="abg">${B.slice(39).map((b,i)=>cell(b,i+39)).join('')}</div>`;
+  }else if(NAV.tab==='c'){
+    html=`<div class="navh ${P.k}">${esc(bk.n)}<small>${bk.ch} chapitre${bk.ch>1?'s':''}</small></div><div class="abg num ${P.k}">${Array.from({length:bk.ch},(_,i)=>`<button data-ch="${i+1}" class="${bk.c===pos.b&&i+1===pos.c?'cur':''}">${i+1}</button>`).join('')}</div>`;
+  }else{
+    html=`<div class="navh ${P.k}">${esc(bk.n)} ${NAV.c}<small>Choisissez le verset</small></div><div class="abg num ${P.k}" id="vgrid"><span class="load">…</span></div>`;
+    get('darby',bk.c).then(D=>{const n=D.t[NAV.c-1].length;const g=$('#vgrid');if(g)g.innerHTML=Array.from({length:n},(_,i)=>`<button data-vs="${i+1}">${i+1}</button>`).join('')});
+  }
+  $('#navB').innerHTML=html;
 }
+$('#navT').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(!t)return;if(t.dataset.tab==='v'&&!NAV.c)NAV.c=1;NAV.tab=t.dataset.tab;drawNav()});
 $('#navB').addEventListener('click',e=>{
-  const j=e.target.closest('[data-jump]');if(j){document.getElementById('per-'+j.dataset.jump).scrollIntoView({behavior:'smooth',block:'start'});return}
-  const b=e.target.closest('[data-b]');if(b){const bk=book(b.dataset.b);if(bk.ch===1){closeSheets();render(bk.c,1);return}
-    const bi=B.indexOf(bk),P=perOf(bi);$('#navT').textContent=bk.n;$('#navB').innerHTML=`<button class="tb" id="nbk" style="margin-bottom:12px">‹ Tous les livres</button><div class="chead per ${P.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${P.ic}</svg><div><h3>${esc(bk.n)}</h3><p>${P.n} · ${bk.ch} chapitre${bk.ch>1?'s':''}</p></div></div><div class="grid cg ${P.k}">${Array.from({length:bk.ch},(_,i)=>`<button data-c="${bk.c},${i+1}" class="${bk.c===pos.b&&i+1===pos.c?'cur':''}">${i+1}</button>`).join('')}</div>`;
-    $('#nbk').onclick=showBooks;return}
-  const c=e.target.closest('[data-c]');if(c){const [bb,cc]=c.dataset.c.split(',');closeSheets();render(bb,+cc)}
+  const b=e.target.closest('[data-b]');if(b){NAV.b=b.dataset.b;NAV.c=null;if(book(NAV.b).ch===1){NAV.c=1;NAV.tab='v'}else NAV.tab='c';drawNav();return}
+  const c=e.target.closest('[data-ch]');if(c){NAV.c=+c.dataset.ch;NAV.tab='v';drawNav();return}
+  const v=e.target.closest('[data-vs]');if(v){const vv=+v.dataset.vs;closeSheets();if(vv===1&&!(NAV.b===pos.b&&NAV.c===pos.c))render(NAV.b,NAV.c);else render(NAV.b,NAV.c,{v:vv});return}
 });
 $('#where').onclick=showBooks;
 
