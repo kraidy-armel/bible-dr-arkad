@@ -60,7 +60,7 @@ h2+.pr{margin-top:.1em}
 .v{display:inline;cursor:pointer;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .v.on{background:var(--hl)}
 .v[data-mk] .t{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 1px}
-.v[data-mk=jaune] .t{background:light-dark(#fff27a,#6b6020)}.v[data-mk=vert] .t{background:light-dark(#c8f2c0,#2c5a2a)}.v[data-mk=bleu] .t{background:light-dark(#c9e4ff,#24456b)}.v[data-mk=rose] .t{background:light-dark(#ffd1e3,#6b2a44)}.v[data-mk=orange] .t{background:light-dark(#ffd9a8,#6b4520)}.v[data-mk=violet] .t{background:light-dark(#e2d4ff,#463070)}
+.v[data-mk=jaune] .t{background:light-dark(#fff27a,#6b6020)}.v[data-mk=vert] .t{background:light-dark(#c8f2c0,#2c5a2a)}.v[data-mk=bleu] .t{background:light-dark(#c9e4ff,#24456b)}.v[data-mk=rose] .t{background:light-dark(#ffd1e3,#6b2a44)}.v[data-mk=orange] .t{background:light-dark(#ffd9a8,#6b4520)}.v[data-mk=rouge] .t{background:light-dark(#ffb3ab,#7d2b2b)}.v[data-mk="bleu roi"] .t{background:light-dark(#a9c2ff,#334b9c)}.v[data-mk=violet] .t{background:light-dark(#e2d4ff,#463070)}
 .sw{width:34px;height:34px;border-radius:17px;border:2px solid var(--line);padding:0}.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .v sup{font:700 .6em Inter,system-ui,sans-serif;color:var(--gold);margin:0 .25em 0 .15em;vertical-align:.55em;line-height:0;letter-spacing:0}
 
@@ -190,6 +190,10 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .fiche dd{margin:0;color:var(--ink)}
 .fiche .src{font-size:11.5px;color:var(--soft);margin:10px 0 0}
 .fiche .more2{margin-top:6px}
+.suj .sujt{font-weight:700;color:var(--soft);font-size:12.5px;margin-bottom:4px}
+.suj p{font:16.5px/1.6 "Noto Serif",Georgia,serif;color:var(--ink);margin:0}
+.suj details{margin-top:10px}.suj summary{cursor:pointer;font-weight:600;color:var(--ink);padding:4px 0}.suj details p{margin-top:6px}
+.suj .sujb{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;margin-top:6px;font-size:12.5px;color:var(--soft)}
 .clev{border:0;background:none;padding:0;font:italic 700 15px "Noto Serif",Georgia,serif;color:var(--ink);border-bottom:2px dotted var(--gold)}
 .inch{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--soft);margin:10px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .inch summary{cursor:pointer;font-weight:600;color:var(--ink)}
@@ -265,7 +269,7 @@ body.has-bar main{padding-bottom:120px}
 /* fenêtre du verset */
 .panel.vp{padding:0;border-radius:20px;overflow:hidden}.vp [hidden]{display:none!important}
 .vph{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 0 18px}.vph b{font:700 20px/1.2 "Noto Serif",Georgia,serif;color:var(--ink)}.vpx{width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:16px;border-radius:22px}
-.vp .dots{display:flex;justify-content:space-between;gap:0;margin:0;padding:2px 12px 12px;border:0}.vp .sw{width:30px;height:30px;border-radius:15px;margin:5px;position:relative;flex:none}.vp .sw::after{content:"";position:absolute;inset:-7px}.vp .sw.none{border:1px solid var(--line)}
+.vp .dots{display:flex;justify-content:space-between;gap:0;margin:0;padding:2px 12px 12px;border:0}.vp .sw{width:28px;height:28px;border-radius:14px;margin:5px 2px;position:relative;flex:none}.vp .sw::after{content:"";position:absolute;inset:-8px -2px}.vp .sw.none{border:1px solid var(--line)}
 .vts{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;margin:0 12px;background:light-dark(#f1e9d9,#0e131c);border-radius:13px;padding:4px}
 .vt{position:relative;border:0;background:none;border-radius:10px;min-height:42px;padding:0 2px;font:600 13.5px Inter,system-ui,sans-serif;color:var(--soft)}.vt[aria-selected=true]{background:light-dark(#fff,#2a3448);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}.vt.has::after{content:"";position:absolute;top:6px;right:8px;width:6px;height:6px;border-radius:3px;background:var(--gold)}
 .vs{padding:16px 18px 18px;min-height:150px}.vpe{margin:0;color:var(--soft)}
@@ -333,7 +337,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>esc(t).replace(/\[([^\]]*)\]/g,'<span class="add">$1</span>');
 const plain=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const COLORS=[['jaune','#fff27a'],['vert','#c8f2c0'],['bleu','#c9e4ff'],['rose','#ffd1e3'],['orange','#ffd9a8'],['violet','#e2d4ff']];
+const COLORS=[['jaune','#fff27a'],['vert','#c8f2c0'],['bleu','#c9e4ff'],['rose','#ffd1e3'],['orange','#ffd9a8'],['violet','#e2d4ff'],['rouge','#ffb3ab'],['bleu roi','#a9c2ff']];
 const GRID=[['P','Pensée'],['I','Identité'],['V','Volonté'],['O','Œuvre'],['M','Modèle']];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Mémoire du téléphone indisponible')}}};
 let B=null,BUNDLES=null,MAPS={},cache={},pos=store.get('pos',{b:'GEN',c:1}),open=null,backStack=[];
@@ -385,11 +389,14 @@ async function render(b,c,opts={}){
   try{[D,R]=await Promise.all([get('darby',b),get('ref',b)]); if(cfg.lsg)L=await get('lsg',b)}
   catch(e){main.innerHTML='<p class="load">Ce livre n’est pas encore enregistré sur le téléphone. Connectez-vous une fois à internet pour le télécharger.</p>';return}
   let C=[],N={};if(COM.includes(b)){try{C=await get('etudes',b)}catch(e){}try{N=await get('neuchatel',b)}catch(e){}} // le commentaire est facultatif
+  let S=null;if(RES.includes(b)){try{S=await get('resumes',b)}catch(e){}} // le sujet du chapitre est facultatif
+  if(pos.b!==b||pos.c!==c)return; // un autre chapitre a été demandé entre-temps
   const vs=D.t[c-1],P=new Set(D.p[c-1]||[]); let h='',inPara=false;
   h+=`<button class="back ui${backStack.length?' on':''}" id="back">← Retour à ${backStack.length?esc(backStack[backStack.length-1].t):''}</button>`;
   const PP=perOf(B.indexOf(bk)),Pk=PP.k;
-  h+=`<div class="chapbar ${Pk}"><span class="chap"><button class="part" data-part="${Pk}">${PP.n}</button> ${esc(bk.n)} · chapitre ${c}</span><button class="introbtn" id="introBtn">ⓘ Introduction au livre</button></div>`;
+  h+=`<div class="chapbar ${Pk}"><span class="chap"><button class="part" data-part="${Pk}">${PP.n}</button> ${esc(bk.n)} · chapitre ${c}</span>${c>1&&S&&S.a[c-1]?'':'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>'}</div>`;
   if(c===1&&R.i&&R.i.f&&R.i.f.auteur){const F=R.i.f;h+=`<div class="fiche ${Pk}"><div class="fn">${esc(F.nom)}</div><dl><dt>Auteur</dt><dd>${esc(F.auteur)}</dd><dt>Date</dt><dd>${esc(F.date)}</dd><dt>But</dt><dd>${esc(F.but)}</dd></dl><button class="introbtn more2" data-intro>Lire l’introduction complète ›</button></div>`}
+  h+=sujet(S,c,Pk);
   {const secs=R.m.map((m,i)=>[m,i]).filter(([m])=>m[0]==='s'&&m[2]===c),nv=vs.length;
    if(secs.length>1){h+=`<details class="inch"><summary>Dans ce chapitre · ${secs.length} sections</summary><ol>${secs.map(([m],j)=>{const a=m[3],z=j+1<secs.length?secs[j+1][0][3]-1:nv;return `<li><button data-scroll="${a}"><span>${esc(m[1])}</span><em>v. ${a}${z>a?'-'+z:''}</em></button></li>`}).join('')}</ol></details>`}
    else if(!secs.length){const prev=R.m.filter(m=>m[0]==='s'&&(m[2]<c)).pop();if(prev)h+=`<div class="inch suite">Suite : <b>${esc(prev[1])}</b></div>`}}
@@ -409,7 +416,7 @@ async function render(b,c,opts={}){
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
   main.innerHTML=h;sideEmpty();if(SEL)endSel();
   main.querySelector('[data-part]').onclick=()=>{partF=Pk;showBooks()};
-  $('#introBtn').onclick=()=>showIntro(b);main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
+  main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
   main.querySelectorAll('[data-scroll]').forEach(x=>x.onclick=()=>{const el=document.getElementById('v'+x.dataset.scroll);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});scrollBy(0,-100)}});
   main.querySelectorAll('[data-com]').forEach(x=>x.onclick=()=>showCom(C.find(y=>`${y.c}:${y.v}`===x.dataset.com)));
   $('#prev').onclick=()=>{if(prev){audioStop();render(...prev);scrollTo(0,0)}};
@@ -802,6 +809,13 @@ async function offline(force){
   }catch(e){store.set('offline6',false);show('Téléchargement interrompu : reconnectez-vous, puis Menu › Réglages › Vérifier / télécharger.',0);setTimeout(()=>$('#dl').classList.remove('on'),9000)}
 }
 
+/* ---------- sujet du chapitre ---------- */
+const RES=['GEN']; // livres qui ont un résumé par chapitre (data/resumes/ : Arguments et Réflexions d’Ostervald)
+function sujet(S,c,Pk){
+  if(!S||!S.a[c-1])return '';
+  const r=S.r[c];
+  return `<div class="fiche suj ${Pk}"><div class="sujt">Sujet du chapitre</div><p>${esc(S.a[c-1])}</p>${r?`<details><summary>Orientation : ce qu’il faut en retenir</summary><p>${esc(r)}</p></details>`:''}<div class="sujb"><span>J.-F. Ostervald, 1771</span>${c>1?'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>':''}</div></div>`;
+}
 /* ---------- commentaire ---------- */
 const COM=['GEN']; // livres qui ont un commentaire (data/etudes/ : Darby, data/neuchatel/ : Bible annotée)
 // Darby, par péricope : replié en fin de chapitre. (Neuchâtel est en bas de la fenêtre du verset.)
