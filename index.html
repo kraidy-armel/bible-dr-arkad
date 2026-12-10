@@ -221,6 +221,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 #comB h4{font:700 18px "Noto Serif",Georgia,serif;margin:18px 0 8px}
 #comB .cverse{font-style:italic;border-left:3px solid var(--gold);padding-left:12px;text-align:left}
 .cdet{border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin:0 0 10px}.cdet summary{cursor:pointer;font:600 15px/1.4 Inter,system-ui,sans-serif;padding:8px 0}
+.rpbox{margin-top:30px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);font:14px/1.4 Inter,system-ui,sans-serif;color:var(--soft)}.rpbox .stack{margin-top:10px}.rpbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 10px}.rpbar i{display:block;height:100%;background:var(--gold)}.rpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:5px;padding:4px 0 12px}.rpg button{border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px;font-size:14px}.rpg button[aria-pressed=true]{background:var(--goldbg);border-color:var(--gold);font-weight:700}.rpd{display:flex;justify-content:space-between;width:100%;min-height:48px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:16px;padding:6px 2px}.rpd span{color:var(--soft);font-size:14px}
 .comend{margin-top:32px;font-family:Inter,system-ui,sans-serif}.comend .combtn{margin:0}.panel .combtn{width:100%;justify-content:center;margin:14px 0 0}.comend .row{margin-bottom:12px}
 #comB .src{font:13px/1.5 Inter,system-ui,sans-serif;color:var(--soft);text-align:left;border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
 .combtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold);background:var(--goldbg);border-radius:18px;min-height:40px;padding:4px 16px;margin:0 0 .6em;font:600 14px Inter,system-ui,sans-serif}
@@ -430,7 +431,7 @@ async function render(b,c,opts={}){
     h+=`<div class="para"><span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}<span class="t">${fmt(t)}</span>${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${VOX[k]?voxIcon:''}${ls}</span> <span class="panelhost" id="p${n}"></span></div>`;
   });
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
-  h+=comEnd(C,R,c);
+  h+=comEnd(C,R,c)+`<div id="planBox">${planEnd(b,c)}</div>`;
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
   main.innerHTML=h;main._suj=sujet(S,c,Pk);sideEmpty();if(SEL)endSel();
   main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
@@ -574,6 +575,58 @@ $('#app').addEventListener('input',e=>{const t=e.target.closest('[data-note]');i
   clearTimeout(t._s);t._s=setTimeout(saveAll,400)});
 main.addEventListener('keydown',e=>{const v=e.target.closest('.v');if(v&&e.target===v&&(e.key==='Enter'||e.key===' ')){e.preventDefault();togglePanel(+v.dataset.v)}});
 
+/* ---------- plan de lecture ---------- */
+// plan = {_:{id,n,t} le plan choisi, 'GEN 1': date de lecture, …} : enregistré, sauvegardé et synchronisé comme les notes
+const PLANS=[['all','Toute la Bible, dans l’ordre'],['g4','Les quatre parties ensemble, à tour de rôle'],['hist','Histoire'],['loi','Loi'],['pro','Prophétie'],['poe','Poésie'],['nt','Nouveau Testament']];
+function planList(id){
+  const ch=f=>B.flatMap((b,i)=>f(i)?Array.from({length:b.ch},(_,j)=>[b.c,j+1]):[]);
+  if(id==='g4'){const Q=PERIODS.map(P=>ch(i=>perOf(i)===P)),out=[];for(let j=0;Q.some(q=>j<q.length);j++)for(const q of Q)if(q[j])out.push(q[j]);return out}
+  if(PERIODS.some(P=>P.k===id))return ch(i=>perOf(i).k===id);
+  return ch(i=>id!=='nt'||i>38)}
+const planRead=([b,c])=>!!plan[`${b} ${c}`],planCur=()=>{const P=plan._;return P&&PLANS.some(x=>x[0]===P.id)?P:null};
+const planPct=()=>{const P=planCur();if(!P)return '';const L=planList(P.id);return Math.floor(L.filter(planRead).length*100/L.length)+' %'};
+const planDay=()=>{const d=new Date();d.setHours(0,0,0,0);return Object.entries(plan).filter(([k,t])=>k!=='_'&&t>=+d).map(([k])=>k.split(' '))};
+const planN=P=>Math.min(20,Math.max(1,+P.n||3));
+function planMark(b,c,on,t){const k=`${b} ${c}`;if(on)plan[k]=t||Date.now();else delete plan[k];saveAll()}
+function planEnd(b,c){ // en bas du chapitre
+  const P=planCur();if(!P)return '';const L=planList(P.id);if(!L.some(x=>x[0]===b&&x[1]===c))return '';
+  const n=L.filter(planRead).length,lu=planRead([b,c]),nx=L.find(x=>!planRead(x)&&!(x[0]===b&&x[1]===c));
+  return `<div class="rpbox"><b>Plan de lecture</b> : ${n} chapitre${n>1?'s':''} sur ${L.length}${lu?', celui-ci est lu ✓':''}<div class="stack">${lu?'':`<button class="btn" data-rp="lu">J’ai lu ce chapitre</button>`}${nx?`<button class="btn${lu?'':' alt'}" data-rp="go" data-rb="${nx[0]}" data-rc="${nx[1]}">Suite du plan : ${esc(book(nx[0]).n)} ${nx[1]} ›</button>`:''}${lu?'<button class="btn alt" data-rp="non">Pas encore lu</button>':''}</div></div>`}
+main.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b)return;
+  if(b.dataset.rp==='go'){audioStop();render(b.dataset.rb,+b.dataset.rc);return}
+  planMark(pos.b,pos.c,b.dataset.rp==='lu');$('#planBox').innerHTML=planEnd(pos.b,pos.c)});
+function planPage(back){
+  $('#menuT').textContent='Plan de lecture';const P=planCur(),B2=$('#menuB');
+  const pick=`<div class="sec">${P?'Changer de plan':'Choisissez votre plan'}</div><select id="rpSel" class="exs" aria-label="Plan">${PLANS.map(([k,n])=>`<option value="${k}"${P&&P.id===k?' selected':''}>${n} (${planList(k).length} chapitres)</option>`).join('')}</select>
+   <div class="sec">Chapitres par jour</div><select id="rpN" class="exs" aria-label="Chapitres par jour">${[1,2,3,4,5,6,8,10].map(n=>`<option${n===(P?planN(P):3)?' selected':''}>${n}</option>`).join('')}</select><p class="info" id="rpEst"></p>
+   <div class="stack"><button class="btn${P?' alt':''}" data-rpset>${P?'Enregistrer ce plan':'Commencer ce plan'}</button></div>`;
+  if(!P){B2.innerHTML=back+'<p class="info">La Bible retient les chapitres lus et vous ramène toujours au bon endroit.</p>'+pick;planEst();return}
+  const L=planList(P.id),n=L.filter(planRead).length,N=planN(P),D=planDay().filter(([b,c])=>L.some(x=>x[0]===b&&x[1]===+c)).map(([b,c])=>[b,+c]),todo=L.filter(x=>!planRead(x)).slice(0,Math.max(0,N-D.length)),nx=L.find(x=>!planRead(x));
+  const nm=([b,c])=>`${esc(book(b).n)} ${c}`,row=(x,t)=>`<button class="rpd" data-rpgo="${x[0]},${x[1]}"><b>${nm(x)}</b><span>${t}</span></button>`;
+  B2.innerHTML=back+`<div class="bak"><b>${esc(PLANS.find(x=>x[0]===P.id)[1])}</b>${n} chapitre${n>1?'s':''} sur ${L.length} (${planPct()})<div class="rpbar"><i style="width:${n*100/L.length}%"></i></div>${nx?`Fin prévue : ${planDate(L.length-n,N)}`:'Plan terminé. Dieu soit loué !'}</div>
+   ${nx?`<div class="stack" style="margin-top:12px"><button class="btn" data-rpgo="${nx[0]},${nx[1]}">Reprendre : ${nm(nx)}</button></div>`:''}
+   <div class="sec">Aujourd’hui : ${D.length} sur ${N}</div>${D.map(x=>row(x,'✓ lu')).join('')}${todo.map(x=>row(x,'à lire')).join('')}${!todo.length&&nx?'<p class="info">Votre lecture du jour est faite.</p>':''}
+   <div class="sec">Tous les chapitres</div><p class="info">Touchez un chapitre pour le marquer comme lu ou non lu.</p>${B.filter(b=>L.some(x=>x[0]===b.c)).map(b=>`<details class="cdet" data-rpb="${b.c}"><summary>${esc(b.n)} · <span>${planCnt(b)}</span></summary></details>`).join('')}
+   <details class="cdet" style="margin-top:18px"><summary>Modifier le plan</summary>${pick}<div class="stack" style="margin:8px 0 12px"><button class="btn alt" data-rpoff>Arrêter le plan</button><button class="btn alt" data-rpzero>Remettre tous les chapitres à « non lu »</button></div></details>`;
+  planEst()}
+const planCnt=b=>`${Array.from({length:b.ch},(_,i)=>[b.c,i+1]).filter(planRead).length}/${b.ch}`;
+const planDate=(left,n)=>new Date(Date.now()+Math.max(0,Math.ceil(left/n)-1)*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+function planEst(){const s=$('#rpSel');if(!s)return;const l=planList(s.value).filter(x=>!planRead(x)).length,n=+$('#rpN').value;$('#rpEst').textContent=l?`${l} chapitre${l>1?'s':''} à lire, en ${Math.ceil(l/n)} jours : jusqu’au ${planDate(l,n)}.`:'Tous ces chapitres sont déjà lus.'}
+$('#menuB').addEventListener('change',e=>{if(['rpSel','rpN'].includes(e.target.id))planEst()});
+$('#menuB').addEventListener('toggle',e=>{const d=e.target;if(!d.open||!d.dataset.rpb||d.querySelector('.rpg'))return;const b=book(d.dataset.rpb);
+  d.insertAdjacentHTML('beforeend',`<div class="rpg">${Array.from({length:b.ch},(_,i)=>`<button data-rpc="${i+1}" aria-pressed="${planRead([b.c,i+1])}">${i+1}</button>`).join('')}</div>`)},true);
+$('#menuB').addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
+  if(x=q('[data-rpset]')){plan._={id:$('#rpSel').value,n:+$('#rpN').value,t:Date.now()};saveAll();planView();openMenu('plan');toast('Plan enregistré')}
+  else if(x=q('[data-rpgo]')){const [b,c]=x.dataset.rpgo.split(',');closeSheets();if(b!==pos.b||+c!==pos.c){audioStop();render(b,+c)}}
+  else if(x=q('[data-rpc]')){const d=x.closest('[data-rpb]'),on=x.getAttribute('aria-pressed')!=='true';x.setAttribute('aria-pressed',on);planMark(d.dataset.rpb,+x.dataset.rpc,on,1);d.querySelector('summary span').textContent=planCnt(book(d.dataset.rpb));planView()}
+  else if(q('[data-rpoff]')&&confirm('Arrêter le plan ? Les chapitres déjà lus restent marqués.')){delete plan._;saveAll();planView();openMenu('plan')}
+  else if(q('[data-rpzero]')&&confirm('Remettre tous les chapitres à « non lu » ?')){const P=plan._;plan=P?{_:P}:{};saveAll();planView();openMenu('plan')}});
+const planView=()=>{const x=$('#planBox');if(x)x.innerHTML=planEnd(pos.b,pos.c)};
+// reprise : le verset du haut de l'écran est retenu, pour rouvrir la Bible au même endroit
+{let w=0;addEventListener('scroll',()=>{if(w)return;w=setTimeout(()=>{w=0;const y=$('.top').offsetHeight+4;let n=1;
+  if(scrollY>60){let f=0;for(const v of main.querySelectorAll('.v[data-v]'))if(v.getBoundingClientRect().bottom>y){f=1;n=+v.dataset.v;break}if(!f)return}
+  store.set('posv',{...pos,v:n})},700)},{passive:true})}
+
 /* ---------- thèmes ---------- */
 const THEMES0=['Alliance','Foi','Grâce','Prière']; // proposés d'office ; la personne ajoute les siens
 // Les axes de la grille ne sont pas des thèmes. Les anciens thèmes qui les doublaient passent dans la grille ;
@@ -710,7 +763,7 @@ async function readBackup(t){
 const okPlan=(k,v)=>{if(k==='_')return !!v&&typeof v==='object';const m=k.match(/^(\S+) (\d+)$/);return !!m&&!!book(m[1])&&+m[2]<=book(m[1]).ch&&v>0};
 function menuHome(){
   $('#menuT').textContent='Menu';
-  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="sermon">Préparer une prédication</button><button class="mi" data-m="export">Exporter mes notes (Word, PDF)</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="sync">Synchroniser mes appareils${SYNC?`<span class="cnt">${SYNC.err?'à vérifier':'activé'}</span>`:''}</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button><div id="disp">${dispBox()}</div>`;
+  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="plan">Plan de lecture${plan._?`<span class="cnt">${planPct()}</span>`:''}</button><button class="mi" data-m="sermon">Préparer une prédication</button><button class="mi" data-m="export">Exporter mes notes (Word, PDF)</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="sync">Synchroniser mes appareils${SYNC?`<span class="cnt">${SYNC.err?'à vérifier':'activé'}</span>`:''}</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button><div id="disp">${dispBox()}</div>`;
 }
 $('#bMenu').onclick=()=>{menuHome();sheet('#shMenu')};
 async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D.t[m[2]-1][m[3]-1]}catch(e){return ''}}
@@ -762,6 +815,7 @@ async function openMenu(w){
     <div class="sec">Passer vos notes d’un appareil à l’autre</div>
     <ol class="steps"><li>Sur le premier appareil, touchez <b>${canSend()?'Envoyer ma sauvegarde':'Enregistrer ma sauvegarde'}</b> et envoyez-vous le fichier (WhatsApp, e-mail ou Google Drive).</li><li>Sur le second, enregistrez ce fichier.</li><li>Ouvrez cette page sur le second, touchez <b>Récupérer une sauvegarde</b> et choisissez le fichier.</li></ol>
     <p class="info">Les notes des deux appareils sont réunies et aucune n’est supprimée. Si une même note a changé des deux côtés, la plus récente est gardée.</p>`;voxSaveUI()}
+  if(w==='plan')planPage(back);
   if(w==='sync')syncPage(back);
   if(w==='sermon'||w.startsWith('sermon:'))sermonPage(back,w.slice(7));
   if(w==='about'){$('#menuT').textContent='À propos';
@@ -1508,6 +1562,7 @@ function syncView(){
     if(mk)v.dataset.mk=mk;else delete v.dataset.mk;
     let t=v.querySelector('.tag');if(tg){if(!t){t=document.createElement('span');t.className='tag';v.querySelector('sup').after(t)}t.textContent=tg==='O'?'Œ':tg}else t?.remove();
     const ni=v.querySelector('.ni');if(notes[k]&&!ni)v.querySelector('.t').insertAdjacentHTML('afterend','<span class="ni" aria-label="note">✎</span>');else if(!notes[k])ni?.remove()});
+  planView();
   const k=open&&key(pos.b,pos.c,open),p=k&&dictPanel(k);if(!p)return;
   const ta=p.querySelector('[data-note]');if(ta.value!==(notes[k]||''))ta.value=notes[k]||'';
   const mk=marks[k]===true?'jaune':marks[k];p.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.color===mk));
@@ -1560,7 +1615,7 @@ setInterval(()=>{if(B&&!document.hidden)syncSoon(1000)},3e5);
 /* ---------- démarrage ---------- */
 addEventListener('unhandledrejection',e=>{if(main.textContent.trim()==='Chargement…'){main.innerHTML='<p class="load">Un problème est survenu à l’affichage. <button class="tb" onclick="location.reload()">Recharger</button></p>'}});
 applyCfg();
-fetch('data/books.json').then(r=>r.json()).then(d=>{B=d.books;MAPS=d.maps;BUNDLES=d.bundles;if(!book(pos.b))pos={b:'GEN',c:1};render(pos.b,pos.c);setTimeout(()=>offline(false),800);syncLink();syncSoon(2500)})
+fetch('data/books.json').then(r=>r.json()).then(d=>{B=d.books;MAPS=d.maps;BUNDLES=d.bundles;if(!book(pos.b))pos={b:'GEN',c:1};{const p=store.get('posv',{}),v=p.b===pos.b&&p.c===pos.c&&p.v>1?p.v:0;render(pos.b,pos.c,v?{v}:{});if(v)toast(`Reprise au verset ${v}`)}setTimeout(()=>offline(false),800);syncLink();syncSoon(2500)})
 .catch(()=>{main.innerHTML='<p class="load">Impossible de charger la Bible. Ouvrez l’application une première fois avec internet.</p>'});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
