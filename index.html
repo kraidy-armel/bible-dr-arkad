@@ -65,6 +65,11 @@ h2+.pr{margin-top:.1em}
 .v.on{background:var(--hl)}
 .v[data-mk] .t{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 1px}
 .v[data-mk=jaune] .t{background:light-dark(#fff27a,#6b6020)}.v[data-mk=vert] .t{background:light-dark(#c8f2c0,#2c5a2a)}.v[data-mk=bleu] .t{background:light-dark(#c9e4ff,#24456b)}.v[data-mk=rose] .t{background:light-dark(#ffd1e3,#6b2a44)}.v[data-mk=orange] .t{background:light-dark(#ffd9a8,#6b4520)}.v[data-mk=rouge] .t{background:light-dark(#ffb3ab,#7d2b2b)}.v[data-mk="bleu roi"] .t{background:light-dark(#a9c2ff,#334b9c)}.v[data-mk=violet] .t{background:light-dark(#e2d4ff,#463070)}
+mark.hm{color:inherit;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;cursor:pointer}
+.hm[data-mk="jaune"]{background:light-dark(#fff27a,#6b6020)}.hm[data-mk="vert"]{background:light-dark(#c8f2c0,#2c5a2a)}.hm[data-mk="bleu"]{background:light-dark(#c9e4ff,#24456b)}.hm[data-mk="rose"]{background:light-dark(#ffd1e3,#6b2a44)}.hm[data-mk="orange"]{background:light-dark(#ffd9a8,#6b4520)}.hm[data-mk="rouge"]{background:light-dark(#ffb3ab,#7d2b2b)}.hm[data-mk="bleu roi"]{background:light-dark(#a9c2ff,#334b9c)}.hm[data-mk="violet"]{background:light-dark(#e2d4ff,#463070)}
+#hlBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:50;display:none;align-items:center;max-width:calc(100vw - 12px);padding:4px 6px;border-radius:30px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.28);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#hlBar.on{display:flex}#hlBar.up{bottom:auto;top:calc(70px + env(safe-area-inset-top))}#hlBar button{flex:0 1 44px;width:44px;height:48px;border:0;background:none;padding:0;display:grid;place-items:center}
+#hlBar i{width:28px;height:28px;border-radius:14px;border:1px solid rgba(0,0,0,.12);display:grid;place-items:center;font:600 14px Inter,system-ui,sans-serif}#hlBar [data-hc=""] i{border-color:var(--line);color:var(--soft)}#hlBar [aria-pressed=true] i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 .sw{width:34px;height:34px;border-radius:17px;border:2px solid var(--line);padding:0}.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .v sup{font:700 .6em Inter,system-ui,sans-serif;color:var(--gold);margin:0 .25em 0 .15em;vertical-align:.55em;line-height:0;letter-spacing:0}
 
@@ -358,6 +363,7 @@ select.psel{display:none}.sel{display:flex;align-items:center;gap:10px;width:100
 </section>
 <div id="print"></div>
 <div class="toast" id="toast"></div>
+<div id="hlBar" role="toolbar" aria-label="Marquer ce passage"></div>
 <div class="bar" id="selBar" role="region" aria-label="Sélection"><div class="in"><div class="t"><b id="selRef"></b><span id="selN"></span></div><button class="pri" id="sShare">Partager</button><button id="sCopy">Copier</button><button id="sMark">Surligner</button><button id="sCancel" aria-label="Annuler la sélection">✕</button></div></div>
 <div class="bar" id="audBar" role="region" aria-label="Lecture audio"><div class="in"><div class="t"><b id="audRef">Lecture</b><span id="audInfo">Voix du téléphone</span></div><button id="aPrev" aria-label="Verset précédent">⏮</button><button class="pri" id="aPlay" aria-label="Pause">❚❚</button><button id="aNext" aria-label="Verset suivant">⏭</button><button id="aSpeed" aria-label="Vitesse">1×</button><button id="aStop" aria-label="Arrêter">✕</button></div></div>
 
@@ -371,7 +377,7 @@ const COLORS=[['jaune','#fff27a'],['vert','#c8f2c0'],['bleu','#c9e4ff'],['rose',
 const GRID=[['P','Pensée'],['I','Identité'],['V','Volonté'],['O','Œuvre'],['M','Modèle']];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Mémoire du téléphone indisponible')}}};
 let B=null,BUNDLES=null,MAPS={},cache={},pos=store.get('pos',{b:'GEN',c:1}),open=null,backStack=[];
-let notes=store.get('notes',{}),marks=store.get('marks',{}),tags=store.get('tags',{}),themes=store.get('themes',{}),plan=store.get('plan',{}),mt=store.get('mt',{}),cfg=store.get('cfg',{size:'',lsg:false});
+let notes=store.get('notes',{}),marks=store.get('marks',{}),tags=store.get('tags',{}),themes=store.get('themes',{}),plan=store.get('plan',{}),pass=store.get('pass',{}),mt=store.get('mt',{}),cfg=store.get('cfg',{size:'',lsg:false});
 const main=$('#main');
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||2200)}
 function book(c){return B.find(b=>b.c===c)}
@@ -391,20 +397,20 @@ const key=(b,c,v)=>`${b} ${c}:${v}`;
 const label=(b,c,v)=>`${book(b).a.replace(/^(\d)/,'$1 ')} ${c}:${v}`;
 /* Notes, surlignages et grille vivent dans la mémoire de l'appareil. mt garde la date de chaque modification
    (« n|GEN 1:1 » → ms) pour pouvoir réunir les notes du PC et du téléphone. */
-const KINDS=[['n',()=>notes],['m',()=>marks],['t',()=>tags],['h',()=>themes],['p',()=>plan]];
+const KINDS=[['n',()=>notes],['m',()=>marks],['t',()=>tags],['h',()=>themes],['p',()=>plan],['x',()=>pass]];
 let SYNC=store.get('sync',null),syncT=0,syncRun=false; // liaison avec le Drive de la personne (voir « synchronisation »)
 let snap;const takeSnap=()=>{snap=KINDS.map(([,g])=>structuredClone(g()))};takeSnap();
 function saveAll(){
   const now=Date.now();let ch=false;
   KINDS.forEach(([p,g],i)=>{const a=snap[i],b=g();for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[k])!==JSON.stringify(b[k])){mt[p+'|'+k]=now;ch=true}});
   if(ch)syncSoon();
-  takeSnap();store.set('notes',notes);store.set('marks',marks);store.set('tags',tags);store.set('themes',themes);store.set('plan',plan);store.set('mt',mt);
+  takeSnap();store.set('notes',notes);store.set('marks',marks);store.set('tags',tags);store.set('themes',themes);store.set('plan',plan);store.set('pass',pass);store.set('mt',mt);
   if(!saveAll.p){saveAll.p=1;try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}} // demande au navigateur de ne pas effacer les notes
 }
 // en quittant, on n'écrit que s'il reste une note non enregistrée ; et on suit les notes écrites dans un autre onglet
 const flush=()=>{if(KINDS.some(([,g],i)=>JSON.stringify(g())!==JSON.stringify(snap[i])))saveAll()};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-addEventListener('storage',e=>{if(!['notes','marks','tags','themes','plan','mt'].includes(e.key))return;notes=store.get('notes',{});marks=store.get('marks',{});tags=store.get('tags',{});themes=store.get('themes',{});plan=store.get('plan',{});mt=store.get('mt',{});takeSnap()});
+addEventListener('storage',e=>{if(!['notes','marks','tags','themes','plan','pass','mt'].includes(e.key))return;notes=store.get('notes',{});marks=store.get('marks',{});tags=store.get('tags',{});themes=store.get('themes',{});plan=store.get('plan',{});pass=store.get('pass',{});mt=store.get('mt',{});takeSnap();hlPaint()});
 const SIZES=[15,17,20,22,24,27,31,36],fsBase=()=>matchMedia('(min-width:1600px)').matches?24:matchMedia('(min-width:700px) and (min-height:600px)').matches?22:20, // sans choix personnel, la taille suit l'écran
   fsOf=()=>cfg.fs===23?24:SIZES.includes(cfg.fs)?cfg.fs:({m:17,l:24,xl:27})[cfg.size]||fsBase();
 function applyCfg(){document.body.style.setProperty('--fs',fsOf()+'px');document.documentElement.style.colorScheme=['light','dark'].includes(cfg.theme)?cfg.theme:''}
@@ -431,7 +437,7 @@ async function render(b,c,opts={}){
   {const pb=$('#pbar');pb.innerHTML=`<b>${PP.n}</b> · ${PP.l}`;pb.hidden=false;pb.onclick=()=>{partF=Pk;showBooks()}}
   h+=`<div class="chapbar ${Pk}"><span class="chap">${esc(bk.n)} · chapitre ${c}</span>${c>1&&S&&S.a[c-1]?'':'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>'}</div>`;
   if(c===1&&R.i&&R.i.f&&R.i.f.auteur){const F=R.i.f;h+=`<div class="fiche ${Pk}"><div class="fn">${esc(F.nom)}</div><dl><dt>Auteur</dt><dd>${esc(F.auteur)}</dd><dt>Date</dt><dd>${esc(F.date)}</dd><dt>But</dt><dd>${esc(F.but)}</dd></dl><button class="introbtn more2" data-intro>Lire l’introduction complète ›</button></div>`}
-  h+=sujet(S,c,Pk);
+  h+=sujet(S,c,Pk,b);
   {const secs=R.m.map((m,i)=>[m,i]).filter(([m])=>m[0]==='s'&&m[2]===c),nv=vs.length;
    if(secs.length>1){h+=`<details class="inch"><summary>Dans ce chapitre · ${secs.length} sections</summary><ol>${secs.map(([m],j)=>{const a=m[3],z=j+1<secs.length?secs[j+1][0][3]-1:nv;return `<li><button data-scroll="${a}"><span>${esc(m[1])}</span><em>v. ${a}${z>a?'-'+z:''}</em></button></li>`}).join('')}</ol></details>`}
    else if(!secs.length){const prev=R.m.filter(m=>m[0]==='s'&&(m[2]<c)).pop();if(prev)h+=`<div class="inch suite">Suite : <b>${esc(prev[1])}</b></div>`}}
@@ -446,7 +452,7 @@ async function render(b,c,opts={}){
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
   h+=comEnd(C,R,c)+`<div id="planBox">${planEnd(b,c)}</div>`;
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
-  main.innerHTML=h;main._suj=sujet(S,c,Pk);sideEmpty();if(SEL)endSel();
+  main.innerHTML=h;main._suj=sujet(S,c,Pk,b);sideEmpty();if(SEL)endSel();
   main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
   main.querySelectorAll('[data-scroll]').forEach(x=>x.onclick=()=>{const el=document.getElementById('v'+x.dataset.scroll);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});scrollBy(0,-100)}});
   main.querySelectorAll('[data-com]').forEach(x=>x.onclick=()=>showCom(C.find(y=>`${y.c}:${y.v}`===x.dataset.com)));
@@ -472,7 +478,7 @@ async function refCard(lab,code,list,how,src){
   const body=list.map(([c,n],j)=>{
     const p=list[j-1],gap=j&&(c!==p[0]||n!==p[1]+1),t=(L[c-1]&&L[c-1][n-1])||'';
     const num=many?`<sup>${(j&&c!==p[0])||(many&&list[list.length-1][0]!==list[0][0]&&j===0)?c+':':''}${n}</sup>`:'';
-    return (j?(gap?' … ':' '):'')+num+esc(t)}).join('');
+    return (j?(gap?' … ':' '):'')+num+`<span data-hd="lsg:${code} ${c}:${n}">${esc(t)}</span>`}).join('');
   const nt=how?`<div class="info">${how==='numérotation'?`Numérotation ajustée : texte de ${esc(book(code).a)} ${list[0][0]}:${list[0][1]}${list.length>1?'-'+list[list.length-1][1]:''} dans la Segond`:how.startsWith('corrigé:')?`Référence corrigée : la source porte une faute de frappe, texte de ${esc(how.slice(8))}`:'Verset du même chapitre'}</div>`:'';
   return `<div class="ref${src==="t"?" t":""}"><h3>${esc(lab)}<span>${src==="t"?"TSK · texte Segond 1910":"Segond 1910"}</span></h3>${nt}<p>${body}</p><button class="go" data-go="${code},${list[0][0]},${list[0][1]}">Aller au passage ›</button></div>`;
 }
@@ -801,13 +807,13 @@ $('#sForm').addEventListener('submit',async e=>{
 $('#sOut').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r){const [b,c,v]=r.dataset.r.split(',');if(SM==='n'){vpAt=notes[key(b,c,v)]?'note':'class';jump(b,+c,+v,false,{openPanel:true})}else jump(b,+c,+v,false)}});
 
 /* ---------- menu ---------- */
-const tally=()=>[[Object.keys(notes).length,'note'],[voxAll().length,'note audio'],[Object.keys(marks).length,'surlignage'],[Object.keys(tags).length,'étiquette'],[allThemes(true).length,'thème']].map(([n,w])=>`${n} ${n>1?w.replace(/^\S+/,'$&s'):w}`).join(', ');
+const tally=()=>[[Object.keys(notes).length,'note'],[voxAll().length,'note audio'],[Object.keys(marks).length,'surlignage'],[Object.keys(tags).length,'étiquette'],[allThemes(true).length,'thème'],[new Set(Object.keys(pass).map(hlId)).size,'marquage']].map(([n,w])=>`${n} ${n>1?w.replace(/^\S+/,'$&s'):w}`).join(', ');
 // « à faire » : des notes jamais sauvegardées, ou modifiées depuis une sauvegarde vieille de plus d'une semaine
-function backupDue(){const l=store.get('bak',0);if(!l)return Object.keys(notes).length+Object.keys(marks).length+Object.keys(tags).length+Object.keys(themes).length+voxAll().length>0;
+function backupDue(){const l=store.get('bak',0);if(!l)return Object.keys(notes).length+Object.keys(marks).length+Object.keys(tags).length+Object.keys(themes).length+Object.keys(pass).length+voxAll().length>0;
   return Date.now()-l>7*864e5&&(Object.values(mt).some(t=>t>l)||voxAll().some(x=>x.t>l))}
 function backupFile(){const d=new Date(),z=n=>String(n).padStart(2,'0');
   // .txt : les téléphones refusent de partager un fichier .json
-  const j=JSON.stringify({bible:'dr-arkad',v:2,date:d.toISOString(),notes,marks,tags,themes,plan,mt},null,1);
+  const j=JSON.stringify({bible:'dr-arkad',v:2,date:d.toISOString(),notes,marks,tags,themes,plan,pass,mt},null,1);
   return new File(VPACK&&VPACK.n?[j.slice(0,j.lastIndexOf('}')),',"audio":[\n',VPACK.blob,']}']:[j],`bible-dr-arkad-notes-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`,{type:'text/plain'})}
 function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 const canSend=()=>{try{return !!navigator.canShare?.({files:[backupFile()]})}catch(e){return false}};
@@ -817,7 +823,7 @@ const bakInfo=()=>{const l=store.get('bak',0);return `<b>${tally()}</b>Dernière
 async function readBackup(t){
   const d=JSON.parse(t.replace(/^\uFEFF/,''));
   if(!d||typeof d!=='object'||!['notes','marks','tags','themes'].some(k=>d[k]&&typeof d[k]==='object'))throw new Error('format');
-  saveAll();store.set('undo',{notes,marks,tags,themes,plan,mt});
+  saveAll();store.set('undo',{notes,marks,tags,themes,plan,pass,mt});
   const im=d.mt&&typeof d.mt==='object'?d.mt:{},r={add:0,upd:0},okK=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return m&&book(m[1])&&+m[2]<=book(m[1]).ch};
   const ok={n:v=>typeof v==='string'&&v.trim(),m:v=>v===true||COLORS.some(c=>c[0]===v),t:v=>GRID.some(g=>g[0]===v)};
   [['n',notes,d.notes],['m',marks,d.marks],['t',tags,d.tags]].forEach(([p,cur,inc])=>{
@@ -835,7 +841,8 @@ async function readBackup(t){
     if(x.length>a.length){themes[k]=x;r.add+=x.length-a.length;mt['h|'+k]=Date.now()}
   }
   for(const [k,b] of Object.entries(d.plan||{}))if(plan[k]==null&&okPlan(k,b))plan[k]=b;
-  takeSnap();saveAll();themesToGrid();syncSoon();
+  for(const [k,b] of Object.entries(d.pass||{})){const id='x|'+k,tb=+im[id]||0;if(okPass(k,b)&&(pass[k]==null||tb>(mt[id]||0))){if(pass[k]==null)r.add++;pass[k]=b;mt[id]=tb||Date.now()}}
+  takeSnap();saveAll();hlPaint();themesToGrid();syncSoon();
   const a=await voxImport(d.audio);r.add+=a.add;r.bad=a.bad;if(a.ids.length)store.set('undo',{...store.get('undo',{}),vox:a.ids});
   return r;
 }
@@ -926,7 +933,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-dlx]'))lexOffline();
   if(e.target.closest('[data-exp]')){saveAll();download(backupFile());backupDone();toast('Sauvegarde enregistrée dans vos téléchargements',3000)}
   if(e.target.closest('[data-send]')){saveAll();navigator.share({files:[backupFile()],title:'Sauvegarde de ma Bible'}).then(backupDone).catch(x=>{if(x.name!=='AbortError')toast('Envoi impossible : utilisez « Enregistrer sur cet appareil »',4000)})}
-  if(e.target.closest('[data-undo]')){voxHush();const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;themes=u.themes||{};plan=u.plan||plan;mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}Promise.all((u.vox||[]).map(voxDel)).catch(()=>{}).then(voxSaveUI);render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
+  if(e.target.closest('[data-undo]')){voxHush();const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;themes=u.themes||{};plan=u.plan||plan;pass=u.pass||pass;mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}Promise.all((u.vox||[]).map(voxDel)).catch(()=>{}).then(voxSaveUI);render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
 });
 
 /* ---------- export Word et PDF ---------- */
@@ -1057,10 +1064,10 @@ async function offline(force){
 
 /* ---------- sujet du chapitre ---------- */
 const RES=['GEN','EXO','LEV','NUM','DEU','JOS','JDG','RUT','1SA','2SA','1KI','2KI','1CH','2CH','EZR','NEH','EST','JOB','PSA','PRO','ECC','SNG','ISA','JER','LAM','EZK','DAN','HOS','JOL','AMO','OBA','JON','MIC','NAM','HAB','ZEP','HAG','ZEC','MAL','MAT','MRK','LUK','JHN','ACT','ROM','1CO','2CO','GAL','EPH','PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM','HEB','JAS','1PE','2PE','1JN','2JN','3JN','JUD','REV']; // livres qui ont un résumé par chapitre (data/resumes/ : Arguments et Réflexions d’Ostervald)
-function sujet(S,c,Pk){
+function sujet(S,c,Pk,b){
   if(!S||!S.a[c-1])return '';
   const r=S.r[c];
-  return `<div class="fiche suj ${Pk}"><div class="sujt">Sujet du chapitre</div><p>${esc(S.a[c-1])}</p>${r?`<details><summary>Orientation : ce qu’il faut en retenir</summary><p>${esc(r)}</p></details>`:''}<div class="sujb"><span>J.-F. Ostervald, 1771</span>${c>1?'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>':''}</div></div>`;
+  return `<div class="fiche suj ${Pk}"><div class="sujt">Sujet du chapitre</div><p data-hd="suj:${b} ${c}">${esc(S.a[c-1])}</p>${r?`<details><summary>Orientation : ce qu’il faut en retenir</summary><p data-hd="ori:${b} ${c}">${esc(r)}</p></details>`:''}<div class="sujb"><span>J.-F. Ostervald, 1771</span>${c>1?'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>':''}</div></div>`;
 }
 /* ---------- commentaire ---------- */
 const COM=['GEN']; // livres qui ont un commentaire (data/etudes/ : Darby, data/neuchatel/ : Bible annotée)
@@ -1083,7 +1090,7 @@ function comBlocks(x){
 }
 function showCom(x){
   $('#comT').textContent=x.ref;
-  $('#comB').innerHTML=comBlocks(x.x)+'<p class="src">J.N. Darby, <i>Études sur la Parole</i>. Texte numérisé par Bibliquest (bibliquest.net).</p>';
+  $('#comB').innerHTML=`<div data-hd="dar:${pos.b} ${x.c}:${x.v}">${comBlocks(x.x)}</div>`+'<p class="src">J.N. Darby, <i>Études sur la Parole</i>. Texte numérisé par Bibliquest (bibliquest.net).</p>';
   sheet('#shCom');$('#comB').scrollTop=0;
 }
 function showBan(n){
@@ -1091,12 +1098,90 @@ function showBan(n){
   const go=(v,t)=>v?`<button data-ban="${v}">${t}</button>`:'<button disabled>'+t+'</button>';
   $('#comT').textContent=label(pos.b,c,n);
   const V=document.querySelector(`#v${n} .t`);
-  $('#comB').innerHTML=`<p class="cverse">${V?V.innerHTML:''}</p>`+comBlocks(main._N[`${c}:${n}`])
+  $('#comB').innerHTML=`<p class="cverse">${V?V.innerHTML:''}</p><div data-hd="neu:${pos.b} ${c}:${n}">${comBlocks(main._N[`${c}:${n}`])}</div>`
     +`<div class="nav">${go(ks[i-1],ks[i-1]?'‹ Verset '+ks[i-1]:'‹')}${go(ks[i+1],ks[i+1]?'Verset '+ks[i+1]+' ›':'›')}</div>`
     +'<p class="src">Bible annotée de Neuchâtel (sous la direction de Frédéric Godet). Texte numérisé : levangile.com.</p>';
   $('#comB').scrollTop=0;
 }
 $('#comB').addEventListener('click',e=>{const b=e.target.closest('[data-ban]');if(b)showBan(+b.dataset.ban)});
+
+/* ---------- marquer un passage en couleur (commentaires, Ostervald, références) ---------- */
+/* Tout élément [data-hd] (« neu:GEN 1:1 ») peut être marqué. pass = {'neu:GEN 1:1#id': {c couleur, t les mots marqués,
+   a les mots d'avant, z ceux d'après, o la position}} : les mots font foi, la position départage. Un même id = un même geste. */
+const hlId=k=>k.slice(k.indexOf('#')+1),HLN=40;
+const okPass=(k,v)=>{const m=k.match(/^[a-z]{3}:(\w{3})(?: \d+(?::\d+)?)?#\w{1,24}$/);return !!m&&!!book(m[1])&&!!v&&typeof v==='object'&&COLORS.some(c=>c[0]===v.c)&&typeof v.t==='string'&&!!v.t.trim()&&typeof v.a==='string'&&typeof v.z==='string'&&v.o>=0};
+const hlOf=d=>Object.keys(pass).filter(k=>k.startsWith(d+'#'));
+// où se trouve le passage dans le texte d'aujourd'hui : [début, fin], ou null
+function hlFind(T,m){
+  let best=null,bs=-1;
+  for(let i=T.indexOf(m.t);i>=0;i=T.indexOf(m.t,i+1)){
+    let s=0;const a=T.slice(0,i),z=T.slice(i+m.t.length);
+    for(let j=1;j<=m.a.length&&a.at(-j)===m.a.at(-j);j++)s++;
+    for(let j=0;j<m.z.length&&z[j]===m.z[j];j++)s++;
+    s+=1/(1+Math.abs(i-m.o));if(s>bs){bs=s;best=[i,i+m.t.length]}}
+  if(best||m.a.length<12||m.z.length<12)return best;
+  const i=T.indexOf(m.a),e=i<0?-1:T.indexOf(m.z,i+m.a.length); // les mots ont été corrigés : on retrouve ceux qui les entourent
+  return e>i+m.a.length&&e-i-m.a.length<m.t.length*1.5+20?[i+m.a.length,e]:null;
+}
+function hlPaint(d){
+  document.querySelectorAll('[data-hd]').forEach(el=>{
+    const D=el.dataset.hd;if(d&&D!==d)return;el._hp=1;
+    const old=el.querySelectorAll('mark.hm');if(old.length){old.forEach(x=>x.replaceWith(...x.childNodes));el.normalize()}
+    const ks=hlOf(D);if(!ks.length)return;const T=el.textContent;
+    for(const k of ks){const r=hlFind(T,pass[k]);if(!r)continue;
+      const w=document.createTreeWalker(el,4),L=[];let p=0,n;
+      while(n=w.nextNode()){const s=Math.max(r[0],p),e=Math.min(r[1],p+n.length);if(s<e&&n.data.slice(s-p,e-p).trim())L.push([n,s-p,e-p]);p+=n.length}
+      for(const [t,s,e] of L){const x=s?t.splitText(s):t;if(e-s<x.length)x.splitText(e-s);
+        const m=document.createElement('mark');m.className='hm';m.dataset.mk=pass[k].c;m.dataset.h=hlId(k);x.before(m);m.append(x)}}
+  });
+}
+// chaque texte qui s'ouvre reprend ses couleurs
+new MutationObserver(M=>{for(const m of M)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches('[data-hd]')||n.querySelector('[data-hd]'))){
+  const L=n.matches('[data-hd]')?[n]:[...n.querySelectorAll('[data-hd]')];for(const d of new Set(L.filter(x=>!x._hp).map(x=>x.dataset.hd)))hlPaint(d)}}).observe(document.body,{childList:true,subtree:true});
+// retire d'un texte toute couleur entre s et e ; ce qui dépasse la garde
+function hlCut(d,T,s,e){
+  for(const k of hlOf(d)){const m=pass[k],r=hlFind(T,m);if(!r||r[1]<=s||r[0]>=e)continue;delete pass[k];
+    if(r[0]<s)hlAdd(d,T,r[0],s,m.c,hlId(k));if(r[1]>e)hlAdd(d,T,e,r[1],m.c,r[0]<s?hlNew():hlId(k))}
+}
+const hlNew=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function hlAdd(d,T,s,e,c,id){
+  while(s<e&&/\s/.test(T[s]))s++;while(e>s&&/\s/.test(T[e-1]))e--;
+  if(s<e)pass[`${d}#${id}`]={c,t:T.slice(s,e),a:T.slice(Math.max(0,s-HLN),s),z:T.slice(e,e+HLN),o:s};
+}
+let HL=null,hlT=0,hlHold=0; // HL : {s:[[élément, début, fin]]} pour une sélection, {id} pour un passage déjà marqué
+const hlBar=$('#hlBar');
+hlBar.innerHTML=COLORS.map(([n,v])=>`<button data-hc="${n}" aria-label="Marquer en ${n}"><i style="background:${v}"></i></button>`).join('')+'<button data-hc="" aria-label="Effacer la couleur"><i>✕</i></button>';
+// en bas de l'écran, ou en haut si le passage est justement en bas
+function hlShow(x,r,c){HL=x;hlBar.querySelectorAll('[data-hc]').forEach(b=>b.setAttribute('aria-pressed',!!c&&b.dataset.hc===c));hlBar.classList.toggle('up',!!r&&r.bottom>innerHeight-150&&r.top>200);hlBar.classList.add('on')}
+function hlHide(){HL=null;hlBar.classList.remove('on')}
+const hlHost=n=>(n.nodeType===1?n:n.parentElement)?.closest('[data-hd]');
+function hlSel(){
+  const S=getSelection();
+  if(!S||S.isCollapsed||!S.rangeCount){if(HL&&HL.s&&Date.now()>hlHold)hlHide();return}
+  const R=S.getRangeAt(0),A=hlHost(R.startContainer),Z=hlHost(R.endContainer),L=[],seen=new Set();
+  if(A||Z)(A&&A===Z?[A]:document.querySelectorAll('[data-hd]')).forEach(el=>{
+    const d=el.dataset.hd;if(seen.has(d)||!R.intersectsNode(el)||!el.getClientRects().length)return;
+    const at=(n,o)=>{const x=document.createRange();x.selectNodeContents(el);x.setEnd(n,o);return x.toString().length},
+     s=el===A?at(R.startContainer,R.startOffset):0,e=el===Z?at(R.endContainer,R.endOffset):el.textContent.length;
+    if(el.textContent.slice(s,e).trim()){seen.add(d);L.push([el,s,e])}});
+  if(L.length)hlShow({s:L},R.getBoundingClientRect());else if(HL)hlHide();
+}
+document.addEventListener('selectionchange',()=>{clearTimeout(hlT);hlT=setTimeout(hlSel,getSelection()?.isCollapsed?350:120)});
+// toucher la palette ne doit pas faire perdre la sélection
+hlBar.addEventListener('pointerdown',e=>{hlHold=Date.now()+1500;e.preventDefault()});
+hlBar.addEventListener('click',e=>{
+  const b=e.target.closest('[data-hc]'),x=HL;if(!b||!x)return;const c=b.dataset.hc,ds=new Set();
+  if(x.s){const id=hlNew();for(const [el,s,e2] of x.s){const d=el.dataset.hd,T=el.textContent;hlCut(d,T,s,e2);if(c)hlAdd(d,T,s,e2,c,id);ds.add(d)}}
+  else for(const k of Object.keys(pass))if(hlId(k)===x.id){ds.add(k.slice(0,k.indexOf('#')));if(c)pass[k]={...pass[k],c};else delete pass[k]}
+  clearTimeout(hlT);getSelection()?.removeAllRanges();hlHide();ds.forEach(d=>hlPaint(d));saveAll();
+});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#hlBar'))return;
+  const m=e.target.closest('mark.hm');
+  if(m&&getSelection()?.isCollapsed!==false){if(m.closest('summary'))e.preventDefault();hlShow({id:m.dataset.h},m.getBoundingClientRect(),m.dataset.mk);return}
+  if(HL&&HL.id)hlHide();
+});
+addEventListener('popstate',hlHide);
 
 /* ---------- lexique hébreu et grec ---------- */
 const WTOK=/[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:-[A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*/g; // le même découpage que outils/strong.py
@@ -1155,7 +1240,7 @@ async function showIntro(b){
   let h=`<div class="ihead ${P.k}"><span class="ip">${P.n} · ${P.g}</span><h3>${esc(bk.n)}</h3><p>${esc(F.nom||'')}</p></div>`;
   if(F.auteur)h+=`<div class="fiche ${P.k}"><dl>${row('Auteur',F.auteur)}${row('Date',F.date)}${row('Destinataires',F.dest)}${row('But',F.but)}${row('Thème',F.theme)}${F.cle?`<dt>Verset clé</dt><dd>${cle}</dd>`:''}</dl><p class="src">Fiche : synthèse rédigée pour la Bible du Dr Arkad, selon les positions traditionnelles ; les points discutés sont signalés.</p></div>`;
   if(I.k&&I.k.length)h+=`<div class="pr" data-intro-k>${I.k.map((g,i)=>g.length>1?`<button class="pchip" aria-expanded="false" data-i="${i}">${esc(g[0])}</button>`:`<span>${esc(g[0])}</span>`).join('')}<div class="pout"></div></div>`;
-  if(I.p&&I.p.length)h+=`<h4>Présentation <small>Segond 1910</small></h4>`+I.p.map(([t,x])=>t==='li'?`<p class="ili">${esc(x)}</p>`:`<p>${esc(x)}</p>`).join('');
+  if(I.p&&I.p.length)h+=`<h4>Présentation <small>Segond 1910</small></h4><div data-hd="int:${b}">`+I.p.map(([t,x])=>t==='li'?`<p class="ili">${esc(x)}</p>`:`<p>${esc(x)}</p>`).join('')+'</div>';
   if(I.pl&&I.pl.length)h+=`<h4>Plan du livre</h4><ol class="plan">${I.pl.map(([t,rg,lv,dc,dv])=>`<li class="lv${lv}"><button ${dc?`data-pl="${dc},${dv}"`:'disabled'}><span>${esc(t)}</span><em>${esc(rg)}</em></button></li>`).join('')}</ol>`;
   $('#introB').innerHTML=h;$('#introB').scrollTop=0;$('#introB')._k=I.k;$('#introB')._b=b;
   sheet('#shIntro');
@@ -1587,7 +1672,7 @@ function syncRead(d){
   const okK=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return !!m&&!!book(m[1])&&+m[2]<=book(m[1]).ch},
    ok={n:v=>typeof v==='string'&&!!v.trim(),m:v=>v===true||COLORS.some(c=>c[0]===v),t:v=>GRID.some(g=>g[0]===v),h:v=>Array.isArray(v)&&v.length>0&&v.every(t=>typeof t==='string'&&t.trim())},R={id:String(d.id||''),mt:obj(d.mt),vox:{},gone:obj(d.gone),dev:{}};
   for(const [i,x] of Object.entries(obj(d.dev)))if(/^\w{1,20}$/.test(i)&&x&&typeof x.n==='string'&&+x.t>Date.now()-60*864e5)R.dev[i]={n:x.n.slice(0,40),t:+x.t};
-  for(const [p] of KINDS)R[p]=Object.fromEntries(Object.entries(obj(d[p])).filter(([k,v])=>p==='p'?okPlan(k,v):okK(k)&&ok[p](v)));
+  for(const [p] of KINDS)R[p]=Object.fromEntries(Object.entries(obj(d[p])).filter(([k,v])=>p==='p'?okPlan(k,v):p==='x'?okPass(k,v):okK(k)&&ok[p](v)));
   for(const [id,x] of Object.entries(obj(d.vox)))if(/^[\w-]{1,60}$/.test(id)&&x&&typeof x.k==='string'&&okK(x.k)&&+x.t>0&&+x.d>0&&/^audio\/[\w.+-]+(;\s*codecs=[\w."-]+)?$/.test(x.type))R.vox[id]=x;
   return R}
 // une mémoire effacée par accident ne doit jamais vider l'autre côté
@@ -1607,13 +1692,14 @@ async function syncNow(man){
       flush();
       const R=doc&&obj(doc.data).id?syncRead(doc.data):null,here=Object.fromEntries(KINDS.map(([p,g])=>[p,g()]));
       let base=store.get('sbase',{});if(!R||base.id!==R.id||syncLost(here,base)||syncLost(R,base))base={};
+      if(R&&!doc.data.x)base.x={}; // écrit par un appareil pas encore à jour : il ne connaît pas les marquages, il ne les efface pas
       const D={v:1,id:R?R.id:Date.now().toString(36)+Math.random().toString(36).slice(2),mt:{...mt}};
       for(const [p] of KINDS)D[p]=R?syncMerge(p,here[p],R[p],base[p]||{},R.mt):here[p];
       if(R)for(const k in R.mt)if(+R.mt[k]>(D.mt[k]||0))D.mt[k]=+R.mt[k];
       // 1. les notes du Drive entrent dans cet appareil
       let gotN=0;for(const [p] of KINDS)for(const k of new Set([...Object.keys(here[p]),...Object.keys(D[p])]))if(JSON.stringify(here[p][k])!==JSON.stringify(D[p][k]))gotN++;
       if(gotN){
-        ({n:notes,m:marks,t:tags,h:themes,p:plan}=structuredClone({n:D.n,m:D.m,t:D.t,h:D.h,p:D.p}));mt={...D.mt};takeSnap();saveAll();
+        ({n:notes,m:marks,t:tags,h:themes,p:plan,x:pass}=structuredClone({n:D.n,m:D.m,t:D.t,h:D.h,p:D.p,x:D.x}));mt={...D.mt};takeSnap();saveAll();
         if(localStorage.getItem('notes')!==JSON.stringify(notes))throw new Error('mem');
         syncView();got=gotN}
       if(R)store.set('sbase',{id:R.id,...Object.fromEntries(KINDS.map(([p])=>[p,R[p]]))});
@@ -1646,7 +1732,7 @@ function syncView(){
     if(mk)v.dataset.mk=mk;else delete v.dataset.mk;
     let t=v.querySelector('.tag');if(tg){if(!t){t=document.createElement('span');t.className='tag';v.querySelector('sup').after(t)}t.textContent=tg==='O'?'Œ':tg}else t?.remove();
     const ni=v.querySelector('.ni');if(notes[k]&&!ni)v.querySelector('.t').insertAdjacentHTML('afterend','<span class="ni" aria-label="note">✎</span>');else if(!notes[k])ni?.remove()});
-  planView();
+  planView();hlPaint();
   const k=open&&key(pos.b,pos.c,open),p=k&&dictPanel(k);if(!p)return;
   const ta=p.querySelector('[data-note]');if(ta.value!==(notes[k]||''))ta.value=notes[k]||'';
   const mk=marks[k]===true?'jaune':marks[k];p.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.color===mk));
