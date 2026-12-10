@@ -143,7 +143,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .load{color:var(--soft);font:15px Inter,system-ui,sans-serif}
 
 /* feuilles (navigation, recherche, menu) */
-.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column;font-family:Inter,system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column;font:16px/1.5 Inter,system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
 .sheet.on{display:flex}
 .sh{display:flex;align-items:center;gap:8px;padding:10px max(4vw,12px);border-bottom:1px solid var(--line);max-width:760px;width:100%;margin:0 auto}
 .sh h2{margin:0;flex:1;font:700 20px "Noto Serif",Georgia,serif}
@@ -292,6 +292,14 @@ body.has-bar main{padding-bottom:120px}
 .vpn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:0;border-top:1px solid var(--line);background:none;padding:0 18px;font:600 15px Inter,system-ui,sans-serif;color:var(--gold);text-align:left}.vpn i{font-style:normal;font-size:20px}
 .vp .acts{margin:0;gap:0;border-top:1px solid var(--line)}.vp .pa{flex-direction:row;justify-content:center;gap:7px;min-height:52px;border-radius:0;font-size:13.5px;font-weight:600}.vp .pa+.pa{border-left:1px solid var(--line)}.vp .pa svg{width:18px;height:18px}
 .exs{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+/* listes de choix, dans la police de l'application */
+select.psel{display:none}.sel{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 16px;font:500 16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);text-align:left}.sel span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sel::after{content:"";flex:none;width:9px;height:9px;border:solid var(--gold);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}.srch .sel{flex:0 1 auto;width:auto;max-width:46%;min-height:46px;border-radius:23px;font-size:15px}
+.pk{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,12,20,.55);font:16px/1.4 Inter,system-ui,sans-serif}.pkb{width:100%;max-width:560px;max-height:75vh;overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}@media(min-width:700px){.pk{align-items:center}.pkb{border-radius:20px}}.pkg{padding:14px 10px 6px;font-size:13.5px;font-weight:600;color:var(--gold)}.pko{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;border:0;border-radius:12px;background:none;padding:8px 12px;font:500 16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);text-align:left}.pko span{flex:1}.pko[aria-selected=true]{background:var(--goldbg);font-weight:600}.pko[aria-selected=true]::after{content:"✓";color:var(--gold)}
+/* plan de lecture : choix */
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 16px;font:600 16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);text-align:left}.opt::before{content:"";box-sizing:border-box;flex:none;width:22px;height:22px;border:2px solid var(--soft);border-radius:50%}.opt[aria-checked=true]{border-color:var(--gold);background:var(--goldbg)}.opt[aria-checked=true]::before{border-width:7px;border-color:var(--gold)}.opt small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.pnb{display:flex;flex-wrap:wrap;gap:8px}.pnb button{min-width:48px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 16px Inter,system-ui,sans-serif}.pnb button[aria-pressed=true],.pbk button[aria-pressed=true]{background:var(--goldbg);border-color:var(--gold)}
+.pbk{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:7px}.pbk button{display:flex;align-items:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 12px;font:500 15px/1.25 Inter,system-ui,sans-serif;text-align:left}.pbk span{flex:1}.pbk b{display:grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--gold);color:var(--card);font-size:13px}
+.por{display:flex;align-items:center;gap:8px;min-height:54px;border-bottom:1px solid var(--line);font:600 16px/1.3 Inter,system-ui,sans-serif}.por>span{flex:1}.por small{display:block;font-weight:400;font-size:13.5px;color:var(--soft)}.por button{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 17px Inter,system-ui,sans-serif}.por button:disabled{opacity:.3}
 /* confort selon l'écran */
 #side .ref p,.panel .ref p{text-align:left}
 @media (max-width:479px){.para{text-align:left}}
@@ -579,19 +587,20 @@ main.addEventListener('keydown',e=>{const v=e.target.closest('.v');if(v&&e.targe
 
 /* ---------- plan de lecture ---------- */
 // plan = {_:{id,n,t} le plan choisi, 'GEN 1': date de lecture, …} : enregistré, sauvegardé et synchronisé comme les notes
-const PLANS=[['all','Toute la Bible, dans l’ordre'],['g4','Les quatre parties ensemble, à tour de rôle'],['hist','Histoire'],['loi','Loi'],['pro','Prophétie'],['poe','Poésie'],['nt','Nouveau Testament']];
-function planList(id){
+const PLANS=[['perso','Mon plan personnel','Vous choisissez vos livres et leur ordre'],['all','Toute la Bible','De la Genèse à l’Apocalypse'],['g4','Les quatre parties ensemble','Un chapitre de chaque partie, à tour de rôle'],['hist','Histoire','Josué à Esther, Actes'],['loi','Loi','Genèse à Deutéronome, Matthieu à Jean'],['pro','Prophétie','Ésaïe à Malachie, Apocalypse'],['poe','Poésie','Job à Cantique, Romains à Jude'],['nt','Nouveau Testament','Matthieu à Apocalypse']];
+function planList(P){ // P : le plan {id, l : livres du plan personnel, dans l'ordre}
+  const id=P.id;if(id==='perso')return (Array.isArray(P.l)?[...new Set(P.l)]:[]).map(book).filter(Boolean).flatMap(b=>Array.from({length:b.ch},(_,j)=>[b.c,j+1]));
   const ch=f=>B.flatMap((b,i)=>f(i)?Array.from({length:b.ch},(_,j)=>[b.c,j+1]):[]);
   if(id==='g4'){const Q=PERIODS.map(P=>ch(i=>perOf(i)===P)),out=[];for(let j=0;Q.some(q=>j<q.length);j++)for(const q of Q)if(q[j])out.push(q[j]);return out}
   if(PERIODS.some(P=>P.k===id))return ch(i=>perOf(i).k===id);
   return ch(i=>id!=='nt'||i>38)}
 const planRead=([b,c])=>!!plan[`${b} ${c}`],planCur=()=>{const P=plan._;return P&&PLANS.some(x=>x[0]===P.id)?P:null};
-const planPct=()=>{const P=planCur();if(!P)return '';const L=planList(P.id);return Math.floor(L.filter(planRead).length*100/L.length)+' %'};
+const planPct=()=>{const P=planCur();if(!P)return '';const L=planList(P);return L.length?Math.floor(L.filter(planRead).length*100/L.length)+' %':''};
 const planDay=()=>{const d=new Date();d.setHours(0,0,0,0);return Object.entries(plan).filter(([k,t])=>k!=='_'&&t>=+d).map(([k])=>k.split(' '))};
 const planN=P=>Math.min(20,Math.max(1,+P.n||3));
 function planMark(b,c,on,t){const k=`${b} ${c}`;if(on)plan[k]=t||Date.now();else delete plan[k];saveAll()}
 function planEnd(b,c){ // en bas du chapitre
-  const P=planCur();if(!P)return '';const L=planList(P.id);if(!L.some(x=>x[0]===b&&x[1]===c))return '';
+  const P=planCur();if(!P)return '';const L=planList(P);if(!L.some(x=>x[0]===b&&x[1]===c))return '';
   const n=L.filter(planRead).length,lu=planRead([b,c]),nx=L.find(x=>!planRead(x)&&!(x[0]===b&&x[1]===c));
   return `<div class="rpbox"><b>Plan de lecture</b> : ${n} chapitre${n>1?'s':''} sur ${L.length}${lu?', celui-ci est lu ✓':''}<div class="stack">${lu?'':`<button class="btn" data-rp="lu">J’ai lu ce chapitre</button>`}${nx?`<button class="btn${lu?'':' alt'}" data-rp="go" data-rb="${nx[0]}" data-rc="${nx[1]}">Suite du plan : ${esc(book(nx[0]).n)} ${nx[1]} ›</button>`:''}${lu?'<button class="btn alt" data-rp="non">Pas encore lu</button>':''}</div></div>`}
 main.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b)return;
@@ -599,26 +608,40 @@ main.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b)re
   planMark(pos.b,pos.c,b.dataset.rp==='lu');$('#planBox').innerHTML=planEnd(pos.b,pos.c)});
 function planPage(back){
   $('#menuT').textContent='Plan de lecture';const P=planCur(),B2=$('#menuB');
-  const pick=`<div class="sec">${P?'Changer de plan':'Choisissez votre plan'}</div><select id="rpSel" class="exs" aria-label="Plan">${PLANS.map(([k,n])=>`<option value="${k}"${P&&P.id===k?' selected':''}>${n} (${planList(k).length} chapitres)</option>`).join('')}</select>
-   <div class="sec">Chapitres par jour</div><select id="rpN" class="exs" aria-label="Chapitres par jour">${[1,2,3,4,5,6,8,10].map(n=>`<option${n===(P?planN(P):3)?' selected':''}>${n}</option>`).join('')}</select><p class="info" id="rpEst"></p>
-   <div class="stack"><button class="btn${P?' alt':''}" data-rpset>${P?'Enregistrer ce plan':'Commencer ce plan'}</button></div>`;
-  if(!P){B2.innerHTML=back+'<p class="info">La Bible retient les chapitres lus et vous ramène toujours au bon endroit.</p>'+pick;planEst();return}
-  const L=planList(P.id),n=L.filter(planRead).length,N=planN(P),D=planDay().filter(([b,c])=>L.some(x=>x[0]===b&&x[1]===+c)).map(([b,c])=>[b,+c]),todo=L.filter(x=>!planRead(x)).slice(0,Math.max(0,N-D.length)),nx=L.find(x=>!planRead(x));
+  PD=P?{id:P.id,n:planN(P),l:[...(P.l||[])]}:{id:'perso',n:3,l:[]};const pick='<div id="pickBox"></div>';
+  if(!P){B2.innerHTML=back+'<p class="info">La Bible retient les chapitres lus et vous ramène toujours au bon endroit.</p>'+pick;planPick();return}
+  const L=planList(P),n=L.filter(planRead).length,N=planN(P),D=planDay().filter(([b,c])=>L.some(x=>x[0]===b&&x[1]===+c)).map(([b,c])=>[b,+c]),todo=L.filter(x=>!planRead(x)).slice(0,Math.max(0,N-D.length)),nx=L.find(x=>!planRead(x));
   const nm=([b,c])=>`${esc(book(b).n)} ${c}`,row=(x,t)=>`<button class="rpd" data-rpgo="${x[0]},${x[1]}"><b>${nm(x)}</b><span>${t}</span></button>`;
-  B2.innerHTML=back+`<div class="bak"><b>${esc(PLANS.find(x=>x[0]===P.id)[1])}</b>${n} chapitre${n>1?'s':''} sur ${L.length} (${planPct()})<div class="rpbar"><i style="width:${n*100/L.length}%"></i></div>${nx?`Fin prévue : ${planDate(L.length-n,N)}`:'Plan terminé. Dieu soit loué !'}</div>
+  B2.innerHTML=back+`<div class="bak"><b>${esc(PLANS.find(x=>x[0]===P.id)[1])}</b>${P.id==='perso'?esc([...new Set(L.map(x=>x[0]))].map(c=>book(c).n).join(', '))+'<br>':''}${n} chapitre${n>1?'s':''} sur ${L.length} (${planPct()})<div class="rpbar"><i style="width:${n*100/L.length}%"></i></div>${nx?`Fin prévue : ${planDate(L.length-n,N)}`:'Plan terminé. Dieu soit loué !'}</div>
    ${nx?`<div class="stack" style="margin-top:12px"><button class="btn" data-rpgo="${nx[0]},${nx[1]}">Reprendre : ${nm(nx)}</button></div>`:''}
    <div class="sec">Aujourd’hui : ${D.length} sur ${N}</div>${D.map(x=>row(x,'✓ lu')).join('')}${todo.map(x=>row(x,'à lire')).join('')}${!todo.length&&nx?'<p class="info">Votre lecture du jour est faite.</p>':''}
-   <div class="sec">Tous les chapitres</div><p class="info">Touchez un chapitre pour le marquer comme lu ou non lu.</p>${B.filter(b=>L.some(x=>x[0]===b.c)).map(b=>`<details class="cdet" data-rpb="${b.c}"><summary>${esc(b.n)} · <span>${planCnt(b)}</span></summary></details>`).join('')}
-   <details class="cdet" style="margin-top:18px"><summary>Modifier le plan</summary>${pick}<div class="stack" style="margin:8px 0 12px"><button class="btn alt" data-rpoff>Arrêter le plan</button><button class="btn alt" data-rpzero>Remettre tous les chapitres à « non lu »</button></div></details>`;
-  planEst()}
+   <div class="sec">Tous les chapitres</div><p class="info">Touchez un chapitre pour le marquer comme lu ou non lu.</p>${(P.id==='perso'?[...new Set(L.map(x=>x[0]))].map(book):B.filter(b=>L.some(x=>x[0]===b.c))).map(b=>`<details class="cdet" data-rpb="${b.c}"><summary>${esc(b.n)} · <span>${planCnt(b)}</span></summary></details>`).join('')}
+   <details class="cdet" id="planMod" style="margin-top:18px"><summary>Modifier le plan ou ajouter un livre</summary>${pick}<div class="stack" style="margin:8px 0 12px"><button class="btn alt" data-rpoff>Arrêter le plan</button><button class="btn alt" data-rpzero>Remettre tous les chapitres à « non lu »</button></div></details>`;
+  planPick()}
 const planCnt=b=>`${Array.from({length:b.ch},(_,i)=>[b.c,i+1]).filter(planRead).length}/${b.ch}`;
 const planDate=(left,n)=>new Date(Date.now()+Math.max(0,Math.ceil(left/n)-1)*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-function planEst(){const s=$('#rpSel');if(!s)return;const l=planList(s.value).filter(x=>!planRead(x)).length,n=+$('#rpN').value;$('#rpEst').textContent=l?`${l} chapitre${l>1?'s':''} à lire, en ${Math.ceil(l/n)} jours : jusqu’au ${planDate(l,n)}.`:'Tous ces chapitres sont déjà lus.'}
-$('#menuB').addEventListener('change',e=>{if(['rpSel','rpN'].includes(e.target.id))planEst()});
+// choix du plan : PD est le brouillon, enregistré seulement avec le bouton
+let PD={id:'perso',n:3,l:[]};
+function planPick(){const e=$('#pickBox');if(!e)return;const D=PD,per=D.id==='perso',all=planList(D).length,l=planList(D).filter(x=>!planRead(x)).length,cur=planCur();
+  const bks=(t,L)=>`<div class="sec">${t}</div><div class="pbk">${L.map(b=>{const i=D.l.indexOf(b.c);return `<button data-pb="${b.c}" aria-pressed="${i>=0}"><span>${esc(b.n)}</span>${i>=0?`<b>${i+1}</b>`:''}</button>`}).join('')}</div>`;
+  e.innerHTML=`<div class="sec">Votre plan</div><div role="radiogroup" aria-label="Plan">${PLANS.map(([k,n,d])=>`<button class="opt" role="radio" data-pid="${k}" aria-checked="${D.id===k}"><span>${n}<small>${d}${k==='perso'?'':` · ${planList({id:k}).length} chapitres`}</small></span></button>`).join('')}</div>
+  ${per?`<div class="sec">Votre ordre de lecture</div>${D.l.length?D.l.map((c,i)=>`<div class="por"><span>${i+1}. ${esc(book(c).n)}<small>${book(c).ch} chapitre${book(c).ch>1?'s':''}</small></span><button data-pmv="${i},-1" aria-label="Monter ${esc(book(c).n)}"${i?'':' disabled'}>↑</button><button data-pmv="${i},1" aria-label="Descendre ${esc(book(c).n)}"${i<D.l.length-1?'':' disabled'}>↓</button><button data-pb="${c}" aria-label="Retirer ${esc(book(c).n)}">✕</button></div>`).join(''):'<p class="info">Touchez les livres ci-dessous, dans l’ordre où vous voulez les lire. Par exemple Matthieu, puis Jean.</p>'}${bks('Nouveau Testament',B.slice(39))}${bks('Ancien Testament',B.slice(0,39))}`:''}
+  <div class="sec">Chapitres par jour</div><div class="pnb">${[1,2,3,4,5,6,8,10].map(n=>`<button data-pn="${n}" aria-pressed="${D.n===n}">${n}</button>`).join('')}</div>
+  <p class="info">${!all?'Choisissez au moins un livre.':l?`${l} chapitre${l>1?'s':''} à lire, en ${Math.ceil(l/D.n)} jour${Math.ceil(l/D.n)>1?'s':''} : jusqu’au ${planDate(l,D.n)}.`:'Tous ces chapitres sont déjà lus.'}</p>
+  <div class="stack"><button class="btn" data-rpset${all?'':' disabled'}>${cur?'Enregistrer ce plan':'Commencer ce plan'}</button></div>`}
+$('#menuB').addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
+  if(x=q('[data-pid]'))PD.id=x.dataset.pid;
+  else if(x=q('[data-pn]'))PD.n=+x.dataset.pn;
+  else if(x=q('[data-pb]')){const c=x.dataset.pb;PD.l=PD.l.includes(c)?PD.l.filter(y=>y!==c):[...PD.l,c]}
+  else if(x=q('[data-pmv]')){const [i,d]=x.dataset.pmv.split(',').map(Number);[PD.l[i],PD.l[i+d]]=[PD.l[i+d],PD.l[i]]}
+  else return;
+  // la liste du haut grandit ou rétrécit : le bouton touché reste sous le doigt
+  const sb=$('#menuB'),at=Object.keys(x.dataset)[0],cls=x.closest('.pbk')?'.pbk ':x.closest('.por')?'.por ':'',y=x.getBoundingClientRect().top,sel=`${cls}[data-${at}="${x.dataset[at]}"]`;
+  planPick();const z=$('#pickBox').querySelector(sel);if(z){sb.scrollTop+=z.getBoundingClientRect().top-y;z.focus({preventScroll:true})}});
 $('#menuB').addEventListener('toggle',e=>{const d=e.target;if(!d.open||!d.dataset.rpb||d.querySelector('.rpg'))return;const b=book(d.dataset.rpb);
   d.insertAdjacentHTML('beforeend',`<div class="rpg">${Array.from({length:b.ch},(_,i)=>`<button data-rpc="${i+1}" aria-pressed="${planRead([b.c,i+1])}">${i+1}</button>`).join('')}</div>`)},true);
 $('#menuB').addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
-  if(x=q('[data-rpset]')){plan._={id:$('#rpSel').value,n:+$('#rpN').value,t:Date.now()};saveAll();planView();openMenu('plan');toast('Plan enregistré')}
+  if(x=q('[data-rpset]')){plan._={id:PD.id,n:PD.n,t:Date.now(),...(PD.id==='perso'||PD.l.length?{l:PD.l}:{})};saveAll();planView();openMenu('plan');toast('Plan enregistré')}
   else if(x=q('[data-rpgo]')){const [b,c]=x.dataset.rpgo.split(',');closeSheets();if(b!==pos.b||+c!==pos.c){audioStop();render(b,+c)}}
   else if(x=q('[data-rpc]')){const d=x.closest('[data-rpb]'),on=x.getAttribute('aria-pressed')!=='true';x.setAttribute('aria-pressed',on);planMark(d.dataset.rpb,+x.dataset.rpc,on,1);d.querySelector('summary span').textContent=planCnt(book(d.dataset.rpb));planView()}
   else if(q('[data-rpoff]')&&confirm('Arrêter le plan ? Les chapitres déjà lus restent marqués.')){delete plan._;saveAll();planView();openMenu('plan')}
@@ -1680,6 +1703,20 @@ addEventListener('online',()=>syncSoon(1500));
 document.addEventListener('visibilitychange',()=>{if(B&&SYNC)document.hidden?syncNow():syncSoon(1000)});
 setInterval(()=>{if(B&&!document.hidden)syncSoon(1000)},12e4);
 
+
+/* ---------- listes de choix ---------- */
+// Les listes du système ont leur propre police : on les remplace par une liste de l'application. Le <select> reste, caché.
+function pickLabel(s){const b=s.nextElementSibling;if(!b||!b.classList.contains('sel'))return;const t=s.selectedOptions[0]?s.selectedOptions[0].text:'';if(b.textContent!==t)b.firstChild.textContent=t} // écrire seulement si le nom change : sinon l'observateur tournerait sans fin
+function pickAll(){document.querySelectorAll('select').forEach(s=>{if(!s.classList.contains('psel')){s.classList.add('psel');const b=document.createElement('button');b.type='button';b.className='sel';b.setAttribute('aria-haspopup','listbox');if(s.getAttribute('aria-label'))b.setAttribute('aria-label',s.getAttribute('aria-label'));b.append(document.createElement('span'));s.after(b)}pickLabel(s)})}
+new MutationObserver(pickAll).observe($('#menuB'),{childList:true,subtree:true});pickAll();
+document.addEventListener('change',e=>{if(e.target.matches('select'))pickLabel(e.target)});
+const pickClose=()=>document.querySelector('.pk')?.remove();
+document.addEventListener('click',e=>{const b=e.target.closest('.sel');if(b){const s=b.previousElementSibling,o=x=>`<button class="pko" role="option" data-pk="${x.index}" aria-selected="${x.selected}"><span>${esc(x.text)}</span></button>`,d=document.createElement('div');
+    d.className='pk';d._s=s;d.innerHTML=`<div class="pkb" role="listbox">${[...s.children].map(x=>x.tagName==='OPTGROUP'?`<div class="pkg">${esc(x.label)}</div>`+[...x.children].map(o).join(''):o(x)).join('')}</div>`;
+    document.body.append(d);const c=d.querySelector('[aria-selected=true]');if(c){c.focus({preventScroll:true});c.scrollIntoView({block:'center'})}return}
+  const k=e.target.closest('.pk');if(!k)return;const x=e.target.closest('[data-pk]');
+  if(x){const s=k._s;s.selectedIndex=+x.dataset.pk;pickClose();s.dispatchEvent(new Event('change',{bubbles:true}))}else if(!e.target.closest('.pkb'))pickClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape')pickClose()});addEventListener('popstate',pickClose);
 
 /* ---------- démarrage ---------- */
 addEventListener('unhandledrejection',e=>{if(main.textContent.trim()==='Chargement…'){main.innerHTML='<p class="load">Un problème est survenu à l’affichage. <button class="tb" onclick="location.reload()">Recharger</button></p>'}});
