@@ -603,26 +603,33 @@ main.addEventListener('keydown',e=>{const v=e.target.closest('.v');if(v&&e.targe
 /* ---------- mes références ---------- */
 /* mine = {'GEN 3:15': ['GAL 4:4','ROM 8:28-30!']}, dans la numérotation de Darby. Le lien vaut dans les deux sens, sauf « ! ».
    Le sens inverse n'est pas enregistré : on le retrouve en lisant, il disparaît donc avec le lien. */
-const mineP=x=>{const m=/^(\w{3}) (\d+):(\d+)(?:-(\d+))?(!?)$/.exec(x);return m?{b:m[1],c:+m[2],v:+m[3],z:+(m[4]||m[3]),one:!!m[5]}:null};
-const okMine=v=>Array.isArray(v)&&v.length>0&&v.every(x=>{const m=typeof x==='string'&&mineP(x),bk=m&&book(m.b);return !!bk&&m.c>0&&m.c<=bk.ch&&m.v>0&&m.z>=m.v&&m.z<=200});
+const mineP=x=>{const m=/^(\w{3}) (\d+):(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)(!?)$/.exec(x);if(!m)return null;
+  const ns=m[3].split(',').map(g=>{const [a,z]=g.split('-').map(Number);return [a,z||a]});return {b:m[1],c:+m[2],ns,v:ns[0][0],z:ns.at(-1)[1],one:!!m[4]}}; // « ACT 20:28,32 » : un seul passage, versets 28 et 32
+const okMine=v=>Array.isArray(v)&&v.length>0&&v.every(x=>{const m=typeof x==='string'&&mineP(x),bk=m&&book(m.b);return !!bk&&m.c>0&&m.c<=bk.ch&&m.ns.every(([a,z])=>a>0&&z>=a&&z<=200)});
 function mineOf(k){ // les références d'un verset : [{src, x, to (où l'on va), rev (venue de l'autre verset)}]
   const me=mineP(k);if(!me)return [];
   const L=(mine[k]||[]).filter(x=>mineP(x)).map(x=>({src:k,x,to:mineP(x)})),seen=new Set(L.map(l=>l.x.replace('!','')));
   for(const src in mine)if(src!==k&&!seen.has(src)&&mineP(src))for(const x of mine[src]){const m=mineP(x);
-    if(m&&!m.one&&m.b===me.b&&m.c===me.c&&me.v>=m.v&&me.v<=m.z){L.push({src,x,to:mineP(src),rev:1});break}}
+    if(m&&!m.one&&m.b===me.b&&m.c===me.c&&m.ns.some(([a,z])=>me.v>=a&&me.v<=z)){L.push({src,x,to:mineP(src),rev:1});break}}
   const o=m=>B.findIndex(b=>b.c===m.b)*1e6+m.c*1e3+m.v;return L.sort((p,q)=>o(p.to)-o(q.to)||p.to.z-q.to.z)} // de la Genèse à l'Apocalypse
-const mineLab=m=>label(m.b,m.c,m.v)+(m.z>m.v?'-'+m.z:'');
+const mineLab=m=>label(m.b,m.c,m.ns.map(([a,z])=>z>a?a+'-'+z:a).join(', '));
 const mineBox=k=>{const L=mineOf(k);return `${L.length?`<div class="thl">Mes références</div><div class="refs m">${L.map((l,i)=>`<button class="chip" aria-expanded="false" data-s="m" data-i="${i}">${esc(mineLab(l.to))}</button>`).join('')}</div>`:''}<div class="mout"></div>
   <button class="mnew" data-mnew>+ Ajouter une référence</button><div class="madd" hidden><div class="thadd"><input data-min maxlength="120" placeholder="Jean 3:16 ou Rm 8:28-30" aria-label="Votre référence" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="mnew" data-mok>Ajouter</button></div><label><input type="checkbox" data-mback${cfg.back===false?'':' checked'}> Créer aussi le lien dans l’autre verset</label></div>`};
+// une seule fois : les versets qui se suivent, séparés à tort lors de l'ajout (« 28:30,31 »), redeviennent une seule référence
+if(!store.get('mine1',0)){let ch=false;
+  for(const k in mine){const L=[];for(const x of mine[k]){const a=L.length&&mineP(L.at(-1)),b=mineP(x);
+    if(a&&b&&a.b===b.b&&a.c===b.c&&a.one===b.one&&a.ns.length===1&&b.ns.length===1&&b.v===a.z+1){L[L.length-1]=`${a.b} ${a.c}:${a.v}-${b.z}${a.one?'!':''}`;ch=true}else L.push(x)}
+    mine[k]=L}
+  if(ch)saveAll();store.set('mine1',1)}
 async function mineCard(l){
   const m=l.to,del=`<button class="go mdel" data-mdel="${esc(l.src)}|${esc(l.x)}">Supprimer</button>`;let t='Texte non disponible hors connexion pour ce livre.';
-  try{const ch=(await get('darby',m.b)).t[m.c-1];t='';for(let n=m.v;n<=Math.min(m.z,ch.length);n++)t+=(t?' ':'')+(m.z>m.v?`<sup>${n}</sup>`:'')+`<span data-hd="ver:${m.b} ${m.c}:${n}">${fmt(ch[n-1])}</span>`}catch(e){}
+  try{const ch=(await get('darby',m.b)).t[m.c-1];t='';m.ns.forEach(([a,z],j)=>{if(j)t+=' …';for(let n=a;n<=Math.min(z,ch.length);n++)t+=(t?' ':'')+(m.z>m.v?`<sup>${n}</sup>`:'')+`<span data-hd="ver:${m.b} ${m.c}:${n}">${fmt(ch[n-1])}</span>`})}catch(e){}
   return `<div class="ref"><h3>★ ${esc(mineLab(m))}<span>${l.rev?'Lien retour de ma référence':'Ma référence'} · Darby</span></h3><p>${t}</p><div class="mrow"><button class="go" data-dar data-go="${m.b},${m.c},${m.v}">Aller au passage ›</button>${del}</div></div>`}
 // « Jean 3:16 », « Rm 8,28-30 », « 1 Co 13 », « Jn 3:16 ; 4:2 » → ['JHN 3:16',…], ou une erreur à montrer
 const MALIAS={is:'ISA',isa:'ISA',isaie:'ISA',qo:'ECC',phlm:'PHM',rv:'REV',ph:'PHP',jac:'JAS',jq:'JAS',jude:'JUD',jud:'JUD'};
 async function mineRead(q){
   const out=[];let bk=null;
-  for(const part of q.replace(/[–—−]/g,'-').split(/[;\n]/).map(x=>x.trim()).filter(Boolean)){
+  for(const part of q.replace(/[–—−]/g,'-').replace(/(\d[ab]?)\s*(?:et|&|\+)\s*(?=\d)/g,'$1,').replace(/(\d[ab]?)\s*(?:à|au)\s*(?=\d)/g,'$1-').replace(/;(?=\s*\d+[ab]?(?:\s*-\s*\d+)?\s*(?:;|$))/g,',').split(/[;\n]/).map(x=>x.trim()).filter(Boolean)){
     const bad=()=>new Error(`« ${part} » n’est pas compris. Écrivez par exemple Jean 3:16`);
     const m=part.match(/^((?:[1-3]\s*)?[A-Za-zÀ-ÿŒœ][A-Za-zÀ-ÿŒœ.\s]*?)?\.?\s*(\d+)(?:\s*[:.,v]\s*(\d+[ab]?(?:\s*-\s*\d+[ab]?)?(?:\s*[,.]\s*\d+[ab]?(?:\s*-\s*\d+[ab]?)?)*)|\s*-\s*(\d+))?$/);
     if(!m)throw bad();
@@ -634,11 +641,12 @@ async function mineRead(q){
     if(!vs&&bk.ch===1&&!(c===1&&!m[4])){vs=m[2]+(m[4]?'-'+m[4]:'');c=1}else if(m[4])throw bad();
     if(c<1||c>bk.ch)throw new Error(`${bk.n} a ${bk.ch} chapitre${bk.ch>1?'s':''}`);
     let T;try{T=(await get('darby',bk.c)).t[c-1]}catch(e){throw new Error('Ce livre n’est pas encore enregistré. Connectez-vous à internet.')}
-    for(const g of vs?vs.replace(/[ab\s]/g,'').split(/[,.]/):['1-'+T.length]){
+    const L=[];for(const g of vs?vs.replace(/[ab\s]/g,'').split(/[,.]/):['1-'+T.length]){
       const [v,z]=g.split('-').map(Number),e=z||v;
       if(v<1||e<v)throw bad();
       if(e>T.length)throw new Error(`${bk.n} ${c} a ${T.length} versets`);
-      out.push(`${bk.c} ${c}:${v}${e>v?'-'+e:''}`)}
+      for(let n=v;n<=e;n++)if(!L.includes(n))L.push(n)}
+    out.push(`${bk.c} ${c}:${ranges(L).replace(/ /g,'')}`)
   }
   return out}
 function mineDraw(box){const m=box.querySelector('.mine'),k=box.dataset.k;if(!m)return;m.innerHTML=mineBox(k);vpDots(box)}
