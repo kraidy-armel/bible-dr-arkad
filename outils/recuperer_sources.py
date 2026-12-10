@@ -1,16 +1,25 @@
-"""Télécharge les sources externes nécessaires (une seule fois) dans outils/sources/.
+"""Télécharge (une seule fois) les fichiers externes nécessaires dans outils/sources/.
+Seuls les fichiers utiles sont téléchargés (~45 Mo), pas les dépôts entiers.
 Usage : python outils/recuperer_sources.py"""
-import os, subprocess
+import os, urllib.request
+
 H = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sources')
-REPOS = {
-    'bible_databases': 'https://github.com/scrollmapper/bible_databases',          # Darby FR (FreJND), KJV, références TSK/OpenBible
-    'versification-specification': 'https://github.com/Copenhagen-Alliance/versification-specification',
+SM = 'https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/'
+VS = 'https://raw.githubusercontent.com/Copenhagen-Alliance/versification-specification/master/versification-mappings/standard-mappings/'
+FILES = {
+    # Darby français, KJV (noms des livres), références TSK / OpenBible
+    'bible_databases/formats/json/FreJND.json': SM + 'json/FreJND.json',
+    'bible_databases/formats/json/KJV.json': SM + 'json/KJV.json',
+    **{f'bible_databases/formats/sqlite/extras/cross_references_{i}.db': SM + f'sqlite/extras/cross_references_{i}.db' for i in range(7)},
+    # versification anglaise -> originale
+    'versification-specification/versification-mappings/standard-mappings/eng.json': VS + 'eng.json',
 }
-os.makedirs(H, exist_ok=True)
-for name, url in REPOS.items():
-    d = os.path.join(H, name)
-    if os.path.isdir(os.path.join(d, '.git')):
-        print('déjà présent :', name); continue
-    print('téléchargement :', url)
-    subprocess.run(['git', 'clone', '--depth', '1', url, d], check=True)
+for rel, url in FILES.items():
+    dest = os.path.join(H, *rel.split('/'))
+    if os.path.exists(dest) and os.path.getsize(dest) > 0:
+        print('déjà présent :', rel); continue
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    print('téléchargement :', rel)
+    urllib.request.urlretrieve(url, dest + '.part')
+    os.replace(dest + '.part', dest)
 print('Sources prêtes. Lancez ensuite : python outils/build_all.py')

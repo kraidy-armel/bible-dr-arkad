@@ -5,7 +5,7 @@ Ces programmes Python fabriquent les fichiers du dossier `data/` de la Bible du 
 ## Lancer
 
 ```
-python outils/recuperer_sources.py   # une seule fois : télécharge les sources externes (~50 Mo)
+python outils/recuperer_sources.py   # une seule fois : télécharge les sources externes (~45 Mo, fichiers utiles seulement)
 python outils/build_all.py           # reconstruit tout data/ (environ 15 s)
 ```
 
@@ -16,8 +16,8 @@ Python 3.10+ suffit, sans dépendance externe.
 | Source | Rôle | Emplacement |
 |---|---|---|
 | Louis Segond 1910 « à parallèles » (USFM, domaine public, UBS) | titres de péricopes, lignes de références, paragraphes, introductions | `sources/lsg/p.sfm/` (inclus ; origine : github.com/BibleCorps/FRA-B-LSG1910-PD-UBS) |
-| scrollmapper/bible_databases | texte Darby français (FreJND), KJV (noms anglais), références TSK/OpenBible | `sources/bible_databases/` (téléchargé) |
-| Copenhagen-Alliance/versification-specification | correspondance de versification anglaise ↔ originale | `sources/versification-specification/` (téléchargé) |
+| scrollmapper/bible_databases | texte Darby français (FreJND), KJV (noms anglais), références TSK/OpenBible | `sources/bible_databases/` (téléchargé par recuperer_sources.py) |
+| Copenhagen-Alliance/versification-specification | correspondance de versification anglaise ↔ originale | `sources/versification-specification/` (téléchargé par recuperer_sources.py) |
 
 ## Les fichiers
 
