@@ -295,7 +295,7 @@ body.has-bar main{padding-bottom:120px}
 @media (min-width:700px){.panelhost .vp .dots{justify-content:flex-start;gap:8px;padding-left:16px}#shNav .sh,#shNav .sb{max-width:1040px}.abg{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media (min-width:900px){.sh,.sb{max-width:860px}.abg{grid-template-columns:repeat(11,minmax(0,1fr))}}
 @media (max-height:500px){.top .in{padding-top:3px;padding-bottom:3px}.brand{display:none}.logo{width:34px;height:34px}.ib{width:40px;height:40px}.sh{padding-top:5px;padding-bottom:5px}}
-@media print{@page{margin:20mm}:root{color-scheme:light!important}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12pt/1.5 "Noto Serif",Georgia,serif}#print h1{font-size:22pt;margin:0}#print h2{font-size:16pt;margin:18pt 0 6pt;break-after:avoid}#print h3{font-size:12pt;margin:12pt 0 3pt;color:#7a5a17;break-after:avoid}#print p{margin:0 0 6pt}#print .x-v{font-style:italic;padding-left:6mm}#print .x-sub,#print .x-t{color:#555;font-size:10pt}}
+@media print{@page{margin:20mm}:root{color-scheme:light!important}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12pt/1.5 "Noto Serif",Georgia,serif}#print h1{font-size:22pt;margin:0}#print h2{font-size:16pt;margin:18pt 0 6pt;break-after:avoid}#print h3{font-size:12pt;margin:12pt 0 3pt;color:#7a5a17;break-after:avoid}#print p{margin:0 0 6pt}#print .x-v{font-style:italic;padding-left:6mm}#print h4{font-size:12pt;margin:10pt 0 3pt;break-after:avoid}#print .x-lab{font-weight:700;font-size:10pt;color:#555;margin:6pt 0 1pt;break-after:avoid}#print .x-o{font-size:11pt;text-align:justify}#print .x-sub,#print .x-t,#print .x-x{color:#555;font-size:10pt}}
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}main.sw-l{animation:swl .25s ease-out}main.sw-r{animation:swr .25s ease-out}
 </style>
 </head>
@@ -706,7 +706,7 @@ async function readBackup(t){
 const okPlan=(k,v)=>{if(k==='_')return !!v&&typeof v==='object';const m=k.match(/^(\S+) (\d+)$/);return !!m&&!!book(m[1])&&+m[2]<=book(m[1]).ch&&v>0};
 function menuHome(){
   $('#menuT').textContent='Menu';
-  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="export">Exporter mes notes (Word, PDF)</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="sync">Synchroniser mes appareils${SYNC?`<span class="cnt">${SYNC.err?'à vérifier':'activé'}</span>`:''}</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button><div id="disp">${dispBox()}</div>`;
+  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="sermon">Préparer une prédication</button><button class="mi" data-m="export">Exporter mes notes (Word, PDF)</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="sync">Synchroniser mes appareils${SYNC?`<span class="cnt">${SYNC.err?'à vérifier':'activé'}</span>`:''}</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button><div id="disp">${dispBox()}</div>`;
 }
 $('#bMenu').onclick=()=>{menuHome();sheet('#shMenu')};
 async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D.t[m[2]-1][m[3]-1]}catch(e){return ''}}
@@ -732,7 +732,7 @@ async function openMenu(w){
   if(w==='home'){menuHome();return}
   const back='<button class="tb" data-m="home" style="margin-bottom:10px">‹ Menu</button>';
   if(w==='grid'){$('#menuT').textContent='Ma grille';let h=back+partChips();
-    for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));h+=`<div class="sec">${nm} (${ks.length})</div>`+await listKeys(ks)}
+    for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));h+=`<div class="sec">${nm} (${ks.length})</div>`+(ks.length?`<div class="row"><button class="tb" data-m="sermon:g:${g}">Préparer une prédication</button></div>`:'')+await listKeys(ks,noteLine)}
     B2.innerHTML=h}
   if(w==='notes'){$('#menuT').textContent='Mes notes';await voxReady;const ks=[...new Set([...Object.keys(notes),...Object.keys(VOX)])].filter(inPart),mk=Object.keys(marks).filter(k=>!notes[k]&&!VOX[k]&&inPart(k));
     B2.innerHTML=back+partChips()+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)}
@@ -740,7 +740,7 @@ async function openMenu(w){
     B2.innerHTML=back+(T.length?T.map(t=>{const n=Object.values(themes).filter(x=>x.includes(t)).length;return `<button class="mi" data-m="th:${esc(t)}">${esc(t)}<span class="cnt">${n} verset${n>1?'s':''}</span></button>`}).join(''):'<div class="info">Aucun thème pour l’instant. Touchez un verset, puis « Note » : vous pourrez le relier à un ou plusieurs thèmes.</div>')}
   if(w.startsWith('th:')){const t=w.slice(3);$('#menuT').textContent=t;
     const ks=Object.keys(themes).filter(k=>themes[k].includes(t)&&inPart(k));
-    B2.innerHTML=`<div class="row"><button class="tb" data-m="themes">‹ Thèmes</button><button class="tb" data-m="export:h:${esc(t)}">Exporter</button><button class="tb" data-thren="${esc(t)}">Renommer</button></div>`+partChips()+`<div class="sec">${ks.length} verset${ks.length>1?'s':''}</div>`+await listKeys(ks,noteLine)}
+    B2.innerHTML=`<div class="row"><button class="tb" data-m="themes">‹ Thèmes</button><button class="tb" data-m="sermon:h:${esc(t)}">Préparer une prédication</button><button class="tb" data-thren="${esc(t)}">Renommer</button></div>`+partChips()+`<div class="sec">${ks.length} verset${ks.length>1?'s':''}</div>`+await listKeys(ks,noteLine)}
   if(w.startsWith('export')){$('#menuT').textContent='Exporter mes notes';const sel=w.slice(7);
     const ks=new Set([...Object.keys(notes),...Object.keys(themes)]),bs=B.filter(b=>[...ks].some(k=>k.startsWith(b.c+' '))),ts=allThemes(true);
     const op=(v,t)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`;
@@ -759,6 +759,7 @@ async function openMenu(w){
     <ol class="steps"><li>Sur le premier appareil, touchez <b>${canSend()?'Envoyer ma sauvegarde':'Enregistrer ma sauvegarde'}</b> et envoyez-vous le fichier (WhatsApp, e-mail ou Google Drive).</li><li>Sur le second, enregistrez ce fichier.</li><li>Ouvrez cette page sur le second, touchez <b>Récupérer une sauvegarde</b> et choisissez le fichier.</li></ol>
     <p class="info">Les notes des deux appareils sont réunies et aucune n’est supprimée. Si une même note a changé des deux côtés, la plus récente est gardée.</p>`;voxSaveUI()}
   if(w==='sync')syncPage(back);
+  if(w==='sermon'||w.startsWith('sermon:'))sermonPage(back,w.slice(7));
   if(w==='about'){$('#menuT').textContent='À propos';
     B2.innerHTML=back+`<div class="about"><p><b>Bible du Dr Arkad.</b></p><ul>
     <li><b>Texte</b> : traduction J.N. Darby (1885), domaine public.</li>
@@ -773,6 +774,7 @@ async function openMenu(w){
 }
 $('#menuB').addEventListener('change',e=>{
   if(e.target.id==='exSel'){exCount();return}
+  if(e.target.id==='seSel'){seDraw();return}
   if(e.target.id==='voiceSel'){cfg.voice=e.target.value;store.set('cfg',cfg);toast('Voix enregistrée');return}
   const f=e.target.closest('[data-imp]');if(!f||!f.files[0])return;
   f.files[0].text().then(readBackup).then(r=>{toast(r.bad?`Récupéré, sauf ${r.bad} note${r.bad>1?'s':''} audio (mémoire pleine ou fichier abîmé)`:r.add+r.upd?`Récupéré : ${r.add} ajout${r.add>1?'s':''}, ${r.upd} mise${r.upd>1?'s':''} à jour`:'Tout était déjà sur cet appareil',4500);render(pos.b,pos.c);openMenu('save')}).catch(()=>toast('Ce fichier n’est pas une sauvegarde de cette Bible',4000)).finally(()=>{f.value=''});
@@ -802,16 +804,64 @@ async function exportNotes(kind){
     (notes[k]||'').split(/\n+/).filter(x=>x.trim()).forEach(x=>L.push(['n',x]));
     if(themes[k])L.push(['t','Thèmes : '+themes[k].join(', ')])}
   const name='notes-'+plain(title.replace('Mes notes : ','')).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  outDoc(kind,L,name);
+}
+function outDoc(kind,L,name){
   if(kind==='word'){download(new File([docx(L)],name+'.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));toast('Fichier Word enregistré dans vos téléchargements',3000);return}
-  const tag={title:'h1',h:'h2',r:'h3'};
+  const tag={title:'h1',h:'h2',r:'h3',c:'h3',q:'h4'};
   $('#print').innerHTML=L.map(([s,t])=>`<${tag[s]||'p'} class="x-${s}">${esc(t)}</${tag[s]||'p'}>`).join('');
   const dt=document.title;document.title=name;addEventListener('afterprint',()=>{document.title=dt},{once:true});
   setTimeout(()=>{try{print()}catch(e){toast('Impression impossible : utilisez Word')}},50);
 }
+/* ---------- préparer une prédication ---------- */
+// g:P = un axe de la grille, h:Grâce = un thème
+const SEOPT=[['n','Mes notes'],['s','Sujet du chapitre (Ostervald)'],['o','Orientation (Ostervald)'],['r','Références Segond 1910'],['t','Références TSK']];
+const seOpt=()=>cfg.ser||{n:1,s:1,o:1,r:1};
+const seKeys=v=>{const t=v.slice(0,2),x=v.slice(2);return (t==='g:'?Object.keys(tags).filter(k=>tags[k]===x):t==='h:'?Object.keys(themes).filter(k=>themes[k].includes(x)):[]).sort((a,b)=>kOrder(a)-kOrder(b))};
+const seName=v=>v.startsWith('g:')?GRID.find(g=>g[0]===v.slice(2))[1]:v.slice(2);
+function sermonPage(back,sel){
+  $('#menuT').textContent='Préparer une prédication';
+  const ax=GRID.filter(([g])=>Object.values(tags).includes(g)),ts=allThemes(true),o=seOpt(),op=v=>{const n=seKeys(v).length;return `<option value="${esc(v)}"${v===sel?' selected':''}>${esc(seName(v))} (${n} verset${n>1?'s':''})</option>`};
+  $('#menuB').innerHTML=back+(ax.length||ts.length?`<p class="info">Choisissez un axe ou un thème : la Bible rassemble ses versets et tout ce qui s’y rattache dans un document prêt à travailler.</p>
+   <div class="sec">Axe ou thème</div><select id="seSel" class="exs" aria-label="Axe ou thème">${ax.length?`<optgroup label="Ma grille">${ax.map(([g])=>op('g:'+g)).join('')}</optgroup>`:''}${ts.length?`<optgroup label="Mes thèmes">${ts.map(t=>op('h:'+t)).join('')}</optgroup>`:''}</select>
+   <div class="sec">Titre de la prédication</div><input class="sin" id="seTitle" maxlength="120" autocomplete="off" placeholder="Facultatif">
+   <div class="sec">À mettre dans le document</div><div class="ths"><button class="thb" aria-pressed="true" disabled>Versets</button>${SEOPT.map(([k,n])=>`<button class="thb" data-ser="${k}" aria-pressed="${!!o[k]}">${n}</button>`).join('')}</div>
+   <div class="stack" style="margin-top:18px"><button class="btn" data-se="word">Word</button><button class="btn alt" data-se="pdf">PDF</button></div><p class="info">Pour le PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.</p><div class="sec">Versets rassemblés</div><div id="seL"></div>`
+   :'<div class="info">Rien à rassembler pour l’instant. Touchez un verset, puis « Classer », et choisissez un axe de votre grille ou un thème. Vos versets classés se retrouveront ici.</div>');
+  seDraw()}
+async function seDraw(){const e=$('#seSel');if(!e)return;const v=e.value,h=await listKeys(seKeys(v),noteLine),l=$('#seL');if(l&&$('#seSel').value===v)l.innerHTML=h}
+$('#menuB').addEventListener('click',e=>{
+  const t=e.target.closest('[data-ser]');if(t){const o={...seOpt()},k=t.dataset.ser;o[k]=o[k]?0:1;cfg.ser=o;store.set('cfg',cfg);t.setAttribute('aria-pressed',!!o[k]);return}
+  const b=e.target.closest('[data-se]');if(b)sermon(b.dataset.se,b)});
+async function sermon(kind,btn){
+  const v=$('#seSel').value,ks=seKeys(v),o=seOpt(),nm=seName(v),ti=$('#seTitle').value.trim(),day=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  if(!ks.length)return;btn.disabled=true;
+  try{
+    await voxReady;
+    const L=[['title',ti||nm],['sub',`${v[0]==='g'?'Ma grille':'Thème'} : ${nm}. ${ks.length} verset${ks.length>1?'s':''}. Bible du Dr Arkad, ${day}.`]];
+    let lb='',lc=0,S=null,R=null,miss=0;
+    const end=()=>{const x=lc&&o.o&&S&&S.r[lc];if(x)L.push(['lab',`Orientation de ${book(lb).n} ${lc}. Ostervald, 1771`],['o',x])};
+    for(const k of ks){const m=k.match(/^(\S+) (\d+):(\d+)$/),c=+m[2],n=+m[3],bn=book(m[1]).n;
+      if(m[1]!==lb||c!==lc)end();
+      if(m[1]!==lb){lb=m[1];lc=0;L.push(['h',bn]);S=R=null;
+        if(RES.includes(lb))try{S=await get('resumes',lb)}catch(e){if(o.s||o.o)miss++}
+        try{R=await get('ref',lb)}catch(e){miss++}}
+      if(c!==lc){lc=c;L.push(['c',`${bn} ${c}`]);if(o.s&&S&&S.a[c-1])L.push(['lab','Sujet du chapitre. Ostervald, 1771'],['o',S.a[c-1]])}
+      L.push(['q',`${bn} ${c}:${n}`]);const t=plainV(await verseText(k));if(t)L.push(['v',t]);else miss++;
+      const pe=R&&R.m.filter(x=>x[0]==='s'&&(x[2]<c||x[2]===c&&x[3]<=n)).pop();if(pe)L.push(['t','Péricope : '+pe[1]]);
+      if(o.n){const N=(notes[k]||'').split(/\n+/).filter(x=>x.trim());if(N.length||VOX[k])L.push(['lab','Ma note']);N.forEach(x=>L.push(['n',x]));if(VOX[k])L.push(['n',`(${VOX[k].length} note${VOX[k].length>1?'s':''} audio à écouter dans la Bible)`])}
+      const r=o.r&&R&&R.r[`${c}:${n}`],q=o.t&&R&&R.t&&R.t[`${c}:${n}`];
+      if(r&&r.length)L.push(['lab','Références. Segond 1910'],['x',r.map(x=>x[0]).join(' ; ')]);
+      if(q&&q.length)L.push(['lab','Références. TSK'],['x',q.map(([bi,cc,ns])=>`${B[bi].l} ${cc}:${ranges(ns)}`).join(' ; ')]);
+    }
+    end();
+    if(miss)toast('Certains textes ne sont pas enregistrés sur cet appareil : connectez-vous et recommencez',4500);
+    outDoc(kind,L,'predication-'+plain(ti||nm).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))
+  }finally{btn.disabled=false}}
 // Fabrique un vrai fichier Word (.docx = zip de fichiers XML, ici sans compression).
 function docx(L){
   const x=s=>esc(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,''),W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/';
-  const id={title:'Title',sub:'Subtitle',h:'Heading1',r:'Heading2',v:'Verset',n:'Normal',t:'Themes'};
+  const id={title:'Title',sub:'Subtitle',h:'Heading1',r:'Heading2',v:'Verset',n:'Normal',t:'Themes',c:'Heading2',q:'Heading3',lab:'Etiquette',o:'Ostervald',x:'Themes'};
   const st=(i,n,pp,rp)=>`<w:style w:type="paragraph" ${i==='Normal'?'w:default="1" ':''}w:styleId="${i}"><w:name w:val="${n}"/>${i==='Normal'?'':'<w:basedOn w:val="Normal"/>'}<w:qFormat/><w:pPr>${pp}</w:pPr><w:rPr>${rp}</w:rPr></w:style>`;
   return zip({
     '[Content_Types].xml':H+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`,
@@ -823,6 +873,9 @@ function docx(L){
       +st('Subtitle','Subtitle','<w:spacing w:after="240"/>','<w:color w:val="5D6577"/><w:sz w:val="22"/>')
       +st('Heading1','heading 1','<w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/>','<w:b/><w:color w:val="1C2A44"/><w:sz w:val="32"/>')
       +st('Heading2','heading 2','<w:keepNext/><w:spacing w:before="240" w:after="60"/><w:outlineLvl w:val="1"/>','<w:b/><w:color w:val="9A7424"/><w:sz w:val="24"/>')
+      +st('Heading3','heading 3','<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>','<w:b/><w:color w:val="1C2A44"/><w:sz w:val="24"/>')
+      +st('Etiquette','Etiquette','<w:keepNext/><w:spacing w:before="100" w:after="20"/>','<w:b/><w:color w:val="5D6577"/><w:sz w:val="19"/>')
+      +st('Ostervald','Ostervald','<w:spacing w:after="140" w:line="280" w:lineRule="auto"/><w:jc w:val="both"/>','<w:sz w:val="22"/>')
       +st('Verset','Verset','<w:spacing w:after="120" w:line="300" w:lineRule="auto"/><w:ind w:left="340"/>','<w:i/>')
       +st('Themes','Themes','<w:spacing w:after="120"/>','<w:color w:val="5D6577"/><w:sz w:val="20"/>')+'</w:styles>',
     'word/document.xml':H+`<w:document ${W}><w:body>${L.map(([s,t])=>`<w:p><w:pPr><w:pStyle w:val="${id[s]}"/></w:pPr><w:r><w:t xml:space="preserve">${x(t)}</w:t></w:r></w:p>`).join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1304" w:right="1304" w:bottom="1304" w:left="1304" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`
