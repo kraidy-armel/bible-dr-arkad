@@ -154,7 +154,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .cg{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .tabs button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:20px;min-height:40px;font-weight:600}
-.tabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+#sTabs button{font-size:15px}.tabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .hist{--c:#d9a400;--s:light-dark(#fff6d6,#3a3010)}
 .loi{--c:#4fb3e8;--s:light-dark(#e6f5fd,#12303f)}
 .pro{--c:light-dark(#1c2a44,#7f98c9);--s:light-dark(#e6eaf2,#1b2539)}
@@ -323,6 +323,7 @@ body.has-bar main{padding-bottom:120px}
 <section class="sheet" id="shSearch" aria-label="Recherche">
   <div class="sh"><h2>Rechercher</h2><button class="ib" data-close aria-label="Fermer">✕</button></div>
   <div class="sb">
+    <div class="tabs" id="sTabs"><button data-sm="b" aria-pressed="true">Dans la Bible</button><button data-sm="n" aria-pressed="false">Dans mes notes</button></div>
     <form class="srch" id="sForm"><input id="sIn" type="search" placeholder="Mot, expression ou référence (Jn 3:16)" enterkeyhint="search" autocomplete="off">
     <select id="sScope" aria-label="Où chercher"><option value="all">Toute la Bible</option><option value="ot">Ancien T.</option><option value="nt">Nouveau T.</option><option value="book">Ce livre</option><option value="loi">Loi</option><option value="hist">Histoire</option><option value="pro">Prophétie</option><option value="poe">Poésie</option></select></form>
     <div id="sOut" class="info">Tapez un mot puis Entrée. La recherche ignore les accents et les majuscules.</div>
@@ -534,12 +535,12 @@ function toggleIn(container,btn,sel,htmlP){
   if(was){out.innerHTML='';return}
   btn.setAttribute('aria-expanded','true');out.innerHTML='<div class="info">…</div>';htmlP.then(h=>out.innerHTML=h);
 }
-function jump(b,c,v,fromLsg){
+function jump(b,c,v,fromLsg,o){
   const cur=document.querySelector('.v.on');
   backStack.push({b:pos.b,c:pos.c,v:open||(cur&&+cur.dataset.v)||null,t:`${book(pos.b).a} ${pos.c}${open?':'+open:''}`});
   if(backStack.length>30)backStack.shift();
   const [dc,dv]=fromLsg?l2d(b,c,v):[c,v];
-  closeSheets();render(b,dc,{v:dv});
+  closeSheets();render(b,dc,{v:dv,...o});
 }
 $('#app').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){const [b,c,v]=g.dataset.go.split(',');jump(b,+c,+v,true);return}
@@ -695,7 +696,27 @@ $('#navB').addEventListener('click',e=>{
 $('#where').onclick=()=>{partF='';showBooks()};
 
 /* ---------- recherche ---------- */
-$('#bSearch').onclick=()=>{sheet('#shSearch');setTimeout(()=>$('#sIn').focus(),50)};
+let SM='b',sGen=0; // b : dans la Bible, n : dans mes notes
+$('#bSearch').onclick=()=>{sheet('#shSearch');if(SM==='n'&&$('#sIn').value.trim())noteSearch();setTimeout(()=>$('#sIn').focus(),50)};
+function setSM(m){SM=m;sGen++;document.querySelectorAll('#sTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sm===m));
+  $('#sIn').placeholder=m==='n'?'Mot, thème, axe ou livre':'Mot, expression ou référence (Jn 3:16)';$('#sIn').focus();
+  if(m==='n')noteSearch();else $('#sOut').innerHTML='<div class="info">Touchez Entrée pour chercher dans la Bible. La recherche ignore les accents et les majuscules.</div>'}
+$('#sTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(b&&b.dataset.sm!==SM)setSM(b.dataset.sm)});
+const sBooks=()=>{const sc=$('#sScope').value;return sc==='ot'?B.slice(0,39):sc==='nt'?B.slice(39):sc==='book'?[book(pos.b)]:PERIODS.some(P=>P.k===sc)?B.filter((_,i)=>perOf(i).k===sc):B};
+function hiliter(words){const rx=new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  return t=>{t=t.normalize('NFC');const p=plain(t);if(p.length!==t.length)return esc(t);let o='',last=0;p.replace(rx,(m,_,i)=>{o+=esc(t.slice(last,i))+'<mark>'+esc(t.slice(i,i+m.length))+'</mark>';last=i+m.length});return o+esc(t.slice(last))}}
+// recherche dans les notes écrites, les thèmes et les axes de la grille
+async function noteSearch(){
+  const my=++sGen,out=$('#sOut'),words=plain($('#sIn').value.trim()).split(/\s+/).filter(Boolean),ok=new Set(sBooks().map(b=>b.c)),
+   ks=[...new Set([...Object.keys(notes),...Object.keys(themes),...Object.keys(tags)])].filter(k=>ok.has(k.split(' ')[0])).sort((a,b)=>kOrder(a)-kOrder(b));
+  if(!words.length){out.innerHTML=`<div class="info">${ks.length?'Tapez un mot : la Bible cherche dans vos notes, vos thèmes et les axes de votre grille.':'Vous n’avez encore ni note ni verset classé ici.'}</div>`;return}
+  const ax=k=>tags[k]?GRID.find(g=>g[0]===tags[k])[1]:'',
+   res=ks.filter(k=>{const m=k.split(' '),p=plain([notes[k]||'',...(themes[k]||[]),ax(k),book(m[0]).n,kLabel(k)].join(' '));return words.every(w=>p.includes(w))}),hl=hiliter(words);
+  const rows=await Promise.all(res.slice(0,300).map(async k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return `<button class="res" data-r="${m[1]},${m[2]},${m[3]}"><b>${esc(kLabel(k))}${ax(k)?' · '+hl(ax(k)):''}</b><span>${esc(plainV(await verseText(k)))}</span>${notes[k]||themes[k]?`<span class="nl">${notes[k]?'✎ '+hl(notes[k]):''}${themes[k]?`<i>${hl(themes[k].join(' · '))}</i>`:''}</span>`:''}</button>`}));
+  if(my!==sGen)return;
+  out.innerHTML=`<div class="info">${res.length?`${res.length} verset${res.length>1?'s':''}${res.length>300?' (300 premiers affichés)':''}`:'Rien trouvé dans vos notes. Les notes audio ne peuvent pas être cherchées.'}</div>`+rows.join('')}
+$('#sIn').addEventListener('input',()=>{if(SM==='n')noteSearch()});
+$('#sScope').addEventListener('change',()=>{if(SM==='n')noteSearch()});
 function parseRef(q){
   const m=q.trim().match(/^([1-3]?\s?[A-Za-zÀ-ÿ]+)\.?\s*(\d+)(?:[:.,\s]\s*(\d+))?$/);if(!m)return null;
   const a=plain(m[1].replace(/\s/g,''));
@@ -703,22 +724,21 @@ function parseRef(q){
   return bk?[bk.c,+m[2],m[3]?+m[3]:null]:null;
 }
 $('#sForm').addEventListener('submit',async e=>{
-  e.preventDefault();const q=$('#sIn').value.trim(),out=$('#sOut');if(!q)return;
+  e.preventDefault();const q=$('#sIn').value.trim(),out=$('#sOut');if(SM==='n'){noteSearch();return}if(!q)return;const my=++sGen;
   const r=parseRef(q);if(r&&r[1]<=book(r[0]).ch){jump(r[0],r[1],r[2]||1,false);return}
-  const sc=$('#sScope').value,list=sc==='ot'?B.slice(0,39):sc==='nt'?B.slice(39):sc==='book'?[book(pos.b)]:PERIODS.some(P=>P.k===sc)?B.filter((_,i)=>perOf(i).k===sc):B;
+  const list=sBooks();
   const words=plain(q).split(/\s+/).filter(Boolean);let res=[],done=0;
   for(const bk of list){
-    out.textContent=`Recherche… ${bk.n}`;
+    if(my!==sGen)return;out.textContent=`Recherche… ${bk.n}`;
     let D;try{D=await get('darby',bk.c)}catch(err){continue}
     D.t.forEach((ch,ci)=>ch.forEach((t,vi)=>{const p=plain(t);if(words.every(w=>p.includes(w)))res.push([bk.c,ci+1,vi+1,t])}));
     if(++done%8===0)await new Promise(r=>setTimeout(r));
   }
-  const total=res.length;res=res.slice(0,400);
-  const rx=new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
-  const hl=t=>{const p=plain(t);let o='',last=0;p.replace(rx,(m,_,i)=>{o+=esc(t.slice(last,i))+'<mark>'+esc(t.slice(i,i+m.length))+'</mark>';last=i+m.length});return o+esc(t.slice(last))};
+  if(my!==sGen)return;const total=res.length;res=res.slice(0,400);
+  const hl=hiliter(words);
   out.innerHTML=`<div class="info">${total} verset${total>1?'s':''}${total>400?' (400 premiers affichés)':''}</div>`+res.map(([b,c,v,t])=>`<button class="res" data-r="${b},${c},${v}"><b>${esc(label(b,c,v))}</b><span>${hl(t)}</span></button>`).join('');
 });
-$('#sOut').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r){const [b,c,v]=r.dataset.r.split(',');jump(b,+c,+v,false)}});
+$('#sOut').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r){const [b,c,v]=r.dataset.r.split(',');if(SM==='n'){vpAt=notes[key(b,c,v)]?'note':'class';jump(b,+c,+v,false,{openPanel:true})}else jump(b,+c,+v,false)}});
 
 /* ---------- menu ---------- */
 const tally=()=>[[Object.keys(notes).length,'note'],[voxAll().length,'note audio'],[Object.keys(marks).length,'surlignage'],[Object.keys(tags).length,'étiquette'],[allThemes(true).length,'thème']].map(([n,w])=>`${n} ${n>1?w.replace(/^\S+/,'$&s'):w}`).join(', ');
@@ -778,6 +798,7 @@ async function listKeys(keys,extra){
 $('#menuB').addEventListener('click',e=>{
   const r=e.target.closest('[data-k]');if(r){const m=r.dataset.k.match(/^(\S+) (\d+):(\d+)$/);jump(m[1],+m[2],+m[3],false);return}
   const pf=e.target.closest('[data-pf]');if(pf){partF=pf.dataset.pf;openMenu(menuAt);return}
+  if(e.target.closest('[data-nsearch]')){sheet('#shSearch');setSM('n');return}
   const ex=e.target.closest('[data-ex]');if(ex){exportNotes(ex.dataset.ex);return}
   const rn=e.target.closest('[data-thren]');if(rn){const o=rn.dataset.thren,v=(prompt('Nouveau nom du thème',o)||'').trim().replace(/\s+/g,' ').slice(0,60);
     if(v&&v!==o){for(const k in themes)if(themes[k].includes(o))themes[k]=[...new Set(themes[k].map(t=>t===o?v:t))].sort(byFr);saveAll();openMenu('th:'+v)}return}
@@ -792,7 +813,7 @@ async function openMenu(w){
     for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));h+=`<div class="sec">${nm} (${ks.length})</div>`+(ks.length?`<div class="row"><button class="tb" data-m="sermon:g:${g}">Préparer une prédication</button></div>`:'')+await listKeys(ks,noteLine)}
     B2.innerHTML=h}
   if(w==='notes'){$('#menuT').textContent='Mes notes';await voxReady;const ks=[...new Set([...Object.keys(notes),...Object.keys(VOX)])].filter(inPart),mk=Object.keys(marks).filter(k=>!notes[k]&&!VOX[k]&&inPart(k));
-    B2.innerHTML=back+partChips()+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)}
+    B2.innerHTML=back+(ks.length?'<div class="row"><button class="tb" data-nsearch>Rechercher dans mes notes</button></div>':'')+partChips()+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)}
   if(w==='themes'){$('#menuT').textContent='Mes thèmes';const T=allThemes(true);
     B2.innerHTML=back+(T.length?T.map(t=>{const n=Object.values(themes).filter(x=>x.includes(t)).length;return `<button class="mi" data-m="th:${esc(t)}">${esc(t)}<span class="cnt">${n} verset${n>1?'s':''}</span></button>`}).join(''):'<div class="info">Aucun thème pour l’instant. Touchez un verset, puis « Note » : vous pourrez le relier à un ou plusieurs thèmes.</div>')}
   if(w.startsWith('th:')){const t=w.slice(3);$('#menuT').textContent=t;
