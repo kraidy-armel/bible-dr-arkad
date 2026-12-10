@@ -196,7 +196,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 #comB h4{font:700 18px "Noto Serif",Georgia,serif;margin:18px 0 8px}
 #comB .cverse{font-style:italic;border-left:3px solid var(--gold);padding-left:12px;text-align:left}
 .cdet{border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin:0 0 10px}.cdet summary{cursor:pointer;font:600 15px/1.4 Inter,system-ui,sans-serif;padding:8px 0}
-.comend{margin-top:32px;font-family:Inter,system-ui,sans-serif}.comend .combtn{margin:0}.comend .cv{min-width:44px;min-height:44px;justify-content:center;padding:4px 8px}.comend .row{margin-bottom:12px}
+.comend{margin-top:32px;font-family:Inter,system-ui,sans-serif}.comend .combtn{margin:0}.panel .combtn{width:100%;justify-content:center;margin:14px 0 0}.comend .row{margin-bottom:12px}
 #comB .src{font:13px/1.5 Inter,system-ui,sans-serif;color:var(--soft);text-align:left;border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
 .combtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold);background:var(--goldbg);border-radius:18px;min-height:40px;padding:4px 16px;margin:0 0 .6em;font:600 14px Inter,system-ui,sans-serif}
 #introB .ili{padding-left:14px;border-left:3px solid var(--line)}
@@ -335,7 +335,7 @@ async function render(b,c,opts={}){
   });
   close();
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
-  h+=comEnd(C,N,R,c);
+  h+=comEnd(C,R,c);
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
   main.innerHTML=h;sideEmpty();if(SEL)endSel();
   $('#introBtn').onclick=()=>showIntro(b);main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
@@ -387,6 +387,7 @@ async function togglePanel(n){
   <div class="acts">${act('share','Partager')}${act('select','Plusieurs')}${act('listen','Écouter')}${act('grid','Grille',!!tags[k])}${act('note','Note',!!notes[k])}</div>
   <div class="more" data-more="grid" ${tags[k]?'':'hidden'}><div class="row">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div></div>
   <div class="more" data-more="note" ${notes[k]?'':'hidden'}><textarea data-note placeholder="Votre note (gardée sur ce téléphone)">${esc(notes[k]||'')}</textarea></div>
+  ${main._N[`${c}:${n}`]?`<button class="combtn" data-ban="${n}">Commentaire de Neuchâtel ›</button>`:''}
   </div>`;
   box.dataset.k=k;
 }
@@ -580,13 +581,12 @@ async function offline(force){
 
 /* ---------- commentaire ---------- */
 const COM=['GEN']; // livres qui ont un commentaire (data/etudes/ : Darby, data/neuchatel/ : Bible annotée)
-// En fin de chapitre, replié : Darby par péricope, puis Neuchâtel par verset.
-function comEnd(C,N,R,c){
+// Darby, par péricope : replié en fin de chapitre. (Neuchâtel est en bas de la fenêtre du verset.)
+function comEnd(C,R,c){
   const S=R.m.filter(m=>m[0]==='s'),av=S.filter(m=>m[2]<c).pop(),ici=S.some(m=>m[2]===c&&m[3]===1);
   const E=C.filter(x=>x.c===c||(!ici&&av&&x.c===av[2]&&x.v===av[3])); // avec la péricope commencée au chapitre précédent
-  const vs=Object.keys(N).map(k=>k.split(':').map(Number)).filter(k=>k[0]===c).map(k=>k[1]).sort((x,y)=>x-y);
-  if(!E.length&&!vs.length)return '';
-  return `<details class="cdet comend"><summary>Commentaires</summary>${E.length?`<div class="sec">J.N. Darby</div><div class="row">${E.map(x=>`<button class="combtn" data-com="${x.c}:${x.v}">${esc(x.ref)} ›</button>`).join('')}</div>`:''}${vs.length?`<div class="sec">Bible annotée de Neuchâtel, par verset</div><div class="row">${vs.map(v=>`<button class="combtn cv" data-ban="${v}" aria-label="Verset ${v}">${v}</button>`).join('')}</div>`:''}</details>`;
+  if(!E.length)return '';
+  return `<details class="cdet comend"><summary>Commentaire de Darby</summary><div class="row">${E.map(x=>`<button class="combtn" data-com="${x.c}:${x.v}">${esc(x.ref)} ›</button>`).join('')}</div></details>`;
 }
 // Blocs [genre, texte] : p paragraphe, n note, h titre, d partie à déplier. Le texte est déjà échappé par outils/.
 function comBlocks(x){
