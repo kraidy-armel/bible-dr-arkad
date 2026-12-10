@@ -219,6 +219,10 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .res mark{background:var(--mark);color:inherit;border-radius:2px}
 .info{font-size:14px;color:var(--soft);margin:8px 0}
 .mi{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 4px;font-size:16px}
+.due{float:right;background:#b3261e;color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600}
+.bak{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;background:var(--card);padding:12px 14px;font-size:14px;color:var(--soft)}.bak b{display:block;font-size:16px;color:var(--ink);margin-bottom:2px}
+.stack{display:grid;gap:8px}.stack .btn{display:grid;place-items:center;min-height:48px;cursor:pointer}
+.steps{margin:0;padding-left:22px;font-size:15px;line-height:1.6}.steps li{margin-bottom:4px}
 .about p,.about li{font-size:15px;line-height:1.6}
 .btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:10px;min-height:44px;padding:6px 16px;font-weight:600;font-size:15px}
 .btn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
@@ -290,7 +294,7 @@ const COLORS=[['jaune','#fff27a'],['vert','#c8f2c0'],['bleu','#c9e4ff'],['rose',
 const GRID=[['P','Pensée'],['I','Identité'],['V','Volonté'],['O','Œuvre'],['M','Modèle']];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Mémoire du téléphone indisponible')}}};
 let B=null,BUNDLES=null,MAPS={},cache={},pos=store.get('pos',{b:'GEN',c:1}),open=null,backStack=[];
-let notes=store.get('notes',{}),marks=store.get('marks',{}),tags=store.get('tags',{}),cfg=store.get('cfg',{size:'',lsg:false});
+let notes=store.get('notes',{}),marks=store.get('marks',{}),tags=store.get('tags',{}),mt=store.get('mt',{}),cfg=store.get('cfg',{size:'',lsg:false});
 const main=$('#main');
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||2200)}
 function book(c){return B.find(b=>b.c===c)}
@@ -308,7 +312,20 @@ const l2d=(code,c,v)=>{const m=MAPS[code],k=`${c}:${v}`,x=m&&m.l2d[k];return x?x
 const d2l=(code,c,v)=>{const m=MAPS[code],k=`${c}:${v}`,x=m&&m.d2l[k];return x?x.split(':').map(Number):[c,v]};
 const key=(b,c,v)=>`${b} ${c}:${v}`;
 const label=(b,c,v)=>`${book(b).a.replace(/^(\d)/,'$1 ')} ${c}:${v}`;
-function saveAll(){store.set('notes',notes);store.set('marks',marks);store.set('tags',tags)}
+/* Notes, surlignages et grille vivent dans la mémoire de l'appareil. mt garde la date de chaque modification
+   (« n|GEN 1:1 » → ms) pour pouvoir réunir les notes du PC et du téléphone. */
+const KINDS=[['n',()=>notes],['m',()=>marks],['t',()=>tags]];
+let snap;const takeSnap=()=>{snap=KINDS.map(([,g])=>structuredClone(g()))};takeSnap();
+function saveAll(){
+  const now=Date.now();
+  KINDS.forEach(([p,g],i)=>{const a=snap[i],b=g();for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[k])!==JSON.stringify(b[k]))mt[p+'|'+k]=now});
+  takeSnap();store.set('notes',notes);store.set('marks',marks);store.set('tags',tags);store.set('mt',mt);
+  if(!saveAll.p){saveAll.p=1;try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}} // demande au navigateur de ne pas effacer les notes
+}
+// en quittant, on n'écrit que s'il reste une note non enregistrée ; et on suit les notes écrites dans un autre onglet
+const flush=()=>{if(KINDS.some(([,g],i)=>JSON.stringify(g())!==JSON.stringify(snap[i])))saveAll()};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+addEventListener('storage',e=>{if(!['notes','marks','tags','mt'].includes(e.key))return;notes=store.get('notes',{});marks=store.get('marks',{});tags=store.get('tags',{});mt=store.get('mt',{});takeSnap()});
 function applyCfg(){document.body.className=cfg.size?('s-'+cfg.size):''}
 
 /* ---------- lecture ---------- */
@@ -514,9 +531,39 @@ $('#sForm').addEventListener('submit',async e=>{
 $('#sOut').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r){const [b,c,v]=r.dataset.r.split(',');jump(b,+c,+v,false)}});
 
 /* ---------- menu ---------- */
+const tally=()=>[[Object.keys(notes).length,'note'],[Object.keys(marks).length,'surlignage'],[Object.keys(tags).length,'étiquette']].map(([n,w])=>`${n} ${w}${n>1?'s':''}`).join(', ');
+// « à faire » : des notes jamais sauvegardées, ou modifiées depuis une sauvegarde vieille de plus d'une semaine
+function backupDue(){const l=store.get('bak',0);if(!l)return Object.keys(notes).length+Object.keys(marks).length+Object.keys(tags).length>0;
+  return Date.now()-l>7*864e5&&Object.values(mt).some(t=>t>l)}
+function backupFile(){const d=new Date(),z=n=>String(n).padStart(2,'0');
+  // .txt : les téléphones refusent de partager un fichier .json
+  return new File([JSON.stringify({bible:'dr-arkad',v:2,date:d.toISOString(),notes,marks,tags,mt},null,1)],`bible-dr-arkad-notes-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`,{type:'text/plain'})}
+function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+const canSend=()=>{try{return !!navigator.canShare?.({files:[backupFile()]})}catch(e){return false}};
+function backupDone(){store.set('bak',Date.now());if($('#bakInfo'))$('#bakInfo').innerHTML=bakInfo()}
+const bakInfo=()=>{const l=store.get('bak',0);return `<b>${tally()}</b>Dernière sauvegarde : ${l?new Date(l).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'jamais'}`};
+// Réunit un fichier de sauvegarde et les notes de l'appareil. Rien n'est supprimé ; pour un même verset, le plus récent l'emporte.
+function readBackup(t){
+  const d=JSON.parse(t.replace(/^\uFEFF/,''));
+  if(!d||typeof d!=='object'||!['notes','marks','tags'].some(k=>d[k]&&typeof d[k]==='object'))throw new Error('format');
+  saveAll();store.set('undo',{notes,marks,tags,mt});
+  const im=d.mt&&typeof d.mt==='object'?d.mt:{},r={add:0,upd:0},okK=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return m&&book(m[1])&&+m[2]<=book(m[1]).ch};
+  const ok={n:v=>typeof v==='string'&&v.trim(),m:v=>v===true||COLORS.some(c=>c[0]===v),t:v=>GRID.some(g=>g[0]===v)};
+  [['n',notes,d.notes],['m',marks,d.marks],['t',tags,d.tags]].forEach(([p,cur,inc])=>{
+    for(const [k,b] of Object.entries(inc||{})){
+      if(!okK(k)||!ok[p](b))continue;
+      const id=p+'|'+k,a=cur[k],ta=mt[id]||0,tb=+im[id]||0;
+      if(a===b){mt[id]=Math.max(ta,tb);continue}
+      if(a==null){cur[k]=b;r.add++;mt[id]=tb||Date.now()}
+      else if(ta&&tb){if(tb>ta){cur[k]=b;mt[id]=tb;r.upd++}}
+      else if(p==='n'){const x=a.includes(b)?a:b.includes(a)?b:a+'\n\n— Autre appareil —\n'+b;if(x!==a){cur[k]=x;mt[id]=Date.now();r.upd++}} // dates inconnues : on garde les deux textes
+    }
+  });
+  takeSnap();saveAll();return r;
+}
 function menuHome(){
   $('#menuT').textContent='Menu';
-  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="save">Sauvegarder / restaurer mes notes</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
+  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
 }
 $('#bMenu').onclick=()=>{menuHome();sheet('#shMenu')};
 async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D.t[m[2]-1][m[3]-1]}catch(e){return ''}}
@@ -527,9 +574,12 @@ async function listKeys(keys,extra){
   const rows=await Promise.all(keys.map(async k=>`<button class="res" data-k="${esc(k)}"><b>${esc(kLabel(k))}</b><span>${esc(await verseText(k))}</span>${extra?extra(k):''}</button>`));
   return rows.join('')||'<div class="info">Rien pour l’instant.</div>';
 }
-$('#menuB').addEventListener('click',async e=>{
+$('#menuB').addEventListener('click',e=>{
   const r=e.target.closest('[data-k]');if(r){const m=r.dataset.k.match(/^(\S+) (\d+):(\d+)$/);jump(m[1],+m[2],+m[3],false);return}
-  const m=e.target.closest('[data-m]');if(!m)return;const w=m.dataset.m,B2=$('#menuB');
+  const m=e.target.closest('[data-m]');if(m)openMenu(m.dataset.m);
+});
+async function openMenu(w){
+  const B2=$('#menuB');
   if(w==='home'){menuHome();return}
   const back='<button class="tb" data-m="home" style="margin-bottom:10px">‹ Menu</button>';
   if(w==='grid'){$('#menuT').textContent='Ma grille';let h=back;
@@ -542,7 +592,12 @@ $('#menuB').addEventListener('click',async e=>{
     <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
     <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline6',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
-    B2.innerHTML=back+`<p class="info">Vos notes, surlignages et votre grille sont gardés sur ce téléphone. Faites une sauvegarde de temps en temps (par exemple pour changer de téléphone).</p><div class="row"><button class="btn" data-exp>Télécharger ma sauvegarde</button><label class="btn alt" style="display:inline-grid;place-items:center">Restaurer une sauvegarde<input type="file" accept=".json,application/json" data-imp hidden></label></div>`}
+    B2.innerHTML=back+`<div class="bak" id="bakInfo">${bakInfo()}</div>
+    <p class="info">Vos notes sont gardées sur cet appareil seulement. Sans sauvegarde, elles sont perdues si vous le perdez.</p>
+    <div class="stack">${canSend()?'<button class="btn" data-send>Envoyer ma sauvegarde</button><button class="btn alt" data-exp>Enregistrer sur cet appareil</button>':'<button class="btn" data-exp>Enregistrer ma sauvegarde</button>'}<label class="btn alt" tabindex="0">Récupérer une sauvegarde<input type="file" accept=".txt,.json,text/plain,application/json" data-imp hidden></label>${store.get('undo',null)?'<button class="btn alt" data-undo>Annuler la dernière récupération</button>':''}</div>
+    <div class="sec">Passer vos notes d’un appareil à l’autre</div>
+    <ol class="steps"><li>Sur le premier appareil, touchez <b>${canSend()?'Envoyer ma sauvegarde':'Enregistrer ma sauvegarde'}</b> et envoyez-vous le fichier (WhatsApp, e-mail ou Google Drive).</li><li>Sur le second, enregistrez ce fichier.</li><li>Ouvrez cette page sur le second, touchez <b>Récupérer une sauvegarde</b> et choisissez le fichier.</li></ol>
+    <p class="info">Les notes des deux appareils sont réunies et aucune n’est supprimée. Si une même note a changé des deux côtés, la plus récente est gardée.</p>`}
   if(w==='about'){$('#menuT').textContent='À propos';
     B2.innerHTML=back+`<div class="about"><p><b>Bible du Dr Arkad.</b></p><ul>
     <li><b>Texte</b> : traduction J.N. Darby (1885), domaine public.</li>
@@ -552,17 +607,20 @@ $('#menuB').addEventListener('click',async e=>{
     <li><b>Mots en italique gris</b> : mots ajoutés par Darby pour la clarté, absents de l’original.</li>
     <li><b>Le signe ✶</b> devant « Dieu » : Darby signale ainsi que l’hébreu porte <i>El</i> (le Dieu fort) et non <i>Élohim</i>.</li>
     <li><b>[Darby : 3:1-5]</b> : après une ligne de péricope, indique les numéros de Darby quand ils diffèrent de ceux de la Segond.</li><li><b>Numérotation ajustée</b> : quelques références de la Segond suivent une autre numérotation (par ex. Jon 1:17 = Jon 2:1). L’application affiche le bon texte et le signale.</li><li><b>Référence corrigée</b> : 38 références de la Segond numérique portaient une faute de frappe évidente (par ex. « Mc 18:3 » au lieu de « Mt 18:3 »). Elles ont été corrigées et le signalent quand on les ouvre. Les 6 cas douteux restent en texte simple, non cliquable.</li></ul></div>`}
-});
+  B2.scrollTop=0;
+}
 $('#menuB').addEventListener('change',e=>{
   if(e.target.id==='voiceSel'){cfg.voice=e.target.value;store.set('cfg',cfg);toast('Voix enregistrée');return}
   const f=e.target.closest('[data-imp]');if(!f||!f.files[0])return;
-  f.files[0].text().then(t=>{const d=JSON.parse(t);notes={...notes,...(d.notes||{})};marks={...marks,...(d.marks||{})};tags={...tags,...(d.tags||{})};saveAll();toast('Sauvegarde restaurée');render(pos.b,pos.c)}).catch(()=>toast('Fichier illisible'));
+  f.files[0].text().then(t=>{const r=readBackup(t);toast(r.add+r.upd?`Récupéré : ${r.add} ajout${r.add>1?'s':''}, ${r.upd} mise${r.upd>1?'s':''} à jour`:'Tout était déjà sur cet appareil',4500);render(pos.b,pos.c);openMenu('save')}).catch(()=>toast('Ce fichier n’est pas une sauvegarde de cette Bible',4000)).finally(()=>{f.value=''});
 });
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-size]');if(s){cfg.size=s.dataset.size;store.set('cfg',cfg);applyCfg();s.parentNode.querySelectorAll('[data-size]').forEach(x=>x.setAttribute('aria-pressed',x===s))}
   const l=e.target.closest('[data-lsg]');if(l){cfg.lsg=!cfg.lsg;store.set('cfg',cfg);l.setAttribute('aria-pressed',cfg.lsg);render(pos.b,pos.c)}
   if(e.target.closest('[data-dl]'))offline(true);
-  if(e.target.closest('[data-exp]')){const blob=new Blob([JSON.stringify({notes,marks,tags,date:new Date().toLocaleDateString('fr-FR')},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bible-dr-arkad-sauvegarde.json';document.body.appendChild(a);a.click();a.remove();toast('Sauvegarde téléchargée')}
+  if(e.target.closest('[data-exp]')){saveAll();download(backupFile());backupDone();toast('Sauvegarde enregistrée dans vos téléchargements',3000)}
+  if(e.target.closest('[data-send]')){saveAll();navigator.share({files:[backupFile()],title:'Sauvegarde de ma Bible'}).then(backupDone).catch(x=>{if(x.name!=='AbortError')toast('Envoi impossible : utilisez « Enregistrer sur cet appareil »',4000)})}
+  if(e.target.closest('[data-undo]')){const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
 });
 
 /* ---------- hors connexion ---------- */
