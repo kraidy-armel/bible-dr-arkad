@@ -219,6 +219,9 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .res mark{background:var(--mark);color:inherit;border-radius:2px}
 .info{font-size:14px;color:var(--soft);margin:8px 0}
 .mi{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 4px;font-size:16px}
+.part{border:0;border-radius:9px;background:var(--fill);color:var(--fg);font:600 12px Inter,system-ui,sans-serif;padding:4px 10px;margin-right:6px}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.parts button{flex:1 0 auto;border:2px solid transparent;border-radius:20px;min-height:42px;padding:4px 12px;font:600 14px Inter,system-ui,sans-serif;background:var(--fill,var(--card));color:var(--fg,var(--ink))}.parts button[data-pf=""]{border-color:var(--line)}.parts button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
+.partd{margin:0 0 6px;padding-left:10px;border-left:4px solid var(--fill);font-size:14px;color:var(--soft)}.partd b{color:var(--ink)}
 .due{float:right;background:#b3261e;color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600}
 .bak{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;background:var(--card);padding:12px 14px;font-size:14px;color:var(--soft)}.bak b{display:block;font-size:16px;color:var(--ink);margin-bottom:2px}
 .stack{display:grid;gap:8px}.stack .btn{display:grid;place-items:center;min-height:48px;cursor:pointer}
@@ -264,7 +267,7 @@ body.has-bar main{padding-bottom:120px}
   <div class="sh"><h2>Rechercher</h2><button class="ib" data-close aria-label="Fermer">✕</button></div>
   <div class="sb">
     <form class="srch" id="sForm"><input id="sIn" type="search" placeholder="Mot, expression ou référence (Jn 3:16)" enterkeyhint="search" autocomplete="off">
-    <select id="sScope" aria-label="Où chercher"><option value="all">Toute la Bible</option><option value="ot">Ancien T.</option><option value="nt">Nouveau T.</option><option value="book">Ce livre</option></select></form>
+    <select id="sScope" aria-label="Où chercher"><option value="all">Toute la Bible</option><option value="ot">Ancien T.</option><option value="nt">Nouveau T.</option><option value="book">Ce livre</option><option value="loi">Loi</option><option value="hist">Histoire</option><option value="pro">Prophétie</option><option value="poe">Poésie</option></select></form>
     <div id="sOut" class="info">Tapez un mot puis Entrée. La recherche ignore les accents et les majuscules.</div>
   </div>
 </section>
@@ -341,8 +344,8 @@ async function render(b,c,opts={}){
   let C=[],N={};if(COM.includes(b)){try{C=await get('etudes',b)}catch(e){}try{N=await get('neuchatel',b)}catch(e){}} // le commentaire est facultatif
   const vs=D.t[c-1],P=new Set(D.p[c-1]||[]); let h='',inPara=false;
   h+=`<button class="back ui${backStack.length?' on':''}" id="back">← Retour à ${backStack.length?esc(backStack[backStack.length-1].t):''}</button>`;
-  const Pk=perOf(B.indexOf(bk)).k;
-  h+=`<div class="chapbar ${Pk}"><span class="chap">${esc(bk.n)} · chapitre ${c}</span><button class="introbtn" id="introBtn">ⓘ Introduction au livre</button></div>`;
+  const PP=perOf(B.indexOf(bk)),Pk=PP.k;
+  h+=`<div class="chapbar ${Pk}"><span class="chap"><button class="part" data-part="${Pk}">${PP.n}</button> ${esc(bk.n)} · chapitre ${c}</span><button class="introbtn" id="introBtn">ⓘ Introduction au livre</button></div>`;
   if(c===1&&R.i&&R.i.f&&R.i.f.auteur){const F=R.i.f;h+=`<div class="fiche ${Pk}"><div class="fn">${esc(F.nom)}</div><dl><dt>Auteur</dt><dd>${esc(F.auteur)}</dd><dt>Date</dt><dd>${esc(F.date)}</dd><dt>But</dt><dd>${esc(F.but)}</dd></dl><button class="introbtn more2" data-intro>Lire l’introduction complète ›</button></div>`}
   {const secs=R.m.map((m,i)=>[m,i]).filter(([m])=>m[0]==='s'&&m[2]===c),nv=vs.length;
    if(secs.length>1){h+=`<details class="inch"><summary>Dans ce chapitre · ${secs.length} sections</summary><ol>${secs.map(([m],j)=>{const a=m[3],z=j+1<secs.length?secs[j+1][0][3]-1:nv;return `<li><button data-scroll="${a}"><span>${esc(m[1])}</span><em>v. ${a}${z>a?'-'+z:''}</em></button></li>`}).join('')}</ol></details>`}
@@ -362,6 +365,7 @@ async function render(b,c,opts={}){
   h+=comEnd(C,R,c);
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
   main.innerHTML=h;sideEmpty();if(SEL)endSel();
+  main.querySelector('[data-part]').onclick=()=>{partF=Pk;showBooks()};
   $('#introBtn').onclick=()=>showIntro(b);main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
   main.querySelectorAll('[data-scroll]').forEach(x=>x.onclick=()=>{const el=document.getElementById('v'+x.dataset.scroll);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});scrollBy(0,-100)}});
   main.querySelectorAll('[data-com]').forEach(x=>x.onclick=()=>showCom(C.find(y=>`${y.c}:${y.v}`===x.dataset.com)));
@@ -477,7 +481,9 @@ const PERIODS=[
  {k:'poe',n:'Poésie',g:'Modèle',d:'Le témoignage à laisser',at:[17,21],nt:[44,64],ic:'<path d="M7 3c-1 5 0 11 5 15 5-4 6-10 5-15"/><path d="M9 6v9M12 5v12M15 6v9"/>'}];
 function perOf(bi){return PERIODS.find(P=>(bi>=P.at[0]&&bi<=P.at[1])||(bi>=P.nt[0]&&bi<=P.nt[1]))}
 const AB3="Gen Exo Lév Nom Deu Jos Jug Ru 1 Sa|2 Sa|1 Ro|2 Ro|1 Ch|2 Ch|Esd Néh Est Job Psa Pro Ecc Can Ésa Jér Lam Ézé Dan Osé Joë Amo Abd Jon Mic Nah Hab Sop Agg Zac Mal Mat Mar Luc Jn Act Rom 1 Co|2 Co|Gal Éph Phi Col 1 Th|2 Th|1 Ti|2 Ti|Tit Phm Héb Jac 1 Pi|2 Pi|1 Jn|2 Jn|3 Jn|Jud Apo".replace(/\|/g,'§').split(/(?<=[^\d§]) (?!\S§)|§/).map(x=>x.trim()).filter(Boolean);
-let NAV={b:null,c:null,tab:'b'};
+let NAV={b:null,c:null,tab:'b'},partF=''; // partF : partie de la grille choisie (Loi, Histoire, Prophétie, Poésie), vide = toutes
+const partChips=()=>`<div class="parts" role="group" aria-label="Filtrer par partie"><button data-pf="" aria-pressed="${!partF}">Tous</button>${PERIODS.map(P=>`<button class="${P.k}" data-pf="${P.k}" aria-pressed="${partF===P.k}">${P.n}</button>`).join('')}</div>${partF?(P=>`<p class="partd ${P.k}"><b>${P.g}.</b> ${P.d}.</p>`)(PERIODS.find(P=>P.k===partF)):''}`;
+const inPart=k=>!partF||perOf(B.findIndex(b=>b.c===k.split(' ')[0]))?.k===partF;
 function showBooks(){NAV={b:pos.b,c:pos.c,tab:'b'};drawNav();sheet('#shNav')}
 function drawNav(){
   const bk=book(NAV.b),P=perOf(B.indexOf(bk));
@@ -485,9 +491,9 @@ function drawNav(){
   let html='';
   if(NAV.tab==='b'){
     const cell=(b,i)=>`<button data-b="${b.c}" class="ab ${perOf(i).k}${b.c===pos.b?' cur':''}" title="${esc(b.n)}">${esc(AB3[i]||b.a)}</button>`;
-    html=`<div class="legend">${PERIODS.map(P=>`<span class="${P.k}"><i></i>${P.n}</span>`).join('')}</div>
-    <div class="tst">Ancien Testament</div><div class="abg">${B.slice(0,39).map((b,i)=>cell(b,i)).join('')}</div>
-    <div class="tst">Nouveau Testament</div><div class="abg">${B.slice(39).map((b,i)=>cell(b,i+39)).join('')}</div>`;
+    html=partChips()+`
+    <div class="tst">Ancien Testament</div><div class="abg">${B.slice(0,39).map((b,i)=>inPart(b.c)?cell(b,i):'').join('')}</div>
+    <div class="tst">Nouveau Testament</div><div class="abg">${B.slice(39).map((b,i)=>inPart(b.c)?cell(b,i+39):'').join('')}</div>`;
   }else if(NAV.tab==='c'){
     html=`<div class="navh ${P.k}">${esc(bk.n)}<small>${bk.ch} chapitre${bk.ch>1?'s':''}</small></div><div class="abg num ${P.k}">${Array.from({length:bk.ch},(_,i)=>`<button data-ch="${i+1}" class="${bk.c===pos.b&&i+1===pos.c?'cur':''}">${i+1}</button>`).join('')}</div>`;
   }else{
@@ -498,11 +504,12 @@ function drawNav(){
 }
 $('#navT').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(!t)return;if(t.dataset.tab==='v'&&!NAV.c)NAV.c=1;NAV.tab=t.dataset.tab;drawNav()});
 $('#navB').addEventListener('click',e=>{
+  const pf=e.target.closest('[data-pf]');if(pf){partF=pf.dataset.pf;drawNav();return}
   const b=e.target.closest('[data-b]');if(b){NAV.b=b.dataset.b;NAV.c=null;if(book(NAV.b).ch===1){NAV.c=1;NAV.tab='v'}else NAV.tab='c';drawNav();return}
   const c=e.target.closest('[data-ch]');if(c){NAV.c=+c.dataset.ch;NAV.tab='v';drawNav();return}
   const v=e.target.closest('[data-vs]');if(v){const vv=+v.dataset.vs;closeSheets();if(vv===1&&!(NAV.b===pos.b&&NAV.c===pos.c))render(NAV.b,NAV.c);else render(NAV.b,NAV.c,{v:vv});return}
 });
-$('#where').onclick=showBooks;
+$('#where').onclick=()=>{partF='';showBooks()};
 
 /* ---------- recherche ---------- */
 $('#bSearch').onclick=()=>{sheet('#shSearch');setTimeout(()=>$('#sIn').focus(),50)};
@@ -515,7 +522,7 @@ function parseRef(q){
 $('#sForm').addEventListener('submit',async e=>{
   e.preventDefault();const q=$('#sIn').value.trim(),out=$('#sOut');if(!q)return;
   const r=parseRef(q);if(r&&r[1]<=book(r[0]).ch){jump(r[0],r[1],r[2]||1,false);return}
-  const sc=$('#sScope').value,list=sc==='ot'?B.slice(0,39):sc==='nt'?B.slice(39):sc==='book'?[book(pos.b)]:B;
+  const sc=$('#sScope').value,list=sc==='ot'?B.slice(0,39):sc==='nt'?B.slice(39):sc==='book'?[book(pos.b)]:PERIODS.some(P=>P.k===sc)?B.filter((_,i)=>perOf(i).k===sc):B;
   const words=plain(q).split(/\s+/).filter(Boolean);let res=[],done=0;
   for(const bk of list){
     out.textContent=`Recherche… ${bk.n}`;
@@ -576,17 +583,19 @@ async function listKeys(keys,extra){
 }
 $('#menuB').addEventListener('click',e=>{
   const r=e.target.closest('[data-k]');if(r){const m=r.dataset.k.match(/^(\S+) (\d+):(\d+)$/);jump(m[1],+m[2],+m[3],false);return}
-  const m=e.target.closest('[data-m]');if(m)openMenu(m.dataset.m);
+  const pf=e.target.closest('[data-pf]');if(pf){partF=pf.dataset.pf;openMenu(menuAt);return}
+  const m=e.target.closest('[data-m]');if(m){if(m.dataset.m!==menuAt)partF='';openMenu(m.dataset.m)}
 });
+let menuAt='';
 async function openMenu(w){
-  const B2=$('#menuB');
+  menuAt=w;const B2=$('#menuB');
   if(w==='home'){menuHome();return}
   const back='<button class="tb" data-m="home" style="margin-bottom:10px">‹ Menu</button>';
-  if(w==='grid'){$('#menuT').textContent='Ma grille';let h=back;
-    for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g);h+=`<div class="sec">${nm} (${ks.length})</div>`+await listKeys(ks)}
+  if(w==='grid'){$('#menuT').textContent='Ma grille';let h=back+partChips();
+    for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));h+=`<div class="sec">${nm} (${ks.length})</div>`+await listKeys(ks)}
     B2.innerHTML=h}
-  if(w==='notes'){$('#menuT').textContent='Mes notes';const ks=Object.keys(notes),mk=Object.keys(marks).filter(k=>!notes[k]);
-    B2.innerHTML=back+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,k=>`<span style="display:block;font:14px/1.5 Inter,sans-serif;color:var(--soft);margin-top:4px">✎ ${esc(notes[k])}</span>`)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)}
+  if(w==='notes'){$('#menuT').textContent='Mes notes';const ks=Object.keys(notes).filter(inPart),mk=Object.keys(marks).filter(k=>!notes[k]&&inPart(k));
+    B2.innerHTML=back+partChips()+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,k=>`<span style="display:block;font:14px/1.5 Inter,sans-serif;color:var(--soft);margin-top:4px">✎ ${esc(notes[k])}</span>`)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)}
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div class="sec">Taille du texte</div><div class="row">${[['m','Petite'],['','Normale'],['l','Grande'],['xl','Très grande']].map(([s,n])=>`<button class="tb" data-size="${s}" aria-pressed="${cfg.size===s}">${n}</button>`).join('')}</div>
     <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
