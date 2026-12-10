@@ -821,7 +821,7 @@ async function offline(force){
 }
 
 /* ---------- sujet du chapitre ---------- */
-const RES=['GEN','EXO','LEV','NUM','DEU','JOS','JDG','RUT','1SA','2SA','1KI','2KI','1CH','2CH','EZR','NEH','EST']; // livres qui ont un résumé par chapitre (data/resumes/ : Arguments et Réflexions d’Ostervald)
+const RES=['GEN','EXO','LEV','NUM','DEU','JOS','JDG','RUT','1SA','2SA','1KI','2KI','1CH','2CH','EZR','NEH','EST','JOB','PSA','PRO','ECC','SNG']; // livres qui ont un résumé par chapitre (data/resumes/ : Arguments et Réflexions d’Ostervald)
 function sujet(S,c,Pk){
   if(!S||!S.a[c-1])return '';
   const r=S.r[c];
