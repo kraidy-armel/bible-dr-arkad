@@ -38,6 +38,8 @@ button{cursor:pointer}
 .dl.on{display:block}
 .dl .bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:4px}.dl .bar i{display:block;height:100%;background:var(--gold);width:0}
 
+.pbar{display:block;width:100%;max-width:var(--w);margin:0 auto;padding:0 var(--px) 7px;border:0;background:none;text-align:left;font:500 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbar[hidden]{display:none}.pbar b{font-weight:600;color:var(--ink)}
+
 /* lecture */
 .wrap{max-width:var(--w);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
 main{max-width:max(760px,calc(var(--fs)*36));width:100%;margin:0 auto;padding:14px var(--px) 30px}
@@ -294,7 +296,7 @@ body.has-bar main{padding-bottom:120px}
 @media (min-width:700px) and (min-height:600px){.suj p{font-size:calc(var(--fs)*.86)}.fiche{font-size:15.5px;padding:14px 18px}#introB>p{font-size:18px}}
 @media (min-width:700px){.panelhost .vp .dots{justify-content:flex-start;gap:8px;padding-left:16px}#shNav .sh,#shNav .sb{max-width:1040px}.abg{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media (min-width:900px){.sh,.sb{max-width:860px}.abg{grid-template-columns:repeat(11,minmax(0,1fr))}}
-@media (max-height:500px){.top .in{padding-top:3px;padding-bottom:3px}.brand{display:none}.logo{width:34px;height:34px}.ib{width:40px;height:40px}.sh{padding-top:5px;padding-bottom:5px}}
+@media (max-height:500px){.pbar{display:none}.top .in{padding-top:3px;padding-bottom:3px}.brand{display:none}.logo{width:34px;height:34px}.ib{width:40px;height:40px}.sh{padding-top:5px;padding-bottom:5px}}
 @media print{@page{margin:20mm}:root{color-scheme:light!important}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12pt/1.5 "Noto Serif",Georgia,serif}#print h1{font-size:22pt;margin:0}#print h2{font-size:16pt;margin:18pt 0 6pt;break-after:avoid}#print h3{font-size:12pt;margin:12pt 0 3pt;color:#7a5a17;break-after:avoid}#print p{margin:0 0 6pt}#print .x-v{font-style:italic;padding-left:6mm}#print h4{font-size:12pt;margin:10pt 0 3pt;break-after:avoid}#print .x-lab{font-weight:700;font-size:10pt;color:#555;margin:6pt 0 1pt;break-after:avoid}#print .x-o{font-size:11pt;text-align:justify}#print .x-sub,#print .x-t,#print .x-x{color:#555;font-size:10pt}}
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}main.sw-l{animation:swl .25s ease-out}main.sw-r{animation:swr .25s ease-out}
 </style>
@@ -308,6 +310,7 @@ body.has-bar main{padding-bottom:120px}
     <button class="ib" id="bSearch" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
+  <button class="pbar" id="pbar" hidden></button>
   <div class="dl" id="dl"><span id="dltxt"></span><div class="bar"><i id="dlbar"></i></div></div>
 </header>
 <div class="wrap" id="app"><main id="main"><p class="load">Chargement…</p></main><aside id="side" aria-label="Verset sélectionné"></aside></div>
@@ -411,7 +414,9 @@ async function render(b,c,opts={}){
   const vs=D.t[c-1]; let h='';
   h+=`<button class="back ui${backStack.length?' on':''}" id="back">← Retour à ${backStack.length?esc(backStack[backStack.length-1].t):''}</button>`;
   const PP=perOf(B.indexOf(bk)),Pk=PP.k;
-  h+=`<div class="chapbar ${Pk}"><span class="chap"><button class="part" data-part="${Pk}">${PP.n}</button> ${esc(bk.n)} · chapitre ${c}</span>${c>1&&S&&S.a[c-1]?'':'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>'}</div>`;
+  // repère discret : la partie du livre, sans couleur
+  {const pb=$('#pbar');pb.innerHTML=`<b>${PP.n}</b> · ${PP.l}`;pb.hidden=false;pb.onclick=()=>{partF=Pk;showBooks()}}
+  h+=`<div class="chapbar ${Pk}"><span class="chap">${esc(bk.n)} · chapitre ${c}</span>${c>1&&S&&S.a[c-1]?'':'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>'}</div>`;
   if(c===1&&R.i&&R.i.f&&R.i.f.auteur){const F=R.i.f;h+=`<div class="fiche ${Pk}"><div class="fn">${esc(F.nom)}</div><dl><dt>Auteur</dt><dd>${esc(F.auteur)}</dd><dt>Date</dt><dd>${esc(F.date)}</dd><dt>But</dt><dd>${esc(F.but)}</dd></dl><button class="introbtn more2" data-intro>Lire l’introduction complète ›</button></div>`}
   h+=sujet(S,c,Pk);
   {const secs=R.m.map((m,i)=>[m,i]).filter(([m])=>m[0]==='s'&&m[2]===c),nv=vs.length;
@@ -428,7 +433,6 @@ async function render(b,c,opts={}){
   h+=comEnd(C,R,c);
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
   main.innerHTML=h;main._suj=sujet(S,c,Pk);sideEmpty();if(SEL)endSel();
-  main.querySelector('[data-part]').onclick=()=>{partF=Pk;showBooks()};
   main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
   main.querySelectorAll('[data-scroll]').forEach(x=>x.onclick=()=>{const el=document.getElementById('v'+x.dataset.scroll);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});scrollBy(0,-100)}});
   main.querySelectorAll('[data-com]').forEach(x=>x.onclick=()=>showCom(C.find(y=>`${y.c}:${y.v}`===x.dataset.com)));
@@ -601,10 +605,10 @@ function closeSheets(){document.querySelectorAll('.sheet.on').forEach(s=>s.class
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{closeSheets()});
 addEventListener('popstate',()=>closeSheets());
 const PERIODS=[
- {k:'hist',n:'Histoire',g:'Identité',d:'Ce que le chrétien doit être',at:[5,16],nt:[43,43],ic:'<path d="M5 4h11a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h11"/><path d="M5 4a2 2 0 0 0 0 4h1M19 16a2 2 0 0 1 0 4H8"/>'},
- {k:'loi',n:'Loi',g:'Volonté',d:'La volonté de Dieu à faire',at:[0,4],nt:[39,42],ic:'<path d="M6 20V8a3 3 0 0 1 6 0v12zM12 20V8a3 3 0 0 1 6 0v12z"/><path d="M8.5 11h1M8.5 14h1M14.5 11h1M14.5 14h1"/>'},
- {k:'pro',n:'Prophétie',g:'Œuvre',d:'L’œuvre à accomplir',at:[22,38],nt:[65,65],ic:'<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5.8 2.5 2 2.5-1-2.5 0-5 0-7z"/><path d="M8 21h8"/>'},
- {k:'poe',n:'Poésie',g:'Modèle',d:'Le témoignage à laisser',at:[17,21],nt:[44,64],ic:'<path d="M7 3c-1 5 0 11 5 15 5-4 6-10 5-15"/><path d="M9 6v9M12 5v12M15 6v9"/>'}];
+ {k:'hist',l:'Josué à Esther, Actes',n:'Histoire',g:'Identité',d:'Ce que le chrétien doit être',at:[5,16],nt:[43,43],ic:'<path d="M5 4h11a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h11"/><path d="M5 4a2 2 0 0 0 0 4h1M19 16a2 2 0 0 1 0 4H8"/>'},
+ {k:'loi',l:'Genèse à Deutéronome, Matthieu à Jean',n:'Loi',g:'Volonté',d:'La volonté de Dieu à faire',at:[0,4],nt:[39,42],ic:'<path d="M6 20V8a3 3 0 0 1 6 0v12zM12 20V8a3 3 0 0 1 6 0v12z"/><path d="M8.5 11h1M8.5 14h1M14.5 11h1M14.5 14h1"/>'},
+ {k:'pro',l:'Ésaïe à Malachie, Apocalypse',n:'Prophétie',g:'Œuvre',d:'L’œuvre à accomplir',at:[22,38],nt:[65,65],ic:'<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5.8 2.5 2 2.5-1-2.5 0-5 0-7z"/><path d="M8 21h8"/>'},
+ {k:'poe',l:'Job à Cantique, Romains à Jude',n:'Poésie',g:'Modèle',d:'Le témoignage à laisser',at:[17,21],nt:[44,64],ic:'<path d="M7 3c-1 5 0 11 5 15 5-4 6-10 5-15"/><path d="M9 6v9M12 5v12M15 6v9"/>'}];
 function perOf(bi){return PERIODS.find(P=>(bi>=P.at[0]&&bi<=P.at[1])||(bi>=P.nt[0]&&bi<=P.nt[1]))}
 const AB3="Gen Exo Lév Nom Deu Jos Jug Ru 1 Sa|2 Sa|1 Ro|2 Ro|1 Ch|2 Ch|Esd Néh Est Job Psa Pro Ecc Can Ésa Jér Lam Ézé Dan Osé Joë Amo Abd Jon Mic Nah Hab Sop Agg Zac Mal Mat Mar Luc Jn Act Rom 1 Co|2 Co|Gal Éph Phi Col 1 Th|2 Th|1 Ti|2 Ti|Tit Phm Héb Jac 1 Pi|2 Pi|1 Jn|2 Jn|3 Jn|Jud Apo".replace(/\|/g,'§').split(/(?<=[^\d§]) (?!\S§)|§/).map(x=>x.trim()).filter(Boolean);
 let NAV={b:null,c:null,tab:'b'},partF=''; // partF : partie de la grille choisie (Loi, Histoire, Prophétie, Poésie), vide = toutes
