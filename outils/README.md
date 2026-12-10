@@ -29,6 +29,7 @@ Python 3.10+ suffit, sans dépendance externe.
 - `proposals.py` : corrections de coquilles dans les références Segond (38 corrections).
 - `intro.py` : introductions de livres tirées du Segond.
 - `fiches.py` : fiches de livre (auteur, date, destinataires, but, thème, clé), rédigées comme synthèse.
+- `ostervald.py` : sujet de chaque chapitre (Arguments et Réflexions d'Ostervald, 1771, domaine public), transcrit du fac-similé. Écrit `data/resumes/`.
 - `bad_refs.json` / `fixed_refs.json` : références non résolues (6) et corrigées, régénérées à chaque build.
 
 Après un changement de données, augmenter les versions de cache dans `sw.js` (SHELL et DATA)

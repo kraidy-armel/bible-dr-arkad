@@ -183,6 +183,10 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .fiche dd{margin:0;color:var(--ink)}
 .fiche .src{font-size:11.5px;color:var(--soft);margin:10px 0 0}
 .fiche .more2{margin-top:6px}
+.suj .sujt{font-weight:700;color:var(--soft);font-size:12.5px;margin-bottom:4px}
+.suj p{font:16.5px/1.6 "Noto Serif",Georgia,serif;color:var(--ink);margin:0}
+.suj details{margin-top:10px}.suj summary{cursor:pointer;font-weight:600;color:var(--ink);padding:4px 0}.suj details p{margin-top:6px}
+.suj .sujb{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;margin-top:6px;font-size:12.5px;color:var(--soft)}
 .clev{border:0;background:none;padding:0;font:italic 700 15px "Noto Serif",Georgia,serif;color:var(--ink);border-bottom:2px dotted var(--gold)}
 .inch{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--soft);margin:10px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .inch summary{cursor:pointer;font-weight:600;color:var(--ink)}
@@ -378,11 +382,14 @@ async function render(b,c,opts={}){
   try{[D,R]=await Promise.all([get('darby',b),get('ref',b)]); if(cfg.lsg)L=await get('lsg',b)}
   catch(e){main.innerHTML='<p class="load">Ce livre n’est pas encore enregistré sur le téléphone. Connectez-vous une fois à internet pour le télécharger.</p>';return}
   let C=[],N={};if(COM.includes(b)){try{C=await get('etudes',b)}catch(e){}try{N=await get('neuchatel',b)}catch(e){}} // le commentaire est facultatif
+  let S=null;if(RES.includes(b)){try{S=await get('resumes',b)}catch(e){}} // le sujet du chapitre est facultatif
+  if(pos.b!==b||pos.c!==c)return; // un autre chapitre a été demandé entre-temps
   const vs=D.t[c-1],P=new Set(D.p[c-1]||[]); let h='',inPara=false;
   h+=`<button class="back ui${backStack.length?' on':''}" id="back">← Retour à ${backStack.length?esc(backStack[backStack.length-1].t):''}</button>`;
   const PP=perOf(B.indexOf(bk)),Pk=PP.k;
-  h+=`<div class="chapbar ${Pk}"><span class="chap"><button class="part" data-part="${Pk}">${PP.n}</button> ${esc(bk.n)} · chapitre ${c}</span><button class="introbtn" id="introBtn">ⓘ Introduction au livre</button></div>`;
+  h+=`<div class="chapbar ${Pk}"><span class="chap"><button class="part" data-part="${Pk}">${PP.n}</button> ${esc(bk.n)} · chapitre ${c}</span>${c>1&&S&&S.a[c-1]?'':'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>'}</div>`;
   if(c===1&&R.i&&R.i.f&&R.i.f.auteur){const F=R.i.f;h+=`<div class="fiche ${Pk}"><div class="fn">${esc(F.nom)}</div><dl><dt>Auteur</dt><dd>${esc(F.auteur)}</dd><dt>Date</dt><dd>${esc(F.date)}</dd><dt>But</dt><dd>${esc(F.but)}</dd></dl><button class="introbtn more2" data-intro>Lire l’introduction complète ›</button></div>`}
+  h+=sujet(S,c,Pk);
   {const secs=R.m.map((m,i)=>[m,i]).filter(([m])=>m[0]==='s'&&m[2]===c),nv=vs.length;
    if(secs.length>1){h+=`<details class="inch"><summary>Dans ce chapitre · ${secs.length} sections</summary><ol>${secs.map(([m],j)=>{const a=m[3],z=j+1<secs.length?secs[j+1][0][3]-1:nv;return `<li><button data-scroll="${a}"><span>${esc(m[1])}</span><em>v. ${a}${z>a?'-'+z:''}</em></button></li>`}).join('')}</ol></details>`}
    else if(!secs.length){const prev=R.m.filter(m=>m[0]==='s'&&(m[2]<c)).pop();if(prev)h+=`<div class="inch suite">Suite : <b>${esc(prev[1])}</b></div>`}}
@@ -402,7 +409,7 @@ async function render(b,c,opts={}){
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
   main.innerHTML=h;sideEmpty();if(SEL)endSel();
   main.querySelector('[data-part]').onclick=()=>{partF=Pk;showBooks()};
-  $('#introBtn').onclick=()=>showIntro(b);main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
+  main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
   main.querySelectorAll('[data-scroll]').forEach(x=>x.onclick=()=>{const el=document.getElementById('v'+x.dataset.scroll);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});scrollBy(0,-100)}});
   main.querySelectorAll('[data-com]').forEach(x=>x.onclick=()=>showCom(C.find(y=>`${y.c}:${y.v}`===x.dataset.com)));
   $('#prev').onclick=()=>{if(prev){audioStop();render(...prev);scrollTo(0,0)}};
@@ -795,6 +802,13 @@ async function offline(force){
   }catch(e){store.set('offline6',false);show('Téléchargement interrompu : reconnectez-vous, puis Menu › Réglages › Vérifier / télécharger.',0);setTimeout(()=>$('#dl').classList.remove('on'),9000)}
 }
 
+/* ---------- sujet du chapitre ---------- */
+const RES=['GEN']; // livres qui ont un résumé par chapitre (data/resumes/ : Arguments et Réflexions d’Ostervald)
+function sujet(S,c,Pk){
+  if(!S||!S.a[c-1])return '';
+  const r=S.r[c];
+  return `<div class="fiche suj ${Pk}"><div class="sujt">Sujet du chapitre</div><p>${esc(S.a[c-1])}</p>${r?`<details><summary>Orientation : ce qu’il faut en retenir</summary><p>${esc(r)}</p></details>`:''}<div class="sujb"><span>J.-F. Ostervald, 1771</span>${c>1?'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>':''}</div></div>`;
+}
 /* ---------- commentaire ---------- */
 const COM=['GEN']; // livres qui ont un commentaire (data/etudes/ : Darby, data/neuchatel/ : Bible annotée)
 // Darby, par péricope : replié en fin de chapitre. (Neuchâtel est en bas de la fenêtre du verset.)

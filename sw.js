@@ -1,6 +1,6 @@
 // Bible du Dr Arkad — service worker (hors connexion)
-const SHELL='bda-shell-v29', DATA='bda-data-v6';
-const SHELL_FILES=['./','index.html','manifest.json','data/books.json','icons/icon-192.png','icons/icon-512.png','icons/favicon-64.png','icons/apple-180.png','icons/mark-192.png'];
+const SHELL='bda-shell-v30', DATA='bda-data-v6';
+const SHELL_FILES=['./','index.html','manifest.json','data/books.json','data/resumes/GEN.json','icons/icon-192.png','icons/icon-512.png','icons/favicon-64.png','icons/apple-180.png','icons/mark-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>![SHELL,DATA,'bda-fonts'].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -8,7 +8,7 @@ self.addEventListener('fetch',e=>{
   const url=new URL(req.url);
   // données bibliques : cache d'abord
   if(url.pathname.includes('/data/all-'))return;
-  if(url.pathname.includes('/data/')&&!url.pathname.endsWith('books.json')){
+  if(url.pathname.includes('/data/')&&!url.pathname.endsWith('books.json')&&!url.pathname.includes('/data/resumes/')){
     e.respondWith(caches.open(DATA).then(c=>c.match(req)).then(r=>r||fetch(req).then(res=>{if(res.ok){const cp=res.clone();caches.open(DATA).then(c=>c.put(req,cp))}return res})));return;
   }
   // polices Google : cache d'abord
