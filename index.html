@@ -292,7 +292,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 let B=null,BUNDLES=null,MAPS={},cache={},pos=store.get('pos',{b:'GEN',c:1}),open=null,backStack=[];
 let notes=store.get('notes',{}),marks=store.get('marks',{}),tags=store.get('tags',{}),cfg=store.get('cfg',{size:'',lsg:false});
 const main=$('#main');
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||2200)}
 function book(c){return B.find(b=>b.c===c)}
 async function get(kind,code){
   const k=kind+code; if(cache[k])return cache[k];
@@ -539,7 +539,7 @@ $('#menuB').addEventListener('click',async e=>{
     B2.innerHTML=back+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,k=>`<span style="display:block;font:14px/1.5 Inter,sans-serif;color:var(--soft);margin-top:4px">✎ ${esc(notes[k])}</span>`)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)}
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div class="sec">Taille du texte</div><div class="row">${[['m','Petite'],['','Normale'],['l','Grande'],['xl','Très grande']].map(([s,n])=>`<button class="tb" data-size="${s}" aria-pressed="${cfg.size===s}">${n}</button>`).join('')}</div>
-    <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?TTS.getVoices().filter(v=>/^fr/i.test(v.lang)).map(v=>`<option ${cfg.voice===v.name?"selected":""}>${esc(v.name)}</option>`).join("")||"<option>Voix par défaut du téléphone</option>":"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
+    <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
     <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline6',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
     B2.innerHTML=back+`<p class="info">Vos notes, surlignages et votre grille sont gardés sur ce téléphone. Faites une sauvegarde de temps en temps (par exemple pour changer de téléphone).</p><div class="row"><button class="btn" data-exp>Télécharger ma sauvegarde</button><label class="btn alt" style="display:inline-grid;place-items:center">Restaurer une sauvegarde<input type="file" accept=".json,application/json" data-imp hidden></label></div>`}
@@ -682,19 +682,40 @@ $('#sCancel').onclick=endSel;
    main.classList.remove('sw-l','sw-r');void main.offsetWidth;main.classList.add(dx>0?'sw-r':'sw-l');btn.click()},{passive:true})}
 /* ---------- lecture audio ---------- */
 const TTS='speechSynthesis' in window?speechSynthesis:null;
-let AUD=null,wake=null;const SPEEDS=[0.85,1,1.15,1.3];
-function frVoice(){const vs=TTS.getVoices().filter(v=>/^fr/i.test(v.lang));return vs.find(v=>v.name===cfg.voice)||vs.find(v=>/fr[-_]FR/i.test(v.lang)&&v.localService)||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs[0]||null}
+let AUD=null,wake=null,ttsGen=0,ttsOk=false,ttsTimer=0;const SPEEDS=[0.85,1,1.15,1.3],ttsBad=new Set();
+const APPLE=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function ttsVoices(){try{return Array.from(TTS.getVoices()||[])}catch(e){return []}}
+function frVoices(){return ttsVoices().filter(v=>/^fr/i.test(v.lang))}
+// Tout ce qu'on peut essayer, du meilleur au dernier recours ; chaque téléphone a ses propres pannes.
+function ttsChoices(){
+  const all=ttsVoices(),score=v=>(v.name===cfg.voice?8:0)+(/^fr[-_]FR/i.test(v.lang)?2:0)+(v.localService?1:0);
+  const L=frVoices().sort((a,b)=>score(b)-score(a)).map(v=>({id:'v:'+(v.voiceURI||v.name)+'|'+v.lang,voice:v,lang:v.lang.replace('_','-')}));
+  L.push({id:'fr-FR',lang:'fr-FR'},{id:'fr',lang:'fr'});
+  const d=all.find(v=>v.default&&!/^fr/i.test(v.lang));
+  L.push(d?{id:'defaut',voice:d,lang:d.lang.replace('_','-'),other:true}:{id:'defaut',lang:'',other:true});
+  return L.filter(x=>!ttsBad.has(x.id));
+}
+const TTS_ERR={'network':'la voix choisie a besoin d’internet','language-unavailable':'la voix française n’est pas installée','voice-unavailable':'la voix choisie n’est pas disponible','audio-busy':'une autre application utilise le son','audio-hardware':'le son du téléphone ne répond pas','synthesis-failed':'le moteur vocal du téléphone a échoué','synthesis-unavailable':'aucun moteur vocal n’est activé','muette':'le moteur vocal ne répond pas'};
+// Les voix arrivent parfois en retard : on les attend un peu, mais jamais sans fin.
+function voicesReady(){return ttsVoices().length?Promise.resolve():new Promise(ok=>{let n=0;const t=setInterval(()=>{if(ttsVoices().length||++n>=10){clearInterval(t);ok()}},100)})}
+// Toutes les voix coupent mieux les longs versets si on les découpe à la ponctuation.
+function ttsParts(s){const out=[];let cur='';for(const w of s.match(/[^.!?;:]+[.!?;:]*\s*/g)||[s]){if(cur&&(cur+w).length>180){out.push(cur);cur=''}cur+=w}if(cur.trim())out.push(cur);return out}
+async function keepAwake(){if(wake&&!wake.released)return;try{const w=await navigator.wakeLock?.request('screen');if(!w)return;if(AUD)wake=w;else w.release()}catch(e){}}
 async function audioQueue(){const D=await get('darby',pos.b),R=main._R,q=[];
   D.t[pos.c-1].forEach((t,i)=>{const n=i+1;R.m.forEach(m=>{if(m[0]==='s'&&m[2]===pos.c&&m[3]===n)q.push({n,s:m[1]})});q.push({n,v:n,s:plainV(t)})});
   return q}
-async function audioStart(fromV){
-  if(!TTS){toast('La lecture vocale n’est pas disponible sur cet appareil');return}
-  TTS.cancel();const q=await audioQueue();let i=fromV?q.findIndex(x=>x.v===fromV):0;if(i<0)i=0;
+function ttsHush(){ttsGen++;clearTimeout(ttsTimer);try{TTS.cancel()}catch(e){}}
+async function audioStart(fromV,auto){
+  if(!TTS||!('SpeechSynthesisUtterance' in window)){toast('Ce navigateur ne sait pas lire à voix haute. Ouvrez la Bible dans Chrome (ou Safari sur iPhone).',7000);return}
+  ttsHush();if(!auto)ttsBad.clear();
+  if(APPLE&&!ttsOk)try{const p=new SpeechSynthesisUtterance(' ');p.volume=0;TTS.speak(p)}catch(e){} // iPhone : la voix doit être lancée pendant le toucher
+  const g=ttsGen,q=await audioQueue();await voicesReady();if(g!==ttsGen)return;
+  let i=fromV?q.findIndex(x=>x.v===fromV):0;if(i<0)i=0;
   if(!fromV)q.unshift({n:1,s:`${book(pos.b).n}, chapitre ${pos.c}.`});
   AUD={q,i,playing:true};$('#audBar').classList.add('on');document.body.classList.add('has-bar');$('#aPlay').textContent='❚❚';
   $('#aSpeed').textContent=(cfg.rate||1)+'×';
-  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
-  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:`${book(pos.b).n} ${pos.c}`,artist:'Bible du Dr Arkad'});navigator.mediaSession.setActionHandler('pause',audioToggle);navigator.mediaSession.setActionHandler('play',audioToggle);navigator.mediaSession.setActionHandler('nexttrack',()=>audioJump(1));navigator.mediaSession.setActionHandler('previoustrack',()=>audioJump(-1))}
+  keepAwake();
+  if('mediaSession' in navigator&&'MediaMetadata' in window)try{navigator.mediaSession.metadata=new MediaMetadata({title:`${book(pos.b).n} ${pos.c}`,artist:'Bible du Dr Arkad'});navigator.mediaSession.setActionHandler('pause',audioToggle);navigator.mediaSession.setActionHandler('play',audioToggle);navigator.mediaSession.setActionHandler('nexttrack',()=>audioJump(1));navigator.mediaSession.setActionHandler('previoustrack',()=>audioJump(-1))}catch(e){}
   speakCur();
 }
 function speakCur(){
@@ -703,25 +724,46 @@ function speakCur(){
   if(!it){nextChapter();return}
   if(it.v){const el=document.getElementById('v'+it.v);if(el){el.classList.add('reading');el.scrollIntoView({block:'center',behavior:'smooth'})}}
   $('#audRef').textContent=`${shortName(pos.b)} ${pos.c}${it.v?':'+it.v:''}`;
-  const u=new SpeechSynthesisUtterance(it.s);u.lang='fr-FR';const vo=frVoice();if(vo)u.voice=vo;u.rate=cfg.rate||1;
-  $('#audInfo').textContent=vo?vo.name.replace(/\s*\(.*\)/,''):'Voix du téléphone';
-  const t0=Date.now();
-  u.onend=()=>{if(!(AUD&&AUD.playing&&AUD.q[AUD.i]===it))return;
-    if(Date.now()-t0<150&&it.s.length>20){AUD.fast=(AUD.fast||0)+1;if(AUD.fast>=3){audioStop();toast('La voix du téléphone ne répond pas. Vérifiez qu’une voix française est installée (Paramètres › Synthèse vocale).');return}}else AUD.fast=0;
-    AUD.i++;speakCur()};
-  u.onerror=e=>{if(e.error==='interrupted'||e.error==='canceled')return;audioStop();toast('Lecture vocale impossible : vérifiez qu’une voix française est installée sur le téléphone.')};
-  TTS.speak(u);
+  speakPart(ttsParts(it.s),0);
 }
+function speakPart(parts,k){
+  if(!AUD||!AUD.playing)return;
+  if(k>=parts.length){AUD.i++;speakCur();return}
+  const ch=ttsChoices()[0];if(!ch){ttsFail();return}
+  const g=++ttsGen,u=new SpeechSynthesisUtterance(parts[k]);if(ch.lang)u.lang=ch.lang;if(ch.voice)u.voice=ch.voice;u.rate=cfg.rate||1;
+  AUD.u=u; // gardé en mémoire : sinon Chrome peut l'effacer avant la fin
+  $('#audInfo').textContent=ch.voice?ch.voice.name.replace(/\s*\(.*\)/,''):'Voix du téléphone';
+  const t0=Date.now(),live=()=>g===ttsGen&&AUD&&AUD.playing;let begun=false;
+  const bad=code=>{if(!live())return;ttsHush();ttsBad.add(ch.id);AUD.err=code;setTimeout(()=>{if(ttsGen===g+1)speakPart(parts,k)},120)};
+  u.onstart=()=>{if(!live())return;begun=true;clearTimeout(ttsTimer);
+    if(ch.other&&!AUD.warned){AUD.warned=true;toast('Aucune voix française ne répond : lecture avec la voix par défaut du téléphone.',6000)}};
+  u.onend=()=>{if(!live())return;clearTimeout(ttsTimer);
+    if(Date.now()-t0<150&&parts[k].length>20)return bad('muette');
+    ttsOk=true;speakPart(parts,k+1)};
+  u.onerror=e=>{if(!live())return;clearTimeout(ttsTimer);
+    if(e.error==='interrupted'||e.error==='canceled'){audioPause();return} // appel reçu, autre application…
+    if(e.error==='not-allowed'){audioPause();toast('Touchez ▶ pour lancer la lecture.',6000);return}
+    bad(e.error||'inconnue')};
+  clearTimeout(ttsTimer);
+  const watch=()=>{if(!live()||begun)return;if(document.hidden){ttsTimer=setTimeout(watch,6000);return}bad('muette')};
+  if(!ttsOk||ttsBad.size)ttsTimer=setTimeout(watch,6000);
+  try{if(TTS.paused)TTS.resume();TTS.speak(u)}catch(e){bad('inconnue')}
+}
+function ttsFail(){const c=AUD&&AUD.err||'inconnue';audioStop();ttsBad.clear();
+  toast(`Lecture vocale impossible : ${TTS_ERR[c]||'erreur de la voix du téléphone'}. Vérifiez Paramètres › Synthèse vocale. (code : ${c})`,9000)}
 async function nextChapter(){const bk=book(pos.b),bi=B.indexOf(bk),nx=pos.c<bk.ch?[pos.b,pos.c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
-  if(!nx){audioStop();return}await render(...nx);audioStart(0)}
-function audioToggle(){if(!AUD)return;if(AUD.playing){AUD.playing=false;TTS.cancel();$('#aPlay').textContent='▶'}else{AUD.playing=true;$('#aPlay').textContent='❚❚';speakCur()}}
-function audioJump(d){if(!AUD)return;let i=AUD.i+d;while(AUD.q[i]&&!AUD.q[i].v)i+=d;AUD.i=Math.max(0,i);TTS.cancel();AUD.playing=true;$('#aPlay').textContent='❚❚';speakCur()}
-function audioStop(){if(TTS)TTS.cancel();AUD=null;document.querySelectorAll('.v.reading').forEach(x=>x.classList.remove('reading'));$('#audBar').classList.remove('on');if(!SEL)document.body.classList.remove('has-bar');try{wake&&wake.release()}catch(e){}wake=null}
+  if(!nx){audioStop();return}await render(...nx);if(AUD)audioStart(0,true)}
+function audioPause(){if(!AUD)return;AUD.playing=false;ttsHush();$('#aPlay').textContent='▶'}
+function audioPlay(){if(!AUD)return;ttsHush();AUD.playing=true;$('#aPlay').textContent='❚❚';keepAwake();const g=ttsGen;if(APPLE)speakCur();else setTimeout(()=>{if(g===ttsGen)speakCur()},80)} // Android perd parfois une lecture lancée juste après un arrêt
+function audioToggle(){if(!AUD)return;if(AUD.playing)audioPause();else{ttsBad.clear();audioPlay()}}
+function audioJump(d){if(!AUD)return;let i=AUD.i+d;while(AUD.q[i]&&!AUD.q[i].v)i+=d;AUD.i=Math.max(0,i);audioPlay()}
+function audioStop(){if(TTS)ttsHush();AUD=null;document.querySelectorAll('.v.reading').forEach(x=>x.classList.remove('reading'));$('#audBar').classList.remove('on');if(!SEL)document.body.classList.remove('has-bar');try{wake&&wake.release()}catch(e){}wake=null}
 $('#bPlay').onclick=()=>{if(AUD)audioStop();else audioStart(0)};
 $('#aPlay').onclick=audioToggle;$('#aPrev').onclick=()=>audioJump(-1);$('#aNext').onclick=()=>audioJump(1);$('#aStop').onclick=audioStop;
-$('#aSpeed').onclick=()=>{const r=cfg.rate||1,n=SPEEDS[(SPEEDS.indexOf(r)+1)%SPEEDS.length];cfg.rate=n;store.set('cfg',cfg);$('#aSpeed').textContent=n+'×';if(AUD&&AUD.playing){TTS.cancel();speakCur()}};
-document.addEventListener('visibilitychange',async()=>{if(AUD&&document.visibilityState==='visible'&&!wake){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
-if(TTS)TTS.onvoiceschanged=()=>{};
+$('#aSpeed').onclick=()=>{const r=cfg.rate||1,n=SPEEDS[(SPEEDS.indexOf(r)+1)%SPEEDS.length];cfg.rate=n;store.set('cfg',cfg);$('#aSpeed').textContent=n+'×';if(AUD&&AUD.playing)audioPlay()};
+document.addEventListener('visibilitychange',()=>{if(AUD&&AUD.playing&&document.visibilityState==='visible')keepAwake()});
+function voiceOpts(){const L=frVoices(),sel=L.some(v=>v.name===cfg.voice);return `<option value=""${sel?'':' selected'}>Automatique (conseillé)</option>`+L.map(v=>`<option value="${esc(v.name)}"${cfg.voice===v.name?' selected':''}>${esc(v.name)}</option>`).join('')}
+if(TTS){const vc=()=>{const s=$('#voiceSel');if(s)s.innerHTML=voiceOpts()};ttsVoices();if(TTS.addEventListener)TTS.addEventListener('voiceschanged',vc);else TTS.onvoiceschanged=vc}
 
 /* ---------- dictée des notes ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,DROID=/Android/i.test(navigator.userAgent);
