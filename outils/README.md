@@ -15,7 +15,7 @@ Python 3.10+ suffit, sans dépendance externe.
 
 | Source | Rôle | Emplacement |
 |---|---|---|
-| Louis Segond 1910 « à parallèles » (USFM, domaine public, UBS) | titres de péricopes, lignes de références, paragraphes, introductions | `sources/lsg/p.sfm/` (inclus) |
+| Louis Segond 1910 « à parallèles » (USFM, domaine public, UBS) | titres de péricopes, lignes de références, paragraphes, introductions | `sources/lsg/p.sfm/` (inclus ; origine : github.com/BibleCorps/FRA-B-LSG1910-PD-UBS) |
 | scrollmapper/bible_databases | texte Darby français (FreJND), KJV (noms anglais), références TSK/OpenBible | `sources/bible_databases/` (téléchargé) |
 | Copenhagen-Alliance/versification-specification | correspondance de versification anglaise ↔ originale | `sources/versification-specification/` (téléchargé) |
 
