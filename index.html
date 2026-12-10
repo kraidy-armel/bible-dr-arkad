@@ -387,7 +387,7 @@ function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');c
 function book(c){return B.find(b=>b.c===c)}
 async function get(kind,code){
   const k=kind+code; if(cache[k])return cache[k];
-  let r=await fetch(`data/${kind}/${code}.json`); if(!r.ok)throw new Error(r.status);
+  let r=await fetch(`data/${kind}/${code}.json${comV(kind,code)}`); if(!r.ok)throw new Error(r.status);
   let d=await r.json();
   if(kind==='darby'&&Array.isArray(d)){ // ancien format resté en mémoire : on recharge la version à jour
     try{const r2=await fetch(`data/${kind}/${code}.json?v=${Date.now()}`,{cache:'reload'});const d2=await r2.json();if(!Array.isArray(d2)){d=d2;const c=await caches.open('bda-data-v6');c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d2),{headers:{'Content-Type':'application/json'}}))}}catch(e){}
@@ -431,7 +431,6 @@ async function render(b,c,opts={}){
   let D,R,L=null;
   try{[D,R]=await Promise.all([get('darby',b),get('ref',b)]); if(cfg.lsg)L=await get('lsg',b)}
   catch(e){main.innerHTML='<p class="load">Ce livre n’est pas encore enregistré sur le téléphone. Connectez-vous une fois à internet pour le télécharger.</p>';return}
-  let C=[],N={};if(COM.includes(b)){try{C=await get('etudes',b)}catch(e){}try{N=await get('neuchatel',b)}catch(e){}} // le commentaire est facultatif
   let S=null;if(RES.includes(b)){try{S=await get('resumes',b)}catch(e){}} // le sujet du chapitre est facultatif
   if(pos.b!==b||pos.c!==c)return; // un autre chapitre a été demandé entre-temps
   const vs=D.t[c-1]; let h='';
@@ -454,16 +453,15 @@ async function render(b,c,opts={}){
     h+=`<div class="para"><span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}<span class="t">${fmt(t)}</span>${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${VOX[k]?voxIcon:''}${ls}</span> <span class="panelhost" id="p${n}"></span></div>`+rpi(n);
   });
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
-  h+=comEnd(C,R,c)+`<div id="planBox">${planEnd(b,c)}</div>`;
+  h+=`<div id="comBox"></div><div id="planBox">${planEnd(b,c)}</div>`;
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
   main.innerHTML=h;main._suj=sujet(S,c,Pk,b);sideEmpty();if(SEL)endSel();
   main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
   main.querySelectorAll('[data-scroll]').forEach(x=>x.onclick=()=>{const el=document.getElementById('v'+x.dataset.scroll);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});scrollBy(0,-100)}});
-  main.querySelectorAll('[data-com]').forEach(x=>x.onclick=()=>showCom(C.find(y=>`${y.c}:${y.v}`===x.dataset.com)));
   $('#prev').onclick=()=>{if(prev){audioStop();render(...prev);scrollTo(0,0)}};
   $('#next').onclick=()=>{if(next){audioStop();render(...next);scrollTo(0,0)}};
   $('#back').onclick=()=>{const p=backStack.pop();render(p.b,p.c,{v:p.v})};
-  main._R=R;main._N=N;
+  main._R=R;main._N={};loadCom(b,c,R);
   if(opts.keep)scrollTo(0,opts.keep);
   if(opts.v){const el=document.getElementById('v'+opts.v);if(el){el.scrollIntoView({block:'center'});if(opts.openPanel)togglePanel(opts.v);else{el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)}}}
   else scrollTo(0,0);
@@ -507,7 +505,7 @@ async function togglePanel(n){
   <section class="vs" data-vs="words"></section>
   <section class="vs" data-vs="note"><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><button class="mic" data-corr><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 4.5 4.5L20 6"/></svg><span>Corriger</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="cor" data-cor aria-live="polite"></div><div class="vox" data-vox>${voxHtml(k)}</div></section>
   <section class="vs" data-vs="class"><div class="thl">Ma grille <i>un seul axe par verset</i></div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}"><b aria-hidden="true">${g==='O'?'Œ':g}</b>${nm}</button>`).join('')}</div><div class="thbox">${thBox(k)}</div></section>
-  ${main._N[`${c}:${n}`]?`<button class="vpn" data-ban="${n}"><span>Commentaire de Neuchâtel</span><i aria-hidden="true">›</i></button>`:''}
+  <div data-bann="${n}">${banBtn(c,n)}</div>
   <div class="acts">${act('listen','Écouter')}${act('share','Partager')}${act('select','Plusieurs')}</div>
   </div>`;
   box.dataset.k=k;vpTab(box,vpAt);vpDots(box);
@@ -899,7 +897,7 @@ async function openMenu(w){
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div id="disp">${dispBox()}</div>
     <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
-    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline6',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div><div class="row"><button class="tb" data-dlx>Télécharger aussi le lexique (11 Mo)</button></div><div class="info" id="lexInfo">${store.get('lexOff',false)?'Le lexique est enregistré sur cet appareil.':'Sans téléchargement, le lexique s’ouvre avec internet.'}</div>`}
+    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline6',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div><div class="row"><button class="tb" data-dlx>Télécharger aussi le lexique (11 Mo)</button></div><div class="info" id="lexInfo">${store.get('lexOff',false)?'Le lexique est enregistré sur cet appareil.':'Sans téléchargement, le lexique s’ouvre avec internet.'}</div><div class="row"><button class="tb" data-dlc>Télécharger aussi les commentaires</button></div><div class="info" id="comInfo">${store.get('comOff'+COMN(),false)?'Les commentaires sont enregistrés sur cet appareil.':'Sans téléchargement, les commentaires s’ouvrent avec internet.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
     B2.innerHTML=back+`<div class="bak" id="bakInfo">${bakInfo()}</div>
     <p class="info">${SYNC?'Vos notes sont aussi copiées dans votre Google Drive. Une sauvegarde de temps en temps reste une bonne précaution.':'Vos notes sont gardées sur cet appareil seulement. Sans sauvegarde, elles sont perdues si vous le perdez.'}</p><p class="info" id="voxInfo">Préparation des notes audio…</p>
@@ -935,6 +933,7 @@ document.addEventListener('click',e=>{
   const l=e.target.closest('[data-lsg]');if(l){cfg.lsg=!cfg.lsg;store.set('cfg',cfg);l.setAttribute('aria-pressed',cfg.lsg);render(pos.b,pos.c)}
   if(e.target.closest('[data-dl]'))offline(true);
   if(e.target.closest('[data-dlx]'))lexOffline();
+  if(e.target.closest('[data-dlc]'))comOffline();
   if(e.target.closest('[data-exp]')){saveAll();download(backupFile());backupDone();toast('Sauvegarde enregistrée dans vos téléchargements',3000)}
   if(e.target.closest('[data-send]')){saveAll();navigator.share({files:[backupFile()],title:'Sauvegarde de ma Bible'}).then(backupDone).catch(x=>{if(x.name!=='AbortError')toast('Envoi impossible : utilisez « Enregistrer sur cet appareil »',4000)})}
   if(e.target.closest('[data-undo]')){voxHush();const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;themes=u.themes||{};plan=u.plan||plan;pass=u.pass||pass;mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}Promise.all((u.vox||[]).map(voxDel)).catch(()=>{}).then(voxSaveUI);render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
@@ -1074,11 +1073,21 @@ function sujet(S,c,Pk,b){
   return `<div class="fiche suj ${Pk}"><div class="sujt">Sujet du chapitre</div><p data-hd="suj:${b} ${c}">${esc(S.a[c-1])}</p>${r?`<details><summary>Orientation : ce qu’il faut en retenir</summary><p data-hd="ori:${b} ${c}">${esc(r)}</p></details>`:''}<div class="sujb"><span>J.-F. Ostervald, 1771</span>${hlBtn()}${c>1?'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>':''}</div></div>`;
 }
 /* ---------- commentaire ---------- */
-const COM=['GEN']; // livres qui ont un commentaire (data/etudes/ : Darby, data/neuchatel/ : Bible annotée)
+// data/etudes/ : Darby, tous les livres ; data/neuchatel/ : Bible annotée. Un fichier qui change reçoit un numéro plus grand.
+const DAR=2,NEU={GEN:2,EXO:1,LEV:1,NUM:1,DEU:1,JOS:1,RUT:1,EZK:1};
+const comV=(kind,b)=>kind==='etudes'?'?v='+DAR:kind==='neuchatel'?'?v='+NEU[b]:'';
+const banBtn=(c,n)=>main._N[`${c}:${n}`]?`<button class="vpn" data-ban="${n}"><span>Commentaire de Neuchâtel</span><i aria-hidden="true">›</i></button>`:'';
+// le commentaire arrive après le chapitre, qu'il ne doit jamais faire attendre
+function loadCom(b,c,R){
+  const ici=()=>pos.b===b&&pos.c===c&&main._R===R;
+  get('etudes',b).then(C=>{if(!ici())return;const x=$('#comBox');x.innerHTML=comEnd(C,R,c);
+    x.querySelectorAll('[data-com]').forEach(y=>y.onclick=()=>showCom(C.find(z=>`${z.c}:${z.v}`===y.dataset.com)))}).catch(()=>{});
+  if(NEU[b])get('neuchatel',b).then(N=>{if(!ici())return;main._N=N;document.querySelectorAll('[data-bann]').forEach(x=>x.innerHTML=banBtn(c,x.dataset.bann))}).catch(()=>{});
+}
 // Darby, par péricope : replié en fin de chapitre. (Neuchâtel est en bas de la fenêtre du verset.)
 function comEnd(C,R,c){
   const S=R.m.filter(m=>m[0]==='s'),av=S.filter(m=>m[2]<c).pop(),ici=S.some(m=>m[2]===c&&m[3]===1);
-  const E=C.filter(x=>x.c===c||(!ici&&av&&x.c===av[2]&&x.v===av[3])); // avec la péricope commencée au chapitre précédent
+  const E=C.filter(x=>(x.c<=c&&c<=(x.e||x.c))||(!ici&&av&&x.c===av[2]&&x.v===av[3])); // avec la péricope commencée au chapitre précédent
   if(!E.length)return '';
   return `<details class="cdet comend"><summary>Commentaire de Darby</summary><div class="row">${E.map(x=>`<button class="combtn" data-com="${x.c}:${x.v}">${esc(x.ref)} ›</button>`).join('')}</div></details>`;
 }
@@ -1268,10 +1277,15 @@ $('#lexB').addEventListener('click',e=>{
   if(e.target.closest('[data-lxm]')){lexMore();return}
   const r=e.target.closest('[data-k]');if(r){const m=r.dataset.k.match(/^(\S+) (\d+):(\d+)$/);jump(m[1],+m[2],+m[3],false)}});
 async function lexOffline(){
-  const L=[...B.map(b=>'strong/'+b.c),'lex/h','lex/g','conc/v',...Array.from({length:9},(_,i)=>'conc/h'+i),...Array.from({length:6},(_,i)=>'conc/g'+i)],di=()=>$('#lexInfo');
+  return saveList([...B.map(b=>`strong/${b.c}.json`),'lex/h.json','lex/g.json','conc/v.json',...Array.from({length:9},(_,i)=>`conc/h${i}.json`),...Array.from({length:6},(_,i)=>`conc/g${i}.json`)],'#lexInfo','Lexique','Le lexique est enregistré sur cet appareil.','lexOff');
+}
+const comOffline=()=>saveList([...B.map(b=>`etudes/${b.c}.json${comV('etudes')}`),...Object.keys(NEU).map(b=>`neuchatel/${b}.json${comV('neuchatel',b)}`)],'#comInfo','Commentaires','Les commentaires sont enregistrés sur cet appareil.','comOff'+COMN());
+const COMN=()=>DAR+'-'+Object.values(NEU).reduce((a,b)=>a+b,0);
+async function saveList(L,box,nom,fini,cle){
+  const di=()=>$(box);
   try{const c=await caches.open('bda-data-v6');let n=0;
-    for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(async f=>{const u=new URL(`data/${f}.json`,location.href).href;if(!await c.match(u)){const r=await fetch(u);if(!r.ok)throw new Error(r.status);await c.put(u,r)}n++;if(di())di().textContent=`Lexique : ${Math.round(n*100/L.length)} %`}));
-    store.set('lexOff',true);if(di())di().textContent='Le lexique est enregistré sur cet appareil.'}
+    for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(async f=>{const u=new URL(`data/${f}`,location.href).href;if(!await c.match(u)){const r=await fetch(u);if(!r.ok)throw new Error(r.status);await c.put(u,r)}n++;if(di())di().textContent=`${nom} : ${Math.round(n*100/L.length)} %`}));
+    store.set(cle,true);if(di())di().textContent=fini}
   catch(e){if(di())di().textContent='Téléchargement interrompu. Réessayez avec internet.'}
 }
 
