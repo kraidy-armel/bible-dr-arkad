@@ -14,8 +14,8 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#faf6ee,#10151f);--card:light-dark(#fffdf8,#171e2c);--ink:light-dark(#1c2a44,#e9e3d6);--soft:light-dark(#5d6577,#a7adba);--gold:light-dark(#9a7424,#d8b467);--goldbg:light-dark(#f3e7c9,#2a2617);--line:light-dark(#e6dcc8,#2a3243);--hl:light-dark(#fbefd2,#252a1f);--mark:light-dark(#fff1a8,#4a4320);--navy:light-dark(#1c2a44,#2f4a78)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
-:root{--fs:20px}
+html{scroll-padding-top:calc(var(--top) + 20px)}
+:root{--fs:20px;--w:1180px;--px:max(4vw,14px,env(safe-area-inset-left),env(safe-area-inset-right));--top:64px}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.75 "Noto Serif",Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 body.s-m{--fs:17px}body.s-l{--fs:23px}body.s-xl{--fs:27px}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -26,7 +26,7 @@ button{cursor:pointer}
 
 /* barre du haut */
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-.top .in{max-width:1180px;margin:0 auto;padding:8px max(4vw,12px);display:flex;align-items:center;gap:6px;font-family:Inter,system-ui,sans-serif}
+.top .in{max-width:var(--w);margin:0 auto;padding:8px var(--px);display:flex;align-items:center;gap:6px;font-family:Inter,system-ui,sans-serif}
 .brand{font-size:11px;font-weight:600;color:var(--gold);display:block;line-height:1}
 .logo{width:40px;height:40px;border-radius:10px;flex:none}
 .where{flex:1;display:flex;flex-direction:column;align-items:flex-start;border:0;background:none;padding:4px 2px;text-align:left}
@@ -34,15 +34,17 @@ button{cursor:pointer}
 .where b::after{content:" ▾";font-size:14px;color:var(--soft)}
 .ib{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:18px;flex:none}
 .ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dl{max-width:1180px;margin:0 auto;padding:0 max(4vw,12px) 6px;font:13px Inter,system-ui,sans-serif;color:var(--soft);display:none}
+.dl{max-width:var(--w);margin:0 auto;padding:0 var(--px) 6px;font:13px Inter,system-ui,sans-serif;color:var(--soft);display:none}
 .dl.on{display:block}
 .dl .bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:4px}.dl .bar i{display:block;height:100%;background:var(--gold);width:0}
 
 /* lecture */
-.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
-main{max-width:760px;width:100%;margin:0 auto;padding:14px max(4vw,14px) 30px}
+.wrap{max-width:var(--w);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
+main{max-width:max(760px,calc(var(--fs)*36));width:100%;margin:0 auto;padding:14px var(--px) 30px}
 #side{display:none}
-@media(min-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 400px;gap:36px;padding:0 28px}main{max-width:720px;padding:22px 0 40px}#side{display:block;position:sticky;top:88px;align-self:start;max-height:calc(100vh - 104px);overflow:auto;padding:22px 0 30px}#side .panel{margin:0}.side-empty{font:15px/1.6 Inter,system-ui,sans-serif;color:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:18px}}
+/* texte à gauche, verset à droite : ordinateur et tablette (ou téléphone) couchée. Même condition que WIDE dans le script. */
+@media (min-width:1000px),(min-width:780px) and (min-aspect-ratio:5/4){:root{--px:max(2.6vw,20px,env(safe-area-inset-left),env(safe-area-inset-right))}.wrap{grid-template-columns:minmax(0,1fr) clamp(330px,33vw,480px);gap:clamp(20px,2.6vw,48px);padding:0 var(--px)}main{max-width:calc(var(--fs)*36);padding:18px 0 40px}main>.suj{display:none}#side{display:block;position:sticky;top:var(--top);align-self:start;max-height:calc(100vh - var(--top));max-height:calc(100dvh - var(--top));overflow:auto;overscroll-behavior:contain;padding:18px 0 30px}body.has-bar #side{padding-bottom:110px}#side .panel,#side .suj{margin-top:0}.side-empty{font:14.5px/1.6 Inter,system-ui,sans-serif;color:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}}
+@media (min-width:1500px){:root{--w:1500px}}
 .back{display:none;margin:0 0 10px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 14px;font:500 14px Inter,system-ui,sans-serif;min-height:40px}
 .back.on{display:inline-block}
 .chap{font:600 13px Inter,system-ui,sans-serif;color:var(--gold);margin:4px 0 2px}
@@ -253,7 +255,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .v.reading{background:light-dark(#ffe9a6,#5a4b16);border-radius:4px}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy);color:#fff;font-family:Inter,system-ui,sans-serif;padding:10px max(4vw,12px) calc(10px + env(safe-area-inset-bottom));display:none;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
 .bar.on{display:block}
-.bar .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
+.bar .in{max-width:var(--w);margin:0 auto;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
 .bar .t{flex:1 1 100%;font-size:13px;line-height:1.3;display:flex;gap:8px;align-items:baseline}.bar .t b{font-size:15px}.bar .t span{opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar button{flex:1}#aStop,#sCancel{flex:0 0 44px;padding:0}
 @media(min-width:700px){.bar .t{flex:1 1 auto}.bar button{flex:0 0 auto}}
@@ -285,6 +287,13 @@ body.has-bar main{padding-bottom:120px}
 .vpn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:0;border-top:1px solid var(--line);background:none;padding:0 18px;font:600 15px Inter,system-ui,sans-serif;color:var(--gold);text-align:left}.vpn i{font-style:normal;font-size:20px}
 .vp .acts{margin:0;gap:0;border-top:1px solid var(--line)}.vp .pa{flex-direction:row;justify-content:center;gap:7px;min-height:52px;border-radius:0;font-size:13.5px;font-weight:600}.vp .pa+.pa{border-left:1px solid var(--line)}.vp .pa svg{width:18px;height:18px}
 .exs{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+/* confort selon l'écran */
+#side .ref p,.panel .ref p{text-align:left}
+@media (max-width:479px){.para{text-align:left}}
+@media (min-width:700px) and (min-height:600px){.suj p{font-size:calc(var(--fs)*.86)}.fiche{font-size:15.5px;padding:14px 18px}#introB>p{font-size:18px}}
+@media (min-width:700px){.panelhost .vp .dots{justify-content:flex-start;gap:8px;padding-left:16px}#shNav .sh,#shNav .sb{max-width:1040px}.abg{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media (min-width:900px){.sh,.sb{max-width:860px}.abg{grid-template-columns:repeat(11,minmax(0,1fr))}}
+@media (max-height:500px){.top .in{padding-top:3px;padding-bottom:3px}.brand{display:none}.logo{width:34px;height:34px}.ib{width:40px;height:40px}.sh{padding-top:5px;padding-bottom:5px}}
 @media print{@page{margin:20mm}:root{color-scheme:light!important}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12pt/1.5 "Noto Serif",Georgia,serif}#print h1{font-size:22pt;margin:0}#print h2{font-size:16pt;margin:18pt 0 6pt;break-after:avoid}#print h3{font-size:12pt;margin:12pt 0 3pt;color:#7a5a17;break-after:avoid}#print p{margin:0 0 6pt}#print .x-v{font-style:italic;padding-left:6mm}#print .x-sub,#print .x-t{color:#555;font-size:10pt}}
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}main.sw-l{animation:swl .25s ease-out}main.sw-r{animation:swr .25s ease-out}
 </style>
@@ -377,7 +386,8 @@ function saveAll(){
 const flush=()=>{if(KINDS.some(([,g],i)=>JSON.stringify(g())!==JSON.stringify(snap[i])))saveAll()};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 addEventListener('storage',e=>{if(!['notes','marks','tags','themes','mt'].includes(e.key))return;notes=store.get('notes',{});marks=store.get('marks',{});tags=store.get('tags',{});themes=store.get('themes',{});mt=store.get('mt',{});takeSnap()});
-const SIZES=[15,17,20,23,27,31,36],fsOf=()=>SIZES.includes(cfg.fs)?cfg.fs:({m:17,l:23,xl:27})[cfg.size]||20;
+const SIZES=[15,17,20,22,24,27,31,36],fsBase=()=>matchMedia('(min-width:1600px)').matches?24:matchMedia('(min-width:700px) and (min-height:600px)').matches?22:20, // sans choix personnel, la taille suit l'écran
+  fsOf=()=>cfg.fs===23?24:SIZES.includes(cfg.fs)?cfg.fs:({m:17,l:24,xl:27})[cfg.size]||fsBase();
 function applyCfg(){document.body.style.setProperty('--fs',fsOf()+'px');document.documentElement.style.colorScheme=['light','dark'].includes(cfg.theme)?cfg.theme:''}
 const dispBox=()=>`<div class="sec">Taille du texte</div><div class="fsz"><button data-fs="-1" aria-label="Réduire le texte"${fsOf()===SIZES[0]?' disabled':''}>A−</button><span>Au commencement Dieu créa</span><button data-fs="1" aria-label="Agrandir le texte"${fsOf()===SIZES.at(-1)?' disabled':''}>A+</button></div>
     <div class="sec">Couleurs</div><div class="tabs">${[['','Auto'],['light','Clair'],['dark','Sombre']].map(([v,n])=>`<button data-theme="${v}" aria-pressed="${(cfg.theme||'')===v}">${n}</button>`).join('')}</div>`;
@@ -414,7 +424,7 @@ async function render(b,c,opts={}){
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
   h+=comEnd(C,R,c);
   h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(book(prev[0]).a+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(book(next[0]).a+' '+next[1]):''} ›</button></div>`;
-  main.innerHTML=h;sideEmpty();if(SEL)endSel();
+  main.innerHTML=h;main._suj=sujet(S,c,Pk);sideEmpty();if(SEL)endSel();
   main.querySelector('[data-part]').onclick=()=>{partF=Pk;showBooks()};
   main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
   main.querySelectorAll('[data-scroll]').forEach(x=>x.onclick=()=>{const el=document.getElementById('v'+x.dataset.scroll);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});scrollBy(0,-100)}});
@@ -469,6 +479,8 @@ async function togglePanel(n){
   <div class="acts">${act('listen','Écouter')}${act('share','Partager')}${act('select','Plusieurs')}</div>
   </div>`;
   box.dataset.k=k;vpTab(box,vpAt);vpDots(box);
+  // fenêtre sous le verset : la remonter si elle dépasse le bas de l'écran, sans jamais cacher le verset
+  if(!wide()){const over=box.getBoundingClientRect().bottom+14-innerHeight,room=v.getBoundingClientRect().top-$('.top').offsetHeight-8;if(over>0&&room>0)scrollBy({top:Math.min(over,room),behavior:'smooth'})}
 }
 // Fenêtre du verset : un onglet à la fois, le dernier choisi reste ouvert d'un verset à l'autre.
 let vpAt='refs';
@@ -485,8 +497,29 @@ $('#app').addEventListener('click',e=>{
 });
 // après chaque changement (note, dictée, grille, thème), met les points à jour
 ['click','input'].forEach(ev=>$('#app').addEventListener(ev,e=>{const x=e.target.isConnected&&e.target.closest('.panel')?.closest('[data-k]');if(x)setTimeout(()=>{if(x.dataset.k&&x.querySelector('.vt'))vpDots(x)})}));
-const wide=()=>matchMedia('(min-width:1100px)').matches;
-function sideEmpty(){const s=$('#side');s.innerHTML='<div class="side-empty">Touchez un verset pour afficher ici la Segond 1910, ses références, votre grille et votre note.</div>';delete s.dataset.k}
+const WIDE=matchMedia('(min-width:1000px),(min-width:780px) and (min-aspect-ratio:5/4)'),wide=()=>WIDE.matches;
+// à droite du texte : le sujet du chapitre (Ostervald), tant qu'aucun verset n'est ouvert
+function sideEmpty(){
+  const s=$('#side');delete s.dataset.k;s.scrollTop=0;
+  s.innerHTML=(main._suj||'')+'<div class="side-empty">Touchez un verset : ses références, l’hébreu ou le grec, votre note et votre grille s’ouvrent ici.</div>';
+  s.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(pos.b));
+}
+// l'écran tourne : la fenêtre du verset ouvert change de place sans rien perdre de ce qui y est écrit
+WIDE.addEventListener('change',()=>{
+  if(!open)return;const p=document.getElementById('p'+open),s=$('#side'),[from,to]=wide()?[p,s]:[s,p];
+  if(!p||!from.querySelector('.panel'))return;
+  to.dataset.k=from.dataset.k;to.replaceChildren(...from.childNodes);
+  if(from===s)sideEmpty();else delete from.dataset.k;
+});
+// … et le verset qu'on lisait reste à l'écran
+{const top=$('.top');let anc=null,w=innerWidth,wait=false;
+ const note=()=>{wait=false;if(innerWidth!==w)return;anc=null;if(scrollY<60)return;
+   const y=top.offsetHeight,o=open&&document.getElementById('v'+open),p=o&&o.getBoundingClientRect();if(p&&p.bottom>y&&p.top<innerHeight){anc=[o,Math.min(Math.max(p.top-y,8),140)];return}
+   for(const v of main.querySelectorAll('.v')){const r=v.getBoundingClientRect();if(r.bottom>y+4){anc=[v,Math.min(Math.max(r.top-y,8),innerHeight*.4)];break}}};
+ addEventListener('scroll',()=>{if(!wait){wait=true;requestAnimationFrame(note)}},{passive:true});
+ addEventListener('resize',()=>{if(innerWidth===w)return;w=innerWidth;const a=anc;applyCfg();
+   if(a)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(a[0].isConnected)scrollBy(0,a[0].getBoundingClientRect().top-top.offsetHeight-a[1])}))});
+ new ResizeObserver(()=>document.documentElement.style.setProperty('--top',top.offsetHeight+'px')).observe(top)}
 function toggleIn(container,btn,sel,htmlP){
   const out=container.querySelector(sel),was=btn.getAttribute('aria-expanded')==='true';
   container.querySelectorAll('[aria-expanded]').forEach(x=>x.setAttribute('aria-expanded','false'));
