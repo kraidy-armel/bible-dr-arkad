@@ -38,7 +38,7 @@ button{cursor:pointer}
 .dl.on{display:block}
 .dl .bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:4px}.dl .bar i{display:block;height:100%;background:var(--gold);width:0}
 
-.pbar{display:block;width:100%;max-width:var(--w);margin:0 auto;padding:0 var(--px) 7px;border:0;background:none;text-align:left;font:500 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbar[hidden]{display:none}.pbar b{font-weight:600;color:var(--ink)}
+.pbars{display:flex;align-items:baseline;gap:12px;max-width:var(--w);margin:0 auto;padding:0 var(--px)}.syb{flex:none;border:0;background:none;padding:0 0 7px;font:500 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--soft)}.syb[hidden]{display:none}.syb.ko{color:#d0392e;font-weight:600}.pbar{display:block;flex:1;padding:0 0 7px;border:0;background:none;text-align:left;font:500 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbar[hidden]{display:none}.pbar b{font-weight:600;color:var(--ink)}
 
 /* lecture */
 .wrap{max-width:var(--w);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
@@ -249,7 +249,8 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .partd{margin:0 0 6px;padding-left:10px;border-left:4px solid var(--fill);font-size:14px;color:var(--soft)}.partd b{color:var(--ink)}
 .due{float:right;background:#b3261e;color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600}
 .bak{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;background:var(--card);padding:12px 14px;font-size:14px;color:var(--soft)}.bak b{display:block;font-size:16px;color:var(--ink);margin-bottom:2px}
-.gs{width:100%;min-height:90px;max-height:140px;font:12px/1.4 ui-monospace,Consolas,monospace;border-radius:12px;margin-top:8px}.sin{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px}.guide{font:16px/1.6 Inter,system-ui,sans-serif;color:var(--ink)}.guide p{margin:0 0 12px}.guide .gin{font-size:17px}.gpt{margin-top:30px}.gpt>h3{display:flex;align-items:center;gap:12px;margin:0 0 6px;font:700 22px/1.25 "Noto Serif",Georgia,serif}.gpt>h3 i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--navy);color:#fff;font:700 18px Inter,system-ui,sans-serif}.gpt>p{color:var(--soft)}.gpt>ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}.gst{display:flex;gap:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.gst>div{flex:1}.gn{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:16px;background:var(--goldbg);color:var(--gold);font:700 15px Inter,system-ui,sans-serif}.gst h4{margin:2px 0 6px;font:700 17px/1.4 Inter,system-ui,sans-serif}.gst>div>:last-child{margin-bottom:0}.guide .btn{display:grid;place-items:center;width:100%;min-height:50px;font-size:16px;margin:4px 0 12px}.gk{display:inline-block;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:0 8px;font-weight:600;font-size:15px;line-height:1.5}.gsee{margin-top:4px;padding:10px 14px;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;background:var(--bg);font-size:15px;line-height:1.5}.gsee small{display:block;font-size:12.5px;font-weight:600;color:var(--gold)}.guide code{font:14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.gwarn,.gdiag{padding:12px 14px;border:1px solid #c4453a;border-radius:12px}.gmut{color:var(--soft);font-size:15px;margin-top:10px!important}.guide .sin{margin:0 0 10px;height:50px}.gdiag{margin-top:12px}.gdiag ol,.gdiag ul{margin:0 0 14px;padding-left:22px}.gdiag li{margin-bottom:6px}@media(max-width:479px){.gst{display:block;position:relative;padding:14px}.gst .gn{position:absolute}.gst h4{padding-left:44px;min-height:32px;margin-bottom:10px;display:flex;align-items:center}}a.btn{text-decoration:none}
+.gs{width:100%;min-height:90px;max-height:140px;font:12px/1.4 ui-monospace,Consolas,monospace;border-radius:12px;margin-top:8px}.sin{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px}.dev{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid var(--line);font-size:16px}.dev small{margin-left:8px;color:var(--gold);font-size:13px}.dev span{color:var(--soft);font-size:14px;text-align:right}
+.guide{font:16px/1.6 Inter,system-ui,sans-serif;color:var(--ink)}.guide p{margin:0 0 12px}.guide .gin{font-size:17px}.gpt{margin-top:30px}.gpt>h3{display:flex;align-items:center;gap:12px;margin:0 0 6px;font:700 22px/1.25 "Noto Serif",Georgia,serif}.gpt>h3 i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--navy);color:#fff;font:700 18px Inter,system-ui,sans-serif}.gpt>p{color:var(--soft)}.gpt>ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}.gst{display:flex;gap:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.gst>div{flex:1}.gn{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:16px;background:var(--goldbg);color:var(--gold);font:700 15px Inter,system-ui,sans-serif}.gst h4{margin:2px 0 6px;font:700 17px/1.4 Inter,system-ui,sans-serif}.gst>div>:last-child{margin-bottom:0}.guide .btn{display:grid;place-items:center;width:100%;min-height:50px;font-size:16px;margin:4px 0 12px}.gk{display:inline-block;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:0 8px;font-weight:600;font-size:15px;line-height:1.5}.gsee{margin-top:4px;padding:10px 14px;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;background:var(--bg);font-size:15px;line-height:1.5}.gsee small{display:block;font-size:12.5px;font-weight:600;color:var(--gold)}.guide code{font:14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.gwarn,.gdiag{padding:12px 14px;border:1px solid #c4453a;border-radius:12px}.gmut{color:var(--soft);font-size:15px;margin-top:10px!important}.guide .sin{margin:0 0 10px;height:50px}.gdiag{margin-top:12px}.gdiag ol,.gdiag ul{margin:0 0 14px;padding-left:22px}.gdiag li{margin-bottom:6px}@media(max-width:479px){.gst{display:block;position:relative;padding:14px}.gst .gn{position:absolute}.gst h4{padding-left:44px;min-height:32px;margin-bottom:10px;display:flex;align-items:center}}a.btn{text-decoration:none}
 .stack{display:grid;gap:8px}.stack .btn{display:grid;place-items:center;min-height:48px;cursor:pointer}
 .steps{margin:0;padding-left:22px;font-size:15px;line-height:1.6}.steps li{margin-bottom:4px}
 .about p,.about li{font-size:15px;line-height:1.6}
@@ -297,7 +298,7 @@ body.has-bar main{padding-bottom:120px}
 @media (min-width:700px) and (min-height:600px){.suj p{font-size:calc(var(--fs)*.86)}.fiche{font-size:15.5px;padding:14px 18px}#introB>p{font-size:18px}}
 @media (min-width:700px){.panelhost .vp .dots{justify-content:flex-start;gap:8px;padding-left:16px}#shNav .sh,#shNav .sb{max-width:1040px}.abg{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media (min-width:900px){.sh,.sb{max-width:860px}.abg{grid-template-columns:repeat(11,minmax(0,1fr))}}
-@media (max-height:500px){.pbar{display:none}.top .in{padding-top:3px;padding-bottom:3px}.brand{display:none}.logo{width:34px;height:34px}.ib{width:40px;height:40px}.sh{padding-top:5px;padding-bottom:5px}}
+@media (max-height:500px){.pbars{display:none}.top .in{padding-top:3px;padding-bottom:3px}.brand{display:none}.logo{width:34px;height:34px}.ib{width:40px;height:40px}.sh{padding-top:5px;padding-bottom:5px}}
 @media print{@page{margin:20mm}:root{color-scheme:light!important}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12pt/1.5 "Noto Serif",Georgia,serif}#print h1{font-size:22pt;margin:0}#print h2{font-size:16pt;margin:18pt 0 6pt;break-after:avoid}#print h3{font-size:12pt;margin:12pt 0 3pt;color:#7a5a17;break-after:avoid}#print p{margin:0 0 6pt}#print .x-v{font-style:italic;padding-left:6mm}#print h4{font-size:12pt;margin:10pt 0 3pt;break-after:avoid}#print .x-lab{font-weight:700;font-size:10pt;color:#555;margin:6pt 0 1pt;break-after:avoid}#print .x-o{font-size:11pt;text-align:justify}#print .x-sub,#print .x-t,#print .x-x{color:#555;font-size:10pt}}
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}main.sw-l{animation:swl .25s ease-out}main.sw-r{animation:swr .25s ease-out}
 </style>
@@ -311,7 +312,7 @@ body.has-bar main{padding-bottom:120px}
     <button class="ib" id="bSearch" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
-  <button class="pbar" id="pbar" hidden></button>
+  <div class="pbars"><button class="pbar" id="pbar" hidden></button><button class="syb" id="syb" hidden></button></div>
   <div class="dl" id="dl"><span id="dltxt"></span><div class="bar"><i id="dlbar"></i></div></div>
 </header>
 <div class="wrap" id="app"><main id="main"><p class="load">Chargement…</p></main><aside id="side" aria-label="Verset sélectionné"></aside></div>
@@ -1525,7 +1526,8 @@ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 // ce qui vient du Drive est vérifié avant d'entrer dans la Bible
 function syncRead(d){
   const okK=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return !!m&&!!book(m[1])&&+m[2]<=book(m[1]).ch},
-   ok={n:v=>typeof v==='string'&&!!v.trim(),m:v=>v===true||COLORS.some(c=>c[0]===v),t:v=>GRID.some(g=>g[0]===v),h:v=>Array.isArray(v)&&v.length>0&&v.every(t=>typeof t==='string'&&t.trim())},R={id:String(d.id||''),mt:obj(d.mt),vox:{},gone:obj(d.gone)};
+   ok={n:v=>typeof v==='string'&&!!v.trim(),m:v=>v===true||COLORS.some(c=>c[0]===v),t:v=>GRID.some(g=>g[0]===v),h:v=>Array.isArray(v)&&v.length>0&&v.every(t=>typeof t==='string'&&t.trim())},R={id:String(d.id||''),mt:obj(d.mt),vox:{},gone:obj(d.gone),dev:{}};
+  for(const [i,x] of Object.entries(obj(d.dev)))if(/^\w{1,20}$/.test(i)&&x&&typeof x.n==='string'&&+x.t>Date.now()-60*864e5)R.dev[i]={n:x.n.slice(0,40),t:+x.t};
   for(const [p] of KINDS)R[p]=Object.fromEntries(Object.entries(obj(d[p])).filter(([k,v])=>p==='p'?okPlan(k,v):okK(k)&&ok[p](v)));
   for(const [id,x] of Object.entries(obj(d.vox)))if(/^[\w-]{1,60}$/.test(id)&&x&&typeof x.k==='string'&&okK(x.k)&&+x.t>0&&+x.d>0&&/^audio\/[\w.+-]+(;\s*codecs=[\w."-]+)?$/.test(x.type))R.vox[id]=x;
   return R}
@@ -1536,7 +1538,7 @@ function syncSoon(ms){if(!SYNC)return;clearTimeout(syncT);syncT=setTimeout(syncN
 async function syncNow(man){
   if(!SYNC||syncRun)return;
   if(syncBusy()){syncSoon(20000);return}
-  clearTimeout(syncT);syncRun=true;syncUI();const c=SYNC;let err='',later=0;
+  clearTimeout(syncT);syncRun=true;syncUI();const c=SYNC;let err='',later=0,got=0;
   try{
     await voxReady;
     for(let turn=0;;turn++){
@@ -1550,13 +1552,14 @@ async function syncNow(man){
       for(const [p] of KINDS)D[p]=R?syncMerge(p,here[p],R[p],base[p]||{},R.mt):here[p];
       if(R)for(const k in R.mt)if(+R.mt[k]>(D.mt[k]||0))D.mt[k]=+R.mt[k];
       // 1. les notes du Drive entrent dans cet appareil
-      if(KINDS.some(([p])=>!syncSame(here[p],D[p]))){
+      let gotN=0;for(const [p] of KINDS)for(const k of new Set([...Object.keys(here[p]),...Object.keys(D[p])]))if(JSON.stringify(here[p][k])!==JSON.stringify(D[p][k]))gotN++;
+      if(gotN){
         ({n:notes,m:marks,t:tags,h:themes,p:plan}=structuredClone({n:D.n,m:D.m,t:D.t,h:D.h,p:D.p}));mt={...D.mt};takeSnap();saveAll();
         if(localStorage.getItem('notes')!==JSON.stringify(notes))throw new Error('mem');
-        syncView()}
+        syncView();got=gotN}
       if(R)store.set('sbase',{id:R.id,...Object.fromEntries(KINDS.map(([p])=>[p,R[p]]))});
       // 2. les notes audio : supprimées, puis nouvelles
-      D.vox={...(R?R.vox:{})};D.gone={...(R?R.gone:{})};
+      D.vox={...(R?R.vox:{})};D.gone={...(R?R.gone:{})};const me=devId(),was=R&&R.dev[me];D.dev={...(R?R.dev:{})};c.dev=D.dev;
       if(voxOK){
         Object.assign(D.gone,store.get('voxgone',{}));
         for(const id in D.gone){if(voxAll().some(x=>x.id===id))await voxDel(id);if(D.vox[id]){await syncCall({op:'audio-',id});delete D.vox[id]}}
@@ -1564,7 +1567,8 @@ async function syncNow(man){
           try{const b=(await vtx('readonly',s=>s.get(x.id))).blob;await syncCall({op:'audio+',id:x.id,type:b.type.split(';')[0]||'audio/webm',data:await toB64(b)});D.vox[x.id]={k:x.k,t:x.t,d:x.d,type:b.type||'audio/webm'}}catch(e){err='aud'}}
       }
       // 3. le Drive reçoit le tout, sauf si un autre appareil vient d'y écrire : alors on recommence
-      if(!R||KINDS.some(([p])=>!syncSame(R[p],D[p]))||!syncSame(R.vox,D.vox)||!syncSame(R.gone,D.gone)){
+      if(!R||KINDS.some(([p])=>!syncSame(R[p],D[p]))||!syncSame(R.vox,D.vox)||!syncSame(R.gone,D.gone)||!was||was.n!==devName()||man===true||Date.now()-was.t>6e5){
+        D.dev[me]={n:devName(),t:Date.now()};
         const w=await syncCall({op:'ecrire',rev:doc?doc.rev:'',data:D});
         if(w.conflit){if(turn<4)continue;later=30000;break}
         store.set('sbase',{id:D.id,...Object.fromEntries(KINDS.map(([p])=>[p,D[p]]))})}
@@ -1575,7 +1579,7 @@ async function syncNow(man){
     if(!later)c.last=Date.now()
   }catch(e){err=SYNCERR[e.message]?e.message:'drive'}
   finally{syncRun=false;if(SYNC===c){c.err=err;store.set('sync',c);if(later)syncSoon(later);else if(err==='aud')syncSoon(120000);
-    if(man===true)toast(err?SYNCERR[err]:later?'Un instant, la synchronisation se termine…':'Vos notes sont à jour',err?5000:2500)}syncUI()}
+    if(man===true)toast(err?SYNCERR[err]:later?'Un instant, la synchronisation se termine…':'Vos notes sont à jour',err?5000:2500);else if(got)toast(got>1?`${got} changements reçus de vos autres appareils`:'1 changement reçu de vos autres appareils',4000)}syncUI()}
 }
 // remet à jour le chapitre affiché, sans déplacer la lecture
 function syncView(){
@@ -1590,18 +1594,34 @@ function syncView(){
   p.querySelectorAll('[data-tag]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tag===tags[k]));
   p.querySelector('.thbox').innerHTML=thBox(k);vpDots(p)}
 /* la page « Synchroniser mes appareils » */
-const syncState=()=>{const c=SYNC,l=c.last;return `<b>${syncRun?'Synchronisation en cours…':c.err?'À vérifier':'Vos appareils sont synchronisés'}</b>${c.err&&!syncRun?esc(SYNCERR[c.err]||'')+'<br>':''}Dernière synchronisation : ${l?new Date(l).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'pas encore'}`};
-function syncUI(){const e=$('#syncInfo');if(e&&SYNC){e.innerHTML=syncState();const b=$('[data-syncnow]');if(b)b.disabled=syncRun}}
+const syncState=()=>{const c=SYNC,l=c.last;return `<b>${syncRun?'Synchronisation en cours…':c.err?'À vérifier':c.last?'✓ Cet appareil est synchronisé':'Cet appareil est relié'}</b>${c.err&&!syncRun?esc(SYNCERR[c.err]||'')+'<br>':''}Dernière synchronisation : ${l?hm(l):'pas encore'}<br>Sur cet appareil : ${tally()}`};
+const hm=t=>{const d=new Date(t),o={hour:'2-digit',minute:'2-digit'};return d.toDateString()===new Date().toDateString()?'à '+d.toLocaleTimeString('fr-FR',o):'le '+d.toLocaleString('fr-FR',{day:'numeric',month:'short',...o})};
+// les appareils reliés se signalent dans le Drive : {id:{n:nom,t:dernière visite}}
+const devId=()=>{let i=store.get('devid','');if(!i){i=Math.random().toString(36).slice(2,12);store.set('devid',i)}return i};
+const devName=()=>store.get('devname','')||(u=>/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(Math.min(screen.width,screen.height)>=600?'Tablette':'Téléphone Android'):/Windows/.test(u)?'Ordinateur Windows':/Macintosh/.test(u)?'Ordinateur Mac':'Appareil')(navigator.userAgent);
+const devList=()=>{const me=devId(),D={...(SYNC.dev||{})};D[me]={n:devName(),t:SYNC.last||0};
+  return Object.entries(D).sort((a,b)=>(b[0]===me)-(a[0]===me)||b[1].t-a[1].t).map(([i,x])=>`<div class="dev"><div><b>${esc(x.n)}</b>${i===me?'<small>cet appareil</small>':''}</div><span>${x.t?'vu '+hm(x.t):'pas encore'}</span></div>`).join('')};
+function syncBar(){const e=$('#syb');e.hidden=!SYNC;if(!SYNC)return;e.classList.toggle('ko',!!SYNC.err&&!syncRun);
+  e.textContent=syncRun?'Synchronisation…':SYNC.err?'Non synchronisé':SYNC.last?'✓ Synchronisé '+hm(SYNC.last):'Pas encore synchronisé'}
+$('#syb').onclick=()=>{sheet('#shMenu');openMenu('sync')};
+function syncUI(){syncBar();const e=$('#syncInfo');if(e&&SYNC){e.innerHTML=syncState();const l=$('#devL');if(l)l.innerHTML=devList();const b=$('[data-syncnow]');if(b)b.disabled=syncRun}}
 const syncKey=()=>{let k=store.get('synckey','');if(!k){k=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');store.set('synckey',k)}return k};
 function syncPage(back){
   $('#menuT').textContent='Synchronisation';const B2=$('#menuB');
-  if(SYNC){B2.innerHTML=back+`<div class="bak" id="syncInfo" role="status">${syncState()}</div>
-    <p class="info">Notes, surlignages, grille, thèmes, plan de lecture et notes audio sont copiés dans votre Google Drive, puis sur vos autres appareils. Tout se fait seul, dès qu’il y a internet.</p>
-    <div class="stack"><button class="btn" data-syncnow${syncRun?' disabled':''}>Synchroniser maintenant</button><button class="btn alt" data-synclink>Relier un autre appareil</button><button class="btn alt" data-syncoff>Arrêter sur cet appareil</button></div>
-    <p class="info">Pour relier votre tablette : touchez « Relier un autre appareil », envoyez-vous le lien, puis ouvrez-le sur la tablette. Ce lien donne accès à vos notes : ne l’envoyez à personne d’autre.</p>`;return}
+  if(SYNC){B2.innerHTML=back+`<div class="guide"><div class="bak" id="syncInfo" role="status">${syncState()}</div>
+    <button class="btn" data-syncnow style="margin-top:12px"${syncRun?' disabled':''}>Synchroniser maintenant</button>
+    <section class="gpt"><h3>Appareils reliés</h3><p>Un appareil absent de cette liste n’est pas synchronisé.</p><div id="devL">${devList()}</div><button class="btn alt" data-devname style="margin-top:12px">Renommer cet appareil</button></section>
+    <section class="gpt"><h3>Relier un autre appareil</h3><ol>
+     <li class="gst"><b class="gn">1</b><div><h4>Envoyez-vous le lien secret</h4><p>Par exemple sur WhatsApp, à vous-même. Il commence par <code>${esc(location.origin)}</code>.</p><button class="btn" data-synccopy>Copier le lien</button>${navigator.share?'<button class="btn alt" data-synclink>Envoyer le lien</button>':''}</div></li>
+     <li class="gst"><b class="gn">2</b><div><h4>Ouvrez-le sur l’autre appareil</h4><p>La Bible s’ouvre et demande « Relier cet appareil ? ». Touchez <b>OK</b>.</p></div></li>
+     <li class="gst"><b class="gn">3</b><div><h4>Vérifiez</h4><p>L’autre appareil doit apparaître ici, dans « Appareils reliés », après « Synchroniser maintenant ».</p></div></li></ol>
+     <p class="gmut">Ce lien donne accès à vos notes : ne l’envoyez à personne d’autre. L’adresse Google qui finit par /exec ne suffit pas à relier un appareil.</p></section>
+    <section class="gpt"><button class="btn alt" data-syncoff>Arrêter sur cet appareil</button></section></div>`;return}
   let n=0;const st=(t,x)=>`<li class="gst"><b class="gn" aria-hidden="true">${++n}</b><div><h4>${t}</h4>${x}</div></li>`,
    part=(l,t,x,L)=>`<section class="gpt"><h3><i>${l}</i>${t}</h3><p>${x}</p><ol>${L.join('')}</ol></section>`,see=x=>`<div class="gsee"><small>Ce que vous voyez</small>${x}</div>`,k=x=>`<span class="gk">${x}</span>`;
-  B2.innerHTML=back+`<div class="guide"><p class="gin">Vos notes iront dans <b>votre</b> Google Drive, puis sur vos autres appareils. Vous faites cette installation <b>une seule fois</b>. Comptez 10 minutes, en allant doucement.</p>
+  B2.innerHTML=back+`<div class="guide"><div class="bak"><b>Cet appareil n’est pas encore relié</b>Ses notes ne passent pas sur vos autres appareils.</div>
+  <section class="gpt"><h3>Déjà installé sur l’ordinateur ?</h3><ol><li class="gst"><b class="gn">1</b><div><h4>Sur l’ordinateur</h4><p>Menu, puis « Synchroniser mes appareils », puis <b>Copier le lien</b>. Envoyez-vous ce lien.</p></div></li><li class="gst"><b class="gn">2</b><div><h4>Ici</h4><p>Ouvrez le lien, ou collez-le dans cette case.</p><input class="sin" id="syncPaste" inputmode="url" autocomplete="off" placeholder="Collez le lien ici" aria-label="Lien de l’autre appareil"><button class="btn" data-syncpaste>Relier cet appareil</button><p id="pasteMsg" role="status"></p></div></li></ol></section>
+  <section class="gpt"><h3>Première installation</h3></section><p class="gin">Vos notes iront dans <b>votre</b> Google Drive, puis sur vos autres appareils. Vous faites cette installation <b>une seule fois</b>. Comptez 10 minutes, en allant doucement.</p>
   <p class="gin"><b>Faites tout sur l’ordinateur</b>, avec cette page ouverte dans un onglet et Google dans un autre. Selon les versions, Google peut écrire un mot un peu différemment.</p>`
   +part('A','Coller le programme','Vous copiez un petit programme d’ici et vous le collez chez Google.',[
     st('Copiez le programme','<p>Touchez ce bouton. Un message confirme la copie.</p><button class="btn" data-gscopy>Copier le programme</button>'),
@@ -1624,7 +1644,7 @@ function syncPage(back){
   +part('D','Relier la Bible','Dernière partie : vous donnez à la Bible l’adresse de votre programme.',[
     st('Copiez l’adresse','<p>Dans la fenêtre de Google, sous <b>Application Web</b>, cliquez sur '+k('Copier')+'. Ne prenez pas l’« ID de déploiement » qui est au-dessus.</p>'+see('L’adresse commence par <code>https://script.google.com/macros/s/</code> et finit par <code>/exec</code>.')),
     st('Collez-la ici','<p>Revenez à cette page, cliquez dans la case, appuyez sur '+k('Ctrl')+' + '+k('V')+', puis sur le bouton.</p><input class="sin" id="syncUrl" inputmode="url" autocomplete="off" placeholder="https://script.google.com/…/exec" aria-label="Adresse de l’application Web"><button class="btn" data-syncon>Relier cet appareil</button><div id="syncMsg" role="status"></div>')])
-  +`<section class="gpt"><h3>Bon à savoir</h3><p>« Tout le monde » permet à vos appareils de joindre le programme sans mot de passe. Sans l’adresse et la clé secrète, personne ne peut lire vos notes : ne les partagez pas.</p><p>Vous avez déjà relié un appareil ? Sur celui-là, touchez « Relier un autre appareil » et ouvrez le lien ici : pas besoin de refaire ces étapes.</p></section></div>`;
+  +`<section class="gpt"><h3>Bon à savoir</h3><p>« Tout le monde » permet à vos appareils de joindre le programme sans mot de passe. Sans l’adresse et la clé secrète, personne ne peut lire vos notes : ne les partagez pas.</p></section></div>`;
   const u=$('#syncUrl');u.value=store.get('syncurl','');u.oninput=()=>store.set('syncurl',u.value.trim())}
 // « Google ne répond pas » : presque toujours l'accès du déploiement
 const syncDiag=u=>`<div class="gdiag"><h4>Google refuse la connexion</h4><p>Le plus souvent, « Qui a accès » n’est pas sur « Tout le monde ». Corrigez-le ainsi, dans l’onglet Google :</p>
@@ -1639,27 +1659,32 @@ $('#menuB').addEventListener('click',async e=>{const q=s=>e.target.closest(s);
     b.disabled=true;say('Vérification…');store.set('syncurl',m[0]);const c={id:m[1],key:syncKey(),last:0,err:''};
     try{await syncCall({op:'lire'},c);syncOn(c)}catch(x){say(x.message==='cle'?'Ce programme ne vient pas de cet appareil. Reprenez à la partie A, ou ouvrez ici le lien envoyé par votre autre appareil.':SYNCERR[x.message]||SYNCERR.drive);if(x.message==='net'&&$('#syncMsg')){$('#syncMsg').innerHTML=syncDiag(`https://script.google.com/macros/s/${m[1]}/exec`);$('#syncMsg').scrollIntoView({block:'nearest',behavior:'smooth'})}b.disabled=false}}
   if(q('[data-syncnow]'))syncNow(true);
-  if(q('[data-synclink]')){const u=`${location.origin}${location.pathname}#relier=${SYNC.id}.${SYNC.key}`;
-    if(navigator.share){try{await navigator.share({title:'Relier ma Bible',text:'Lien privé pour relier ma Bible du Dr Arkad. À ouvrir sur mon autre appareil : '+u});return}catch(x){if(x.name==='AbortError')return}}
+  if(q('[data-devname]')){const v=(prompt('Nom de cet appareil',devName())||'').trim().slice(0,40);if(v){store.set('devname',v);syncUI();syncNow()}}
+  if(q('[data-syncpaste]')){const v=$('#syncPaste').value.trim(),m=v.match(/#relier=([\w-]{20,200})\.([\w-]{16,64})/);
+    if(m){if(syncAsk())syncOn({id:m[1],key:m[2],last:0,err:''})}
+    else $('#pasteMsg').textContent=/\/exec/.test(v)?'Ceci est l’adresse Google, pas le lien secret. Sur l’ordinateur, touchez « Copier le lien ».':'Ce n’est pas le bon lien. Sur l’ordinateur, touchez « Copier le lien ».'}
+  if(q('[data-synclink],[data-synccopy]')){const u=`${location.origin}${location.pathname}#relier=${SYNC.id}.${SYNC.key}`;
+    if(q('[data-synclink]')&&navigator.share){try{await navigator.share({title:'Relier ma Bible',text:'Lien privé pour relier ma Bible du Dr Arkad. À ouvrir sur mon autre appareil : '+u});return}catch(x){if(x.name==='AbortError')return}}
     try{await navigator.clipboard.writeText(u);toast('Lien copié : envoyez-le vous, puis ouvrez-le sur l’autre appareil',4000)}catch(x){prompt('Copiez ce lien et ouvrez-le sur l’autre appareil',u)}}
-  if(q('[data-syncoff]')&&confirm('Arrêter la synchronisation sur cet appareil ? Vos notes restent ici et dans votre Drive.')){SYNC=null;try{localStorage.removeItem('sync');localStorage.removeItem('sbase')}catch(x){}openMenu('sync')}
+  if(q('[data-syncoff]')&&confirm('Arrêter la synchronisation sur cet appareil ? Vos notes restent ici et dans votre Drive.')){SYNC=null;try{localStorage.removeItem('sync');localStorage.removeItem('sbase')}catch(x){}syncBar();openMenu('sync')}
 });
+const syncAsk=()=>confirm('Relier cet appareil et y réunir vos notes avec celles de votre Google Drive ?\n\nAcceptez seulement si ce lien vient de VOTRE autre appareil : il donne accès à vos notes.');
 // lien envoyé par un autre appareil de la même personne
 function syncLink(){
   const m=location.hash.match(/^#relier=([\w-]{20,200})\.([\w-]{16,64})$/);if(!m)return;
   history.replaceState(null,'',location.pathname+location.search);
   if(SYNC&&SYNC.id===m[1]&&SYNC.key===m[2]){toast('Cet appareil est déjà relié',3000);return}
-  if(confirm('Relier cet appareil et y réunir vos notes avec celles de votre Google Drive ?\n\nAcceptez seulement si ce lien vient de VOTRE autre appareil : il donne accès à vos notes.'))syncOn({id:m[1],key:m[2],last:0,err:''})}
+  if(syncAsk())syncOn({id:m[1],key:m[2],last:0,err:''})}
 addEventListener('hashchange',()=>{if(B)syncLink()});
 addEventListener('online',()=>syncSoon(1500));
 document.addEventListener('visibilitychange',()=>{if(B&&SYNC)document.hidden?syncNow():syncSoon(1000)});
-setInterval(()=>{if(B&&!document.hidden)syncSoon(1000)},3e5);
+setInterval(()=>{if(B&&!document.hidden)syncSoon(1000)},12e4);
 
 
 /* ---------- démarrage ---------- */
 addEventListener('unhandledrejection',e=>{if(main.textContent.trim()==='Chargement…'){main.innerHTML='<p class="load">Un problème est survenu à l’affichage. <button class="tb" onclick="location.reload()">Recharger</button></p>'}});
 applyCfg();
-fetch('data/books.json').then(r=>r.json()).then(d=>{B=d.books;MAPS=d.maps;BUNDLES=d.bundles;if(!book(pos.b))pos={b:'GEN',c:1};{const p=store.get('posv',{}),v=p.b===pos.b&&p.c===pos.c&&p.v>1?p.v:0;render(pos.b,pos.c,v?{v}:{});if(v)toast(`Reprise au verset ${v}`)}setTimeout(()=>offline(false),800);syncLink();syncSoon(2500)})
+fetch('data/books.json').then(r=>r.json()).then(d=>{B=d.books;MAPS=d.maps;BUNDLES=d.bundles;if(!book(pos.b))pos={b:'GEN',c:1};{const p=store.get('posv',{}),v=p.b===pos.b&&p.c===pos.c&&p.v>1?p.v:0;render(pos.b,pos.c,v?{v}:{});if(v)toast(`Reprise au verset ${v}`)}setTimeout(()=>offline(false),800);syncBar();syncLink();syncSoon(2500)})
 .catch(()=>{main.innerHTML='<p class="load">Impossible de charger la Bible. Ouvrez l’application une première fois avec internet.</p>'});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
