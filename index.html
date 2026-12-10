@@ -98,6 +98,12 @@ h2+.pr{margin-top:.1em}
 .more{margin-top:10px}.more[hidden]{display:none}
 .panel .tb{min-height:32px;border-radius:16px;font-size:13px;padding:2px 12px}
 .panel textarea{min-height:70px;border-radius:12px;font-size:15px}
+.dict{display:flex;align-items:center;gap:10px;margin-top:8px}
+.mic{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:4px 16px;font-size:14px;font-weight:500}
+.mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mic.on{background:#b3261e;border-color:#b3261e;color:#fff;animation:mic 1.4s ease-in-out infinite}
+@keyframes mic{50%{box-shadow:0 0 0 6px rgba(179,38,30,.22)}}
+.dmsg{font-size:13px;line-height:1.4;color:var(--soft)}
 .panel .ref{border:0;background:var(--goldbg);box-shadow:none;padding:12px 14px 8px;margin-top:8px}
 .panel .ref h3,.pout .ref h3{font:italic 700 calc(var(--fs)*.8) "Noto Serif",Georgia,serif}.ref h3 span{font-style:normal;font-family:Inter,system-ui,sans-serif}
 .lab{font-size:13px;color:var(--soft);margin:2px 0 8px}
@@ -307,6 +313,7 @@ function applyCfg(){document.body.className=cfg.size?('s-'+cfg.size):''}
 
 /* ---------- lecture ---------- */
 async function render(b,c,opts={}){
+  dictStop();
   const bk=book(b); c=Math.min(Math.max(1,c),bk.ch);
   pos={b,c}; store.set('pos',pos); open=null;
   $('#wtxt').textContent=`${bk.n} ${c}`;
@@ -367,6 +374,7 @@ async function refCard(lab,code,list,how,src){
   return `<div class="ref${src==="t"?" t":""}"><h3>${esc(lab)}<span>${src==="t"?"TSK · texte Segond 1910":"Segond 1910"}</span></h3>${nt}<p>${body}</p><button class="go" data-go="${code},${list[0][0]},${list[0][1]}">Aller au passage ›</button></div>`;
 }
 async function togglePanel(n){
+  dictStop();
   const b=pos.b,c=pos.c,R=main._R,v=document.getElementById('v'+n),box=wide()?$('#side'):document.getElementById('p'+n);
   if(open){const o=open;document.getElementById('v'+o)?.classList.remove('on');const ob=document.getElementById('p'+o);if(ob)ob.innerHTML='';sideEmpty();open=null;if(o===n)return}
   v.classList.add('on');open=n;
@@ -386,7 +394,7 @@ async function togglePanel(n){
   <div class="dots">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
   <div class="acts">${act('share','Partager')}${act('select','Plusieurs')}${act('listen','Écouter')}${act('grid','Grille',!!tags[k])}${act('note','Note',!!notes[k])}</div>
   <div class="more" data-more="grid" ${tags[k]?'':'hidden'}><div class="row">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div></div>
-  <div class="more" data-more="note" ${notes[k]?'':'hidden'}><textarea data-note placeholder="Votre note (gardée sur ce téléphone)">${esc(notes[k]||'')}</textarea></div>
+  <div class="more" data-more="note" ${notes[k]?'':'hidden'}><textarea data-note placeholder="Votre note (gardée sur ce téléphone)">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><span class="dmsg" role="status"></span></div></div>
   ${main._N[`${c}:${n}`]?`<button class="combtn" data-ban="${n}">Commentaire de Neuchâtel ›</button>`:''}
   </div>`;
   box.dataset.k=k;
@@ -714,6 +722,62 @@ $('#aPlay').onclick=audioToggle;$('#aPrev').onclick=()=>audioJump(-1);$('#aNext'
 $('#aSpeed').onclick=()=>{const r=cfg.rate||1,n=SPEEDS[(SPEEDS.indexOf(r)+1)%SPEEDS.length];cfg.rate=n;store.set('cfg',cfg);$('#aSpeed').textContent=n+'×';if(AUD&&AUD.playing){TTS.cancel();speakCur()}};
 document.addEventListener('visibilitychange',async()=>{if(AUD&&document.visibilityState==='visible'&&!wake){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
 if(TTS)TTS.onvoiceschanged=()=>{};
+
+/* ---------- dictée des notes ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,DROID=/Android/i.test(navigator.userAgent);
+const KBD='Touchez la note, puis le micro du clavier Google (Gboard) pour dicter.';
+let DICT=null;
+const dictPanel=k=>[...document.querySelectorAll('[data-k]')].find(x=>x.dataset.k===k&&x.querySelector('[data-mic]'));
+function dictMsg(k,t){const p=dictPanel(k);if(p)p.querySelector('.dmsg').textContent=t}
+function dictUI(k,on){const p=dictPanel(k);if(!p)return;const m=p.querySelector('[data-mic]');m.classList.toggle('on',on);m.setAttribute('aria-pressed',on);m.querySelector('span').textContent=on?'Arrêter':'Dicter'}
+// Sur Android, Chrome renvoie souvent la phrase entière à chaque étape : on remplace au lieu de répéter.
+function dictText(res){const out=[];for(let i=0;i<res.length;i++){const t=res[i][0].transcript.trim();if(!t)continue;
+  const last=out[out.length-1];if(DROID&&last&&plain(t+' ').startsWith(plain(last+' ')))out[out.length-1]=t;else out.push(t)}
+  return out.join(' ')}
+function dictJoin(base,t){if(!t)return base;const b=base.replace(/[ \t]+$/,'');
+  if(!b||/[.!?…\n]$/.test(b))t=t[0].toUpperCase()+t.slice(1);
+  return b+(b&&!b.endsWith('\n')?' ':'')+t}
+function dictWrite(k,text){
+  if(text.trim())notes[k]=text;else delete notes[k];
+  const ta=dictPanel(k)?.querySelector('[data-note]');
+  if(ta){ta.value=text;ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,innerHeight*.4)+'px';ta.scrollTop=ta.scrollHeight;
+    const el=document.getElementById('v'+k.split(':').pop());
+    if(el&&notes[k]&&!el.querySelector('.ni')){const ni=document.createElement('span');ni.className='ni';ni.textContent='✎';el.querySelector('.t').after(ni)}}
+  saveAll()}
+function dictStart(k){
+  if(!SR){dictMsg(k,'Ce navigateur ne permet pas la dictée ici. '+KBD);return}
+  if(AUD)audioStop();
+  const D=DICT={k,on:true,heard:Date.now(),err:'',lock:null,r:null};
+  dictUI(k,true);dictMsg(k,'Préparation du micro…');
+  dictPanel(k)?.querySelector('[data-note]').blur();
+  try{navigator.wakeLock?.request('screen').then(l=>{if(D.on)D.lock=l;else l.release()}).catch(()=>{})}catch(e){}
+  dictListen(D)}
+function dictListen(D){
+  const r=D.r=new SR(),t0=Date.now();r.lang='fr-FR';r.continuous=true;r.interimResults=true;
+  const base=notes[D.k]||'';let heard=false;
+  r.onstart=()=>{if(D.on)dictMsg(D.k,'Parlez, je vous écoute…')};
+  r.onresult=e=>{if(D.drop||(DICT&&DICT!==D&&DICT.k===D.k))return;const t=dictText(e.results);if(!t)return;heard=true;D.heard=Date.now();D.fast=0;dictWrite(D.k,dictJoin(base,t))};
+  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;
+    D.err={'not-allowed':'Le micro est bloqué. Autorisez-le pour ce site dans les réglages de Chrome, puis réessayez.','service-not-allowed':'La dictée est bloquée sur cet appareil. '+KBD,'network':'La dictée a besoin d’internet. '+KBD,'audio-capture':'Aucun micro disponible. Vérifiez qu’une autre application ne l’utilise pas.'}[e.error]||'La dictée ne répond pas. '+KBD;D.on=false};
+  // Chrome coupe l'écoute après un silence : on la relance tant que la dictée est active.
+  r.onend=()=>{if(D.on){D.fast=!heard&&Date.now()-t0<800?(D.fast||0)+1:0;
+      if(D.fast>=3){D.err='La dictée ne répond pas. '+KBD;D.on=false}
+      else if(Date.now()-D.heard>60000){D.err='Dictée arrêtée après une minute de silence. Votre note est gardée.';D.on=false}
+      else{setTimeout(()=>{if(D.on)dictListen(D);else dictEnd(D)},D.fast?400:60);return}}
+    dictEnd(D)};
+  try{r.start()}catch(e){D.err='La dictée ne répond pas. '+KBD;D.on=false;dictEnd(D)}}
+function dictEnd(D){
+  D.on=false;try{D.lock&&D.lock.release()}catch(e){}D.lock=null;
+  if(DICT===D)DICT=null;else if(DICT)return;
+  dictUI(D.k,false);dictMsg(D.k,D.err||(notes[D.k]?'Note enregistrée.':''))}
+// drop : ignorer la fin de la phrase (la personne corrige la note au clavier)
+function dictStop(drop){const D=DICT;if(!D)return;D.on=false;D.drop=!!drop;try{drop?D.r.abort():D.r.stop()}catch(e){}dictEnd(D)}
+$('#app').addEventListener('click',e=>{const m=e.target.closest('[data-mic]');if(!m)return;const k=m.closest('[data-k]').dataset.k;
+  if(DICT&&DICT.k===k)dictStop();else{dictStop();dictStart(k)}});
+$('#app').addEventListener('input',e=>{if(e.target.closest('[data-note]'))dictStop(true)});
+document.addEventListener('click',e=>{if(DICT&&e.target.closest('#bPlay,#aPlay,#aPrev,#aNext'))dictStop()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dictStop()});
+addEventListener('pagehide',()=>dictStop());
 
 /* ---------- démarrage ---------- */
 addEventListener('unhandledrejection',e=>{if(main.textContent.trim()==='Chargement…'){main.innerHTML='<p class="load">Un problème est survenu à l’affichage. <button class="tb" onclick="location.reload()">Recharger</button></p>'}});

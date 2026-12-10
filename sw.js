@@ -1,5 +1,5 @@
 // Bible du Dr Arkad — service worker (hors connexion)
-const SHELL='bda-shell-v22', DATA='bda-data-v6';
+const SHELL='bda-shell-v23', DATA='bda-data-v6';
 const SHELL_FILES=['./','index.html','manifest.json','data/books.json','icons/icon-192.png','icons/icon-512.png','icons/favicon-64.png','icons/apple-180.png','icons/mark-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>![SHELL,DATA,'bda-fonts'].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
