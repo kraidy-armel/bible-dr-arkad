@@ -219,6 +219,11 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .res mark{background:var(--mark);color:inherit;border-radius:2px}
 .info{font-size:14px;color:var(--soft);margin:8px 0}
 .mi{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 4px;font-size:16px}
+.thl{font-size:12.5px;font-weight:600;color:var(--soft);margin:12px 0 6px}.ths{display:flex;flex-wrap:wrap;gap:6px}
+.thb{border:1px solid var(--line);background:var(--bg);border-radius:18px;min-height:38px;padding:4px 13px;font-size:13.5px;font-weight:500}.thb[aria-pressed=true]{background:var(--goldbg);border-color:var(--gold);font-weight:600}.thb[aria-pressed=true]::before{content:"✓ "}
+.thadd{display:flex;gap:6px;margin-top:8px}.thadd input{flex:1;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:4px 14px;font-size:16px;min-height:38px}
+.res .nl{display:block;font:14px/1.5 Inter,sans-serif;color:var(--soft);margin-top:4px;white-space:pre-line}.res .nl i{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--gold)}
+.mi .cnt{float:right;color:var(--soft);font-size:14px}
 .part{border:0;border-radius:9px;background:var(--fill);color:var(--fg);font:600 12px Inter,system-ui,sans-serif;padding:4px 10px;margin-right:6px}
 .parts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.parts button{flex:1 0 auto;border:2px solid transparent;border-radius:20px;min-height:42px;padding:4px 12px;font:600 14px Inter,system-ui,sans-serif;background:var(--fill,var(--card));color:var(--fg,var(--ink))}.parts button[data-pf=""]{border-color:var(--line)}.parts button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
 .partd{margin:0 0 6px;padding-left:10px;border-left:4px solid var(--fill);font-size:14px;color:var(--soft)}.partd b{color:var(--ink)}
@@ -297,7 +302,7 @@ const COLORS=[['jaune','#fff27a'],['vert','#c8f2c0'],['bleu','#c9e4ff'],['rose',
 const GRID=[['P','Pensée'],['I','Identité'],['V','Volonté'],['O','Œuvre'],['M','Modèle']];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Mémoire du téléphone indisponible')}}};
 let B=null,BUNDLES=null,MAPS={},cache={},pos=store.get('pos',{b:'GEN',c:1}),open=null,backStack=[];
-let notes=store.get('notes',{}),marks=store.get('marks',{}),tags=store.get('tags',{}),mt=store.get('mt',{}),cfg=store.get('cfg',{size:'',lsg:false});
+let notes=store.get('notes',{}),marks=store.get('marks',{}),tags=store.get('tags',{}),themes=store.get('themes',{}),mt=store.get('mt',{}),cfg=store.get('cfg',{size:'',lsg:false});
 const main=$('#main');
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||2200)}
 function book(c){return B.find(b=>b.c===c)}
@@ -317,18 +322,18 @@ const key=(b,c,v)=>`${b} ${c}:${v}`;
 const label=(b,c,v)=>`${book(b).a.replace(/^(\d)/,'$1 ')} ${c}:${v}`;
 /* Notes, surlignages et grille vivent dans la mémoire de l'appareil. mt garde la date de chaque modification
    (« n|GEN 1:1 » → ms) pour pouvoir réunir les notes du PC et du téléphone. */
-const KINDS=[['n',()=>notes],['m',()=>marks],['t',()=>tags]];
+const KINDS=[['n',()=>notes],['m',()=>marks],['t',()=>tags],['h',()=>themes]];
 let snap;const takeSnap=()=>{snap=KINDS.map(([,g])=>structuredClone(g()))};takeSnap();
 function saveAll(){
   const now=Date.now();
   KINDS.forEach(([p,g],i)=>{const a=snap[i],b=g();for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[k])!==JSON.stringify(b[k]))mt[p+'|'+k]=now});
-  takeSnap();store.set('notes',notes);store.set('marks',marks);store.set('tags',tags);store.set('mt',mt);
+  takeSnap();store.set('notes',notes);store.set('marks',marks);store.set('tags',tags);store.set('themes',themes);store.set('mt',mt);
   if(!saveAll.p){saveAll.p=1;try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}} // demande au navigateur de ne pas effacer les notes
 }
 // en quittant, on n'écrit que s'il reste une note non enregistrée ; et on suit les notes écrites dans un autre onglet
 const flush=()=>{if(KINDS.some(([,g],i)=>JSON.stringify(g())!==JSON.stringify(snap[i])))saveAll()};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-addEventListener('storage',e=>{if(!['notes','marks','tags','mt'].includes(e.key))return;notes=store.get('notes',{});marks=store.get('marks',{});tags=store.get('tags',{});mt=store.get('mt',{});takeSnap()});
+addEventListener('storage',e=>{if(!['notes','marks','tags','themes','mt'].includes(e.key))return;notes=store.get('notes',{});marks=store.get('marks',{});tags=store.get('tags',{});themes=store.get('themes',{});mt=store.get('mt',{});takeSnap()});
 function applyCfg(){document.body.className=cfg.size?('s-'+cfg.size):''}
 
 /* ---------- lecture ---------- */
@@ -413,9 +418,9 @@ async function togglePanel(n){
     <div class="refs t" data-pane="t" ${first==='t'?'':'hidden'}>${tl.map((l,i)=>`<button class="chip" aria-expanded="false" data-s="t" data-i="${i}">${esc(l)}</button>`).join('<i aria-hidden="true">·</i>')}</div>`})()}
   <div class="out"></div>
   <div class="dots">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
-  <div class="acts">${act('share','Partager')}${act('select','Plusieurs')}${act('listen','Écouter')}${act('grid','Grille',!!tags[k])}${act('note','Note',!!notes[k])}</div>
+  <div class="acts">${act('share','Partager')}${act('select','Plusieurs')}${act('listen','Écouter')}${act('grid','Grille',!!tags[k])}${act('note','Note',!!(notes[k]||themes[k]))}</div>
   <div class="more" data-more="grid" ${tags[k]?'':'hidden'}><div class="row">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div></div>
-  <div class="more" data-more="note" ${notes[k]?'':'hidden'}><textarea data-note placeholder="Votre note (gardée sur ce téléphone)">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div></div>
+  <div class="more" data-more="note" ${notes[k]||themes[k]?'':'hidden'}><textarea data-note placeholder="Votre note (gardée sur ce téléphone)">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="thbox">${thBox(k)}</div></div>
   ${main._N[`${c}:${n}`]?`<button class="combtn" data-ban="${n}">Commentaire de Neuchâtel ›</button>`:''}
   </div>`;
   box.dataset.k=k;
@@ -468,6 +473,19 @@ $('#app').addEventListener('input',e=>{const t=e.target.closest('[data-note]');i
   const vEl=document.getElementById('v'+open);let ni=vEl.querySelector('.ni');if(notes[k]&&!ni){ni=document.createElement('span');ni.className='ni';ni.textContent='✎';vEl.querySelector('.t').after(ni)}else if(!notes[k])ni?.remove();
   clearTimeout(t._s);t._s=setTimeout(saveAll,400)});
 main.addEventListener('keydown',e=>{const v=e.target.closest('.v');if(v&&e.target===v&&(e.key==='Enter'||e.key===' ')){e.preventDefault();togglePanel(+v.dataset.v)}});
+
+/* ---------- thèmes ---------- */
+const THEMES0=['Identité','Volonté de Dieu','Œuvre à accomplir','Modèle de vie']; // proposés d'office ; la personne ajoute les siens
+const byFr=(a,b)=>a.localeCompare(b,'fr');
+function allThemes(used){const s=new Set(Object.values(themes).flat());if(!used)THEMES0.forEach(t=>s.add(t));return [...s].sort(byFr)}
+const thBox=k=>`<div class="thl">Thèmes</div><div class="ths">${allThemes().map(t=>`<button class="thb" data-th="${esc(t)}" aria-pressed="${(themes[k]||[]).includes(t)}">${esc(t)}</button>`).join('')}</div><div class="thadd"><input data-thin maxlength="60" placeholder="Nouveau thème" aria-label="Nouveau thème" enterkeyhint="done"><button class="thb" data-thok>Ajouter</button></div>`;
+function setTheme(k,t,on){const s=new Set(themes[k]||[]);on?s.add(t):s.delete(t);if(s.size)themes[k]=[...s].sort(byFr);else delete themes[k];saveAll()}
+function addTheme(box){const i=box.querySelector('[data-thin]'),k=box.closest('[data-k]').dataset.k,v=i.value.trim().replace(/\s+/g,' ');if(!v)return;
+  setTheme(k,allThemes().find(t=>plain(t)===plain(v))||v,true);box.innerHTML=thBox(k)}
+$('#app').addEventListener('click',e=>{const t=e.target.closest('.thb');if(!t)return;const box=t.closest('.thbox'),k=t.closest('[data-k]').dataset.k;
+  if(t.hasAttribute('data-thok')){addTheme(box);return}
+  const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);setTheme(k,t.dataset.th,on)});
+$('#app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-thin]')){e.preventDefault();addTheme(e.target.closest('.thbox'))}});
 
 /* ---------- feuilles ---------- */
 function sheet(id){closeSheets();$(id).classList.add('on');history.pushState({sheet:id},'')}
@@ -538,13 +556,13 @@ $('#sForm').addEventListener('submit',async e=>{
 $('#sOut').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r){const [b,c,v]=r.dataset.r.split(',');jump(b,+c,+v,false)}});
 
 /* ---------- menu ---------- */
-const tally=()=>[[Object.keys(notes).length,'note'],[Object.keys(marks).length,'surlignage'],[Object.keys(tags).length,'étiquette']].map(([n,w])=>`${n} ${w}${n>1?'s':''}`).join(', ');
+const tally=()=>[[Object.keys(notes).length,'note'],[Object.keys(marks).length,'surlignage'],[Object.keys(tags).length,'étiquette'],[allThemes(true).length,'thème']].map(([n,w])=>`${n} ${w}${n>1?'s':''}`).join(', ');
 // « à faire » : des notes jamais sauvegardées, ou modifiées depuis une sauvegarde vieille de plus d'une semaine
-function backupDue(){const l=store.get('bak',0);if(!l)return Object.keys(notes).length+Object.keys(marks).length+Object.keys(tags).length>0;
+function backupDue(){const l=store.get('bak',0);if(!l)return Object.keys(notes).length+Object.keys(marks).length+Object.keys(tags).length+Object.keys(themes).length>0;
   return Date.now()-l>7*864e5&&Object.values(mt).some(t=>t>l)}
 function backupFile(){const d=new Date(),z=n=>String(n).padStart(2,'0');
   // .txt : les téléphones refusent de partager un fichier .json
-  return new File([JSON.stringify({bible:'dr-arkad',v:2,date:d.toISOString(),notes,marks,tags,mt},null,1)],`bible-dr-arkad-notes-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`,{type:'text/plain'})}
+  return new File([JSON.stringify({bible:'dr-arkad',v:2,date:d.toISOString(),notes,marks,tags,themes,mt},null,1)],`bible-dr-arkad-notes-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`,{type:'text/plain'})}
 function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 const canSend=()=>{try{return !!navigator.canShare?.({files:[backupFile()]})}catch(e){return false}};
 function backupDone(){store.set('bak',Date.now());if($('#bakInfo'))$('#bakInfo').innerHTML=bakInfo()}
@@ -552,8 +570,8 @@ const bakInfo=()=>{const l=store.get('bak',0);return `<b>${tally()}</b>Dernière
 // Réunit un fichier de sauvegarde et les notes de l'appareil. Rien n'est supprimé ; pour un même verset, le plus récent l'emporte.
 function readBackup(t){
   const d=JSON.parse(t.replace(/^\uFEFF/,''));
-  if(!d||typeof d!=='object'||!['notes','marks','tags'].some(k=>d[k]&&typeof d[k]==='object'))throw new Error('format');
-  saveAll();store.set('undo',{notes,marks,tags,mt});
+  if(!d||typeof d!=='object'||!['notes','marks','tags','themes'].some(k=>d[k]&&typeof d[k]==='object'))throw new Error('format');
+  saveAll();store.set('undo',{notes,marks,tags,themes,mt});
   const im=d.mt&&typeof d.mt==='object'?d.mt:{},r={add:0,upd:0},okK=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return m&&book(m[1])&&+m[2]<=book(m[1]).ch};
   const ok={n:v=>typeof v==='string'&&v.trim(),m:v=>v===true||COLORS.some(c=>c[0]===v),t:v=>GRID.some(g=>g[0]===v)};
   [['n',notes,d.notes],['m',marks,d.marks],['t',tags,d.tags]].forEach(([p,cur,inc])=>{
@@ -566,16 +584,21 @@ function readBackup(t){
       else if(p==='n'){const x=a.includes(b)?a:b.includes(a)?b:a+'\n\n— Autre appareil —\n'+b;if(x!==a){cur[k]=x;mt[id]=Date.now();r.upd++}} // dates inconnues : on garde les deux textes
     }
   });
+  for(const [k,b] of Object.entries(d.themes||{})){ // thèmes : on additionne
+    if(!okK(k)||!Array.isArray(b))continue;const a=themes[k]||[],x=[...new Set([...a,...b.filter(t=>typeof t==='string'&&t.trim()).map(t=>t.trim().slice(0,60))])];
+    if(x.length>a.length){themes[k]=x;r.add+=x.length-a.length;mt['h|'+k]=Date.now()}
+  }
   takeSnap();saveAll();return r;
 }
 function menuHome(){
   $('#menuT').textContent='Menu';
-  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
+  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
 }
 $('#bMenu').onclick=()=>{menuHome();sheet('#shMenu')};
 async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D.t[m[2]-1][m[3]-1]}catch(e){return ''}}
 const kLabel=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return label(m[1],+m[2],+m[3])};
 const kOrder=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return B.findIndex(b=>b.c===m[1])*1e6+m[2]*1e3+ +m[3]};
+const noteLine=k=>notes[k]||themes[k]?`<span class="nl">${notes[k]?'✎ '+esc(notes[k]):''}${themes[k]?`<i>${themes[k].map(esc).join(' · ')}</i>`:''}</span>`:'';
 async function listKeys(keys,extra){
   keys.sort((a,b)=>kOrder(a)-kOrder(b));
   const rows=await Promise.all(keys.map(async k=>`<button class="res" data-k="${esc(k)}"><b>${esc(kLabel(k))}</b><span>${esc(await verseText(k))}</span>${extra?extra(k):''}</button>`));
@@ -584,6 +607,8 @@ async function listKeys(keys,extra){
 $('#menuB').addEventListener('click',e=>{
   const r=e.target.closest('[data-k]');if(r){const m=r.dataset.k.match(/^(\S+) (\d+):(\d+)$/);jump(m[1],+m[2],+m[3],false);return}
   const pf=e.target.closest('[data-pf]');if(pf){partF=pf.dataset.pf;openMenu(menuAt);return}
+  const rn=e.target.closest('[data-thren]');if(rn){const o=rn.dataset.thren,v=(prompt('Nouveau nom du thème',o)||'').trim().replace(/\s+/g,' ').slice(0,60);
+    if(v&&v!==o){for(const k in themes)if(themes[k].includes(o))themes[k]=[...new Set(themes[k].map(t=>t===o?v:t))].sort(byFr);saveAll();openMenu('th:'+v)}return}
   const m=e.target.closest('[data-m]');if(m){if(m.dataset.m!==menuAt)partF='';openMenu(m.dataset.m)}
 });
 let menuAt='';
@@ -595,7 +620,12 @@ async function openMenu(w){
     for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));h+=`<div class="sec">${nm} (${ks.length})</div>`+await listKeys(ks)}
     B2.innerHTML=h}
   if(w==='notes'){$('#menuT').textContent='Mes notes';const ks=Object.keys(notes).filter(inPart),mk=Object.keys(marks).filter(k=>!notes[k]&&inPart(k));
-    B2.innerHTML=back+partChips()+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,k=>`<span style="display:block;font:14px/1.5 Inter,sans-serif;color:var(--soft);margin-top:4px">✎ ${esc(notes[k])}</span>`)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)}
+    B2.innerHTML=back+partChips()+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)}
+  if(w==='themes'){$('#menuT').textContent='Mes thèmes';const T=allThemes(true);
+    B2.innerHTML=back+(T.length?T.map(t=>{const n=Object.values(themes).filter(x=>x.includes(t)).length;return `<button class="mi" data-m="th:${esc(t)}">${esc(t)}<span class="cnt">${n} verset${n>1?'s':''}</span></button>`}).join(''):'<div class="info">Aucun thème pour l’instant. Touchez un verset, puis « Note » : vous pourrez le relier à un ou plusieurs thèmes.</div>')}
+  if(w.startsWith('th:')){const t=w.slice(3);$('#menuT').textContent=t;
+    const ks=Object.keys(themes).filter(k=>themes[k].includes(t)&&inPart(k));
+    B2.innerHTML=`<div class="row"><button class="tb" data-m="themes">‹ Thèmes</button><button class="tb" data-thren="${esc(t)}">Renommer</button></div>`+partChips()+`<div class="sec">${ks.length} verset${ks.length>1?'s':''}</div>`+await listKeys(ks,noteLine)}
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div class="sec">Taille du texte</div><div class="row">${[['m','Petite'],['','Normale'],['l','Grande'],['xl','Très grande']].map(([s,n])=>`<button class="tb" data-size="${s}" aria-pressed="${cfg.size===s}">${n}</button>`).join('')}</div>
     <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
@@ -629,7 +659,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-dl]'))offline(true);
   if(e.target.closest('[data-exp]')){saveAll();download(backupFile());backupDone();toast('Sauvegarde enregistrée dans vos téléchargements',3000)}
   if(e.target.closest('[data-send]')){saveAll();navigator.share({files:[backupFile()],title:'Sauvegarde de ma Bible'}).then(backupDone).catch(x=>{if(x.name!=='AbortError')toast('Envoi impossible : utilisez « Enregistrer sur cet appareil »',4000)})}
-  if(e.target.closest('[data-undo]')){const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
+  if(e.target.closest('[data-undo]')){const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;themes=u.themes||{};mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
 });
 
 /* ---------- hors connexion ---------- */
