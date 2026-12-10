@@ -254,6 +254,21 @@ body.has-bar main{padding-bottom:120px}
 .lxh{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;padding:14px 16px}.lxh b{display:block;font:400 36px/1.3 "Times New Roman","Noto Serif Hebrew","Noto Serif",serif;text-align:left}.lxh span{display:block;font:italic 18px "Noto Serif",Georgia,serif}.lxh small{font-size:13px;color:var(--soft)}
 .lxg{display:flex;flex-wrap:wrap;gap:6px}.lxg span{background:var(--goldbg);border-radius:16px;padding:5px 12px;font:16px "Noto Serif",Georgia,serif}.lxg i{font:500 12px Inter,sans-serif;color:var(--soft)}.lxe{font-size:15px}.lxs{font-size:12.5px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px;margin-top:18px}
 .parts button{font-size:13px!important;padding:4px 9px!important}
+.thadd[hidden]{display:none}.thb.new{border-style:dashed;background:none;color:var(--soft)}
+/* fenêtre du verset */
+.panel.vp{padding:0;border-radius:20px;overflow:hidden}.vp [hidden]{display:none!important}
+.vph{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 0 18px}.vph b{font:700 20px/1.2 "Noto Serif",Georgia,serif;color:var(--ink)}.vpx{width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:16px;border-radius:22px}
+.vp .dots{display:flex;justify-content:space-between;gap:0;margin:0;padding:2px 12px 12px;border:0}.vp .sw{width:30px;height:30px;border-radius:15px;margin:5px;position:relative;flex:none}.vp .sw::after{content:"";position:absolute;inset:-7px}.vp .sw.none{border:1px solid var(--line)}
+.vts{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;margin:0 12px;background:light-dark(#f1e9d9,#0e131c);border-radius:13px;padding:4px}
+.vt{position:relative;border:0;background:none;border-radius:10px;min-height:42px;padding:0 2px;font:600 13.5px Inter,system-ui,sans-serif;color:var(--soft)}.vt[aria-selected=true]{background:light-dark(#fff,#2a3448);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}.vt.has::after{content:"";position:absolute;top:6px;right:8px;width:6px;height:6px;border-radius:3px;background:var(--gold)}
+.vs{padding:16px 18px 18px;min-height:150px}.vpe{margin:0;color:var(--soft)}
+.vp .tabs2{gap:20px;margin:0 0 10px}.vp .tab{flex:none;border:0;border-bottom:2px solid transparent;border-radius:0;background:none!important;min-height:36px;padding:0 1px;font-size:13.5px}.vp .tab.l.on{border-bottom-color:var(--gold)}.vp .tab.t.on{border-bottom-color:light-dark(#3c6fd1,#8fb4ff)}
+.vp .refs{gap:6px 18px}
+.vp textarea{display:block;min-height:120px;border-radius:14px;padding:12px 14px;font-size:16px}.vp .dict{margin-top:12px}
+.vp .thl{margin:0 0 8px}.vp .thbox{margin-top:18px}.vpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vp .vpg .tb{min-height:44px;border-radius:12px;font-size:14px;padding:2px 4px}
+.vp .wdv{margin-top:-4px}
+.vpn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:0;border-top:1px solid var(--line);background:none;padding:0 18px;font:600 15px Inter,system-ui,sans-serif;color:var(--gold);text-align:left}.vpn i{font-style:normal;font-size:20px}
+.vp .acts{margin:0;gap:0;border-top:1px solid var(--line)}.vp .pa{flex-direction:row;justify-content:center;gap:7px;min-height:52px;border-radius:0;font-size:13.5px;font-weight:600}.vp .pa+.pa{border-left:1px solid var(--line)}.vp .pa svg{width:18px;height:18px}
 .exs{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
 @media print{@page{margin:20mm}:root{color-scheme:light!important}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12pt/1.5 "Noto Serif",Georgia,serif}#print h1{font-size:22pt;margin:0}#print h2{font-size:16pt;margin:18pt 0 6pt;break-after:avoid}#print h3{font-size:12pt;margin:12pt 0 3pt;color:#7a5a17;break-after:avoid}#print p{margin:0 0 6pt}#print .x-v{font-style:italic;padding-left:6mm}#print .x-sub,#print .x-t{color:#555;font-size:10pt}}
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}main.sw-l{animation:swl .25s ease-out}main.sw-r{animation:swr .25s ease-out}
@@ -423,25 +438,39 @@ async function togglePanel(n){
   const refs=R.r[`${c}:${n}`]||[],k=key(b,c,n);
   let cmp='';if(false)try{const L=await get('lsg',b);const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)cmp=`<div class="cmp"><small>Segond 1910 ${lc!==c||lv!==n?`(${lc}:${lv})`:''}</small>${esc(lt)}</div>`}catch(e){}
   const IC={share:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/>',select:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',listen:'<path d="M8 5v14l11-7z"/>',grid:'<path d="M4 6h16M4 12h16M4 18h10"/>',note:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',words:'<path d="M4 5h9a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M8 10h4M8 14h4M16 8h4v12h-4"/>'};
-  const act=(a,t,on)=>`<button class="pa${on?' on':''}" data-act="${a}" aria-label="${t}"><svg viewBox="0 0 24 24">${IC[a]}</svg><span>${t}</span></button>`;
-  const cur=marks[k]===true?'jaune':marks[k];
-  box.innerHTML=`<div class="panel">
-  ${(()=>{const T=(R.t&&R.t[`${c}:${n}`])||[];const tl=T.map(([bi,cc,ns])=>`${B[bi].l} ${cc}:${ranges(ns)}`);
-    if(!refs.length&&!T.length)return '<div class="refs"><span class="rl">Pas de référence pour ce verset</span></div>';
-    const first=refs.length?'l':'t';
-    return `<div class="tabs2" role="tablist"><button class="tab l${first==='l'?' on':''}" data-tab="l" role="tab" ${refs.length?'':'disabled'}>Segond 1910 <b>${refs.length}</b></button><button class="tab t${first==='t'?' on':''}" data-tab="t" role="tab" ${T.length?'':'disabled'}>TSK <b>${T.length}</b></button></div>
-    <div class="refs l" data-pane="l" ${first==='l'?'':'hidden'}>${refs.map((r,i)=>`<button class="chip" aria-expanded="false" data-s="l" data-i="${i}">${esc(r[0])}</button>`).join('<i aria-hidden="true">·</i>')}</div>
-    <div class="refs t" data-pane="t" ${first==='t'?'':'hidden'}>${tl.map((l,i)=>`<button class="chip" aria-expanded="false" data-s="t" data-i="${i}">${esc(l)}</button>`).join('<i aria-hidden="true">·</i>')}</div>`})()}
-  <div class="out"></div>
-  <div class="dots">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
-  <div class="acts">${act('share','Partager')}${act('select','Plusieurs')}${act('listen','Écouter')}${act('grid','Grille',!!tags[k])}${act('note','Note',!!(notes[k]||themes[k]))}${act('words',B.indexOf(book(b))<39?'Hébreu':'Grec')}</div>
-  <div class="more" data-more="words" hidden></div>
-  <div class="more" data-more="grid" ${tags[k]?'':'hidden'}><div class="row">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div></div>
-  <div class="more" data-more="note" ${notes[k]||themes[k]?'':'hidden'}><textarea data-note placeholder="Votre note (gardée sur ce téléphone)">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="thbox">${thBox(k)}</div></div>
-  ${main._N[`${c}:${n}`]?`<button class="combtn" data-ban="${n}">Commentaire de Neuchâtel ›</button>`:''}
+  const act=(a,t)=>`<button class="pa" data-act="${a}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[a]}</svg><span>${t}</span></button>`;
+  const cur=marks[k]===true?'jaune':marks[k],T=(R.t&&R.t[`${c}:${n}`])||[],first=refs.length?'l':'t',chip=(s,l,i)=>`<button class="chip" aria-expanded="false" data-s="${s}" data-i="${i}">${esc(l)}</button>`;
+  const VT=[['refs','Références'],['words',B.indexOf(book(b))<39?'Hébreu':'Grec'],['note','Note'],['class','Classer']];
+  box.innerHTML=`<div class="panel vp">
+  <div class="vph"><b>${esc(book(b).n)} ${c}:${n}</b><button class="vpx" data-vpx aria-label="Fermer">✕</button></div>
+  <div class="dots" role="group" aria-label="Surligner">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
+  <div class="vts" role="tablist">${VT.map(([t,l])=>`<button class="vt" role="tab" data-vt="${t}" aria-selected="false">${l}</button>`).join('')}</div>
+  <section class="vs" data-vs="refs">${refs.length||T.length?`<div class="tabs2"><button class="tab l${first==='l'?' on':''}" data-tab="l" ${refs.length?'':'disabled'}>Segond 1910 <b>${refs.length}</b></button><button class="tab t${first==='t'?' on':''}" data-tab="t" ${T.length?'':'disabled'}>TSK <b>${T.length}</b></button></div>
+    <div class="refs l" data-pane="l" ${first==='l'?'':'hidden'}>${refs.map((r,i)=>chip('l',r[0],i)).join('')}</div>
+    <div class="refs t" data-pane="t" ${first==='t'?'':'hidden'}>${T.map(([bi,cc,ns],i)=>chip('t',`${B[bi].l} ${cc}:${ranges(ns)}`,i)).join('')}</div>`:'<p class="vpe">Pas de référence pour ce verset.</p>'}<div class="out"></div></section>
+  <section class="vs" data-vs="words"></section>
+  <section class="vs" data-vs="note"><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div></section>
+  <section class="vs" data-vs="class"><div class="thl">Ma grille</div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}">${nm}</button>`).join('')}</div><div class="thbox">${thBox(k)}</div></section>
+  ${main._N[`${c}:${n}`]?`<button class="vpn" data-ban="${n}"><span>Commentaire de Neuchâtel</span><i aria-hidden="true">›</i></button>`:''}
+  <div class="acts">${act('listen','Écouter')}${act('share','Partager')}${act('select','Plusieurs')}</div>
   </div>`;
-  box.dataset.k=k;
+  box.dataset.k=k;vpTab(box,vpAt);vpDots(box);
 }
+// Fenêtre du verset : un onglet à la fois, le dernier choisi reste ouvert d'un verset à l'autre.
+let vpAt='refs';
+function vpTab(box,t){
+  vpAt=t;box.querySelectorAll('.vt').forEach(x=>x.setAttribute('aria-selected',x.dataset.vt===t));
+  box.querySelectorAll('.vs').forEach(x=>x.hidden=x.dataset.vs!==t);
+  if(t==='words')showWords(box.querySelector('[data-vs="words"]'),pos.b,pos.c,open);
+}
+// point doré sur les onglets qui contiennent déjà quelque chose de personnel
+function vpDots(box){const k=box.dataset.k,on={note:!!notes[k],class:!!(tags[k]||themes[k])};box.querySelectorAll('.vt').forEach(x=>x.classList.toggle('has',!!on[x.dataset.vt]))}
+$('#app').addEventListener('click',e=>{
+  const t=e.target.closest('.vt');if(t){if(t.dataset.vt!=='note')dictStop();vpTab(t.closest('[data-k]'),t.dataset.vt);return}
+  if(e.target.closest('[data-vpx]')&&open)togglePanel(open);
+});
+// après chaque changement (note, dictée, grille, thème), met les points à jour
+['click','input'].forEach(ev=>$('#app').addEventListener(ev,e=>{const x=e.target.isConnected&&e.target.closest('.panel')?.closest('[data-k]');if(x)setTimeout(()=>{if(x.dataset.k&&x.querySelector('.vt'))vpDots(x)})}));
 const wide=()=>matchMedia('(min-width:1100px)').matches;
 function sideEmpty(){const s=$('#side');s.innerHTML='<div class="side-empty">Touchez un verset pour afficher ici la Segond 1910, ses références, votre grille et votre note.</div>';delete s.dataset.k}
 function toggleIn(container,btn,sel,htmlP){
@@ -473,8 +502,7 @@ $('#app').addEventListener('click',e=>{
     if(a==='share'){shareVerses([n]);return}
     if(a==='select'){togglePanel(n);startSel(n);return}
     if(a==='listen'){togglePanel(n);audioStart(n);return}
-    if(a==='words')showWords(pa.closest('.panel').querySelector('[data-more="words"]'),pos.b,pos.c,n);
-    const m=pa.closest('.panel').querySelector(`[data-more="${a}"]`);m.hidden=!m.hidden;pa.classList.toggle('on',!m.hidden);if(a==='note'&&!m.hidden)m.querySelector('textarea').focus();return}
+    return}
   const tb=e.target.closest('.tb');if(tb){const k=tb.closest('[data-k]').dataset.k,vEl=document.getElementById('v'+open);
     if(tb.dataset.act==='share'){shareVerses([open]);return}
     if(tb.dataset.act==='select'){const n=open;togglePanel(n);startSel(n);return}
@@ -496,11 +524,12 @@ main.addEventListener('keydown',e=>{const v=e.target.closest('.v');if(v&&e.targe
 const THEMES0=['Identité','Volonté de Dieu','Œuvre à accomplir','Modèle de vie']; // proposés d'office ; la personne ajoute les siens
 const byFr=(a,b)=>a.localeCompare(b,'fr');
 function allThemes(used){const s=new Set(Object.values(themes).flat());if(!used)THEMES0.forEach(t=>s.add(t));return [...s].sort(byFr)}
-const thBox=k=>`<div class="thl">Thèmes</div><div class="ths">${allThemes().map(t=>`<button class="thb" data-th="${esc(t)}" aria-pressed="${(themes[k]||[]).includes(t)}">${esc(t)}</button>`).join('')}</div><div class="thadd"><input data-thin maxlength="60" placeholder="Nouveau thème" aria-label="Nouveau thème" enterkeyhint="done"><button class="thb" data-thok>Ajouter</button></div>`;
+const thBox=k=>`<div class="thl">Thèmes</div><div class="ths">${allThemes().map(t=>`<button class="thb" data-th="${esc(t)}" aria-pressed="${(themes[k]||[]).includes(t)}">${esc(t)}</button>`).join('')}<button class="thb new" data-thnew>+ Nouveau</button></div><div class="thadd" hidden><input data-thin maxlength="60" placeholder="Nouveau thème" aria-label="Nouveau thème" enterkeyhint="done"><button class="thb" data-thok>Ajouter</button></div>`;
 function setTheme(k,t,on){const s=new Set(themes[k]||[]);on?s.add(t):s.delete(t);if(s.size)themes[k]=[...s].sort(byFr);else delete themes[k];saveAll()}
 function addTheme(box){const i=box.querySelector('[data-thin]'),k=box.closest('[data-k]').dataset.k,v=i.value.trim().replace(/\s+/g,' ');if(!v)return;
   setTheme(k,allThemes().find(t=>plain(t)===plain(v))||v,true);box.innerHTML=thBox(k)}
 $('#app').addEventListener('click',e=>{const t=e.target.closest('.thb');if(!t)return;const box=t.closest('.thbox'),k=t.closest('[data-k]').dataset.k;
+  if(t.hasAttribute('data-thnew')){const ad=box.querySelector('.thadd');ad.hidden=!ad.hidden;if(!ad.hidden)ad.querySelector('input').focus();return}
   if(t.hasAttribute('data-thok')){addTheme(box);return}
   const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);setTheme(k,t.dataset.th,on)});
 $('#app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-thin]')){e.preventDefault();addTheme(e.target.closest('.thbox'))}});
