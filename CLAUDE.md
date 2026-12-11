@@ -24,11 +24,11 @@ Onglet « Commentaire » par péricope. Sources étudiées :
 - Darby, *Études sur la Parole*, et commentaires frères (Bibliquest, qui propose son site entier en téléchargement gratuit ; écrire à courrier@bibliquest.net avant publication).
 Ne pas intégrer la grille de lecture personnelle du Dr Arkad dans les commentaires pour l'instant.
 
-## À faire : bouton « Comparer » (données prêtes, interface à brancher)
+## Onglet « Comparer » (fait le 11-12-2026)
 Demandé par le Dr Arkad : comparer un verset dans d'autres versions. **Parole de Vie est refusée** (sous droits, Alliance biblique française) : ne pas l'intégrer sans autorisation écrite.
 Données déjà publiées par `outils/build_versions.py` (relancer ce script après `build_all.py`, qui réécrit books.json) :
 - `data/ost/{CODE}.json` (Ostervald, eBible fra_fob, domaine public) et `data/mar/{CODE}.json` (Martin 1744, CrossWire FreBDM1744, domaine public), plus `data/all-ost.json`, `data/all-mar.json` et leurs tailles dans `books.json` → `bundles`.
 - Déjà rangées sur la **numérotation Darby** : `D[c-1][v-1]` avec les coordonnées du verset Darby affiché. Une case vaut soit un texte, soit `[texte, "c:v"]` quand la version numérote autrement (afficher « (c:v dans cette version) »), soit `null` : pour l'Ostervald `PSA x:1` = « Titre du psaume absent de cette édition », sinon « Verset réuni au verset voisin dans cette version ».
 - Segond 1910 : `data/lsg` via `d2l(b,c,v)` comme ailleurs.
-Interface attendue : dans la fenêtre du verset, un bouton ou onglet « Comparer » qui affiche Segond 1910, Ostervald et Martin 1744 (nom de la version en or, texte en Noto Serif). Ajouter `'ost','mar'` aux paquets de `offline()` et monter DATA / `offlineN` comme indiqué plus haut.
+Interface (`showComp` dans `index.html`) : dans la fenêtre du verset, l'onglet « Comparer » affiche Segond 1910, Ostervald et Martin 1744 (nom de la version en or, texte en Noto Serif).
 Vérification : Ésaïe 26:15 doit montrer Segond « Recule toutes les limites du pays », Ostervald « tu as reculé toutes les limites du pays ! », Martin « tu les as jetés loin dans tous les bouts de la terre ».

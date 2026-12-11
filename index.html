@@ -132,8 +132,9 @@ mark.hm{color:inherit;border-radius:3px;box-decoration-break:clone;-webkit-box-d
 .panel .ref{border:0;background:var(--goldbg);box-shadow:none;padding:12px 14px 8px;margin-top:8px}
 .panel .ref h3,.pout .ref h3{font:italic 700 calc(var(--fs)*.8) "Noto Serif",Georgia,serif}.ref h3 span{font-style:normal;font-family:Inter,system-ui,sans-serif}
 .lab{font-size:13px;color:var(--soft);margin:2px 0 8px}
-.cmp{font:calc(var(--fs)*.95)/1.65 "Noto Serif",Georgia,serif;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line)}
-.cmp small{font:600 12px Inter,sans-serif;color:var(--gold);display:block}
+.cmp{padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line)}.cmp:last-child{padding:0;margin:0;border:0}
+.cmp small{font:700 13px Inter,system-ui,sans-serif;color:var(--gold);display:block;margin:0 0 4px}.cmp small i{font-style:normal;font-weight:500;color:var(--soft)}
+.cmp p{margin:0;font:var(--fs)/1.65 "Noto Serif",Georgia,serif;color:var(--ink)}.cmp p.no{font-size:calc(var(--fs)*.85);color:var(--soft)}
 .pout .ref,.out .ref{font-style:normal;font-weight:400}
 .ref{margin-top:10px;padding:14px 16px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
 .ref h3{margin:0 0 8px;font:700 15px Inter,system-ui,sans-serif;color:var(--ink);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -291,7 +292,7 @@ body.has-bar main{padding-bottom:120px}
 .panel.vp{padding:0;border-radius:20px;overflow:hidden}.vp [hidden]{display:none!important}
 .vph{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 0 18px}.vph b{font:700 20px/1.2 "Noto Serif",Georgia,serif;color:var(--ink)}.vpx{width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:16px;border-radius:22px}
 .vp .dots{display:flex;justify-content:space-between;gap:0;margin:0;padding:2px 12px 12px;border:0}.vp .sw{width:28px;height:28px;border-radius:14px;margin:5px 2px;position:relative;flex:none}.vp .sw::after{content:"";position:absolute;inset:-8px -2px}.vp .sw.none{border:1px solid var(--line)}
-.vts{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;margin:0 12px;background:light-dark(#f1e9d9,#0e131c);border-radius:13px;padding:4px}
+.vts{display:grid;grid-template-columns:repeat(5,auto);margin:0 12px;background:light-dark(#f1e9d9,#0e131c);border-radius:13px;padding:4px}
 .vt{position:relative;border:0;background:none;border-radius:10px;min-height:42px;padding:0 2px;font:600 13.5px Inter,system-ui,sans-serif;color:var(--soft)}.vt[aria-selected=true]{background:light-dark(#fff,#2a3448);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}.vt.has::after{content:"";position:absolute;top:6px;right:8px;width:6px;height:6px;border-radius:3px;background:var(--gold)}
 .vs{padding:16px 18px 18px;min-height:150px}.vpe{margin:0;color:var(--soft)}
 .vp .tabs2{gap:20px;margin:0 0 10px}.vp .tab{flex:none;border:0;border-bottom:2px solid transparent;border-radius:0;background:none!important;min-height:36px;padding:0 1px;font-size:13.5px}.vp .tab.l.on{border-bottom-color:var(--gold)}.vp .tab.t.on{border-bottom-color:light-dark(#3c6fd1,#8fb4ff)}
@@ -391,7 +392,7 @@ async function get(kind,code){
   let r=await fetch(`data/${kind}/${code}.json${comV(kind,code)}`); if(!r.ok)throw new Error(r.status);
   let d=await r.json();
   if(kind==='darby'&&Array.isArray(d)){ // ancien format resté en mémoire : on recharge la version à jour
-    try{const r2=await fetch(`data/${kind}/${code}.json?v=${Date.now()}`,{cache:'reload'});const d2=await r2.json();if(!Array.isArray(d2)){d=d2;const c=await caches.open('bda-data-v6');c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d2),{headers:{'Content-Type':'application/json'}}))}}catch(e){}
+    try{const r2=await fetch(`data/${kind}/${code}.json?v=${Date.now()}`,{cache:'reload'});const d2=await r2.json();if(!Array.isArray(d2)){d=d2;const c=await caches.open('bda-data-v7');c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d2),{headers:{'Content-Type':'application/json'}}))}}catch(e){}
     if(Array.isArray(d))d={t:d,p:[]};
   }
   return cache[k]=d;
@@ -491,11 +492,10 @@ async function togglePanel(n){
   if(open){const o=open;document.getElementById('v'+o)?.classList.remove('on');const ob=document.getElementById('p'+o);if(ob)ob.innerHTML='';sideEmpty();open=null;if(o===n)return}
   v.classList.add('on');open=n;
   const refs=R.r[`${c}:${n}`]||[],k=key(b,c,n);
-  let cmp='';if(false)try{const L=await get('lsg',b);const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)cmp=`<div class="cmp"><small>Segond 1910 ${lc!==c||lv!==n?`(${lc}:${lv})`:''}</small>${esc(lt)}</div>`}catch(e){}
   const IC={share:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/>',select:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',listen:'<path d="M8 5v14l11-7z"/>',grid:'<path d="M4 6h16M4 12h16M4 18h10"/>',note:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',words:'<path d="M4 5h9a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M8 10h4M8 14h4M16 8h4v12h-4"/>'};
   const act=(a,t)=>`<button class="pa" data-act="${a}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[a]}</svg><span>${t}</span></button>`;
   const cur=marks[k]===true?'jaune':marks[k],T=(R.t&&R.t[`${c}:${n}`])||[],first=refs.length?'l':'t',chip=(s,l,i)=>`<button class="chip" aria-expanded="false" data-s="${s}" data-i="${i}">${esc(l)}</button>`;
-  const VT=[['refs','Références'],['words',B.indexOf(book(b))<39?'Hébreu':'Grec'],['note','Note'],['class','Classer']];
+  const VT=[['refs','Références'],['words',B.indexOf(book(b))<39?'Hébreu':'Grec'],['comp','Comparer'],['note','Note'],['class','Classer']];
   box.innerHTML=`<div class="panel vp">
   <div class="vph"><b>${esc(book(b).n)} ${c}:${n}</b><button class="vpx" data-vpx aria-label="Fermer">✕</button></div>
   <div class="dots" role="group" aria-label="Surligner">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
@@ -504,6 +504,7 @@ async function togglePanel(n){
     <div class="refs l" data-pane="l" ${first==='l'?'':'hidden'}>${refs.map((r,i)=>chip('l',r[0],i)).join('')}</div>
     <div class="refs t" data-pane="t" ${first==='t'?'':'hidden'}>${T.map(([bi,cc,ns],i)=>chip('t',`${B[bi].l} ${cc}:${ranges(ns)}`,i)).join('')}</div>`:'<p class="vpe">Pas de référence Segond ni TSK pour ce verset.</p>'}<div class="out"></div></section>
   <section class="vs" data-vs="words"></section>
+  <section class="vs" data-vs="comp"></section>
   <section class="vs" data-vs="note"><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><button class="mic" data-corr><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 4.5 4.5L20 6"/></svg><span>Corriger</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="cor" data-cor aria-live="polite"></div><div class="vox" data-vox>${voxHtml(k)}</div></section>
   <section class="vs" data-vs="class"><div class="thl">Ma grille <i>un seul axe par verset</i></div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}"><b aria-hidden="true">${g==='O'?'Œ':g}</b>${nm}</button>`).join('')}</div><div class="thbox">${thBox(k)}</div></section>
   <div data-bann="${n}">${banBtn(c,n)}</div>
@@ -519,6 +520,24 @@ function vpTab(box,t){
   vpAt=t;box.querySelectorAll('.vt').forEach(x=>x.setAttribute('aria-selected',x.dataset.vt===t));
   box.querySelectorAll('.vs').forEach(x=>x.hidden=x.dataset.vs!==t);
   if(t==='words')showWords(box.querySelector('[data-vs="words"]'),pos.b,pos.c,open);
+  if(t==='comp')showComp(box.querySelector('[data-vs="comp"]'),pos.b,pos.c,open);
+}
+// Comparer : le même verset dans les autres versions. Ostervald et Martin sont déjà rangés sur la numérotation Darby.
+async function showComp(box,b,c,n){
+  if(box.dataset.ok)return;box.dataset.ok=1;box.innerHTML='<div class="info">…</div>';
+  const [lc,lv]=d2l(b,c,n),at=(L,x,y)=>L[x-1]&&L[x-1][y-1];let rate=0;
+  const un=async(nom,kind)=>{
+    let t,ou='',hd='';
+    try{const L=await get(kind,b);
+      if(kind==='lsg'){t=at(L,lc,lv);hd=` data-hd="lsg:${b} ${lc}:${lv}"`;if(lc!==c||lv!==n)ou=`${lc}:${lv}`}
+      else{t=at(L,c,n);hd=` data-hd="${kind}:${b} ${c}:${n}"`;if(Array.isArray(t))[t,ou]=t}
+      if(!t)t=null;
+    }catch(e){rate++;t=undefined}
+    const vide=t===undefined?'Version non enregistrée. Connectez-vous à internet pour la lire.':kind==='ost'&&b==='PSA'&&n===1?'Titre du psaume absent de cette édition.':'Verset réuni au verset voisin dans cette version.';
+    return `<div class="cmp"><small>${nom}${t&&ou?` <i>(${esc(ou)} dans cette version)</i>`:''}</small>${t?`<p${hd}>${esc(t)}</p>`:`<p class="no">${vide}</p>`}</div>`};
+  const h=(await Promise.all([['Segond 1910','lsg'],['Ostervald','ost'],['Martin 1744','mar']].map(x=>un(...x)))).join('');
+  if(rate)delete box.dataset.ok; // on réessaiera à la prochaine ouverture
+  box.innerHTML=h;
 }
 // point doré sur les onglets qui contiennent déjà quelque chose de personnel
 function vpDots(box){const k=box.dataset.k,on={refs:mineOf(k).length>0,note:!!(notes[k]||VOX[k]),class:!!(tags[k]||themes[k])};box.querySelectorAll('.vt').forEach(x=>x.classList.toggle('has',!!on[x.dataset.vt]))}
@@ -970,7 +989,7 @@ async function openMenu(w){
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div id="disp">${dispBox()}</div>
     <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
-    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline6',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div><div class="row"><button class="tb" data-dlx>Télécharger aussi le lexique (11 Mo)</button></div><div class="info" id="lexInfo">${store.get('lexOff',false)?'Le lexique est enregistré sur cet appareil.':'Sans téléchargement, le lexique s’ouvre avec internet.'}</div><div class="row"><button class="tb" data-dlc>Télécharger aussi les commentaires (23 Mo)</button></div><div class="info" id="comInfo">${store.get('comOff'+COMN(),false)?'Les commentaires sont enregistrés sur cet appareil.':'Sans téléchargement, les commentaires s’ouvrent avec internet.'}</div>`}
+    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline7',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div><div class="row"><button class="tb" data-dlx>Télécharger aussi le lexique (11 Mo)</button></div><div class="info" id="lexInfo">${store.get('lexOff',false)?'Le lexique est enregistré sur cet appareil.':'Sans téléchargement, le lexique s’ouvre avec internet.'}</div><div class="row"><button class="tb" data-dlc>Télécharger aussi les commentaires (23 Mo)</button></div><div class="info" id="comInfo">${store.get('comOff'+COMN(),false)?'Les commentaires sont enregistrés sur cet appareil.':'Sans téléchargement, les commentaires s’ouvrent avec internet.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
     B2.innerHTML=back+`<div class="bak" id="bakInfo">${bakInfo()}</div>
     <p class="info">${SYNC?'Vos notes sont aussi copiées dans votre Google Drive. Une sauvegarde de temps en temps reste une bonne précaution.':'Vos notes sont gardées sur cet appareil seulement. Sans sauvegarde, elles sont perdues si vous le perdez.'}</p><p class="info" id="voxInfo">Préparation des notes audio…</p>
@@ -1119,12 +1138,12 @@ function zip(files){
 /* ---------- hors connexion ---------- */
 async function offline(force){
   if(!('caches' in window))return;
-  if(store.get('offline6',false)&&!force)return;
-  const kinds=['darby','lsg','ref'],tot=kinds.reduce((a,k)=>a+((BUNDLES&&BUNDLES[k])||4e6),0),got={};
+  if(store.get('offline7',false)&&!force)return;
+  const kinds=['darby','lsg','ref','ost','mar'],tot=kinds.reduce((a,k)=>a+((BUNDLES&&BUNDLES[k])||4e6),0),got={};
   const show=(t,pct)=>{$('#dltxt').textContent=t;$('#dlbar').style.width=pct+'%';const di=$('#dlInfo');if(di)di.textContent=t};
   $('#dl').classList.add('on');show('Enregistrement de la Bible pour l’usage hors connexion : 0 %',0);
   try{
-    const c=await caches.open('bda-data-v6');
+    const c=await caches.open('bda-data-v7');
     await Promise.all(kinds.map(async k=>{
       const r=await fetch(`data/all-${k}.json`,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);
       const rd=r.body.getReader(),parts=[];got[k]=0;
@@ -1133,9 +1152,9 @@ async function offline(force){
       const all=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
       await Promise.all(Object.entries(all).map(([code,d])=>{cache[k+code]=d;return c.put(new URL(`data/${k}/${code}.json`,location.href).href,new Response(JSON.stringify(d),{headers:{'Content-Type':'application/json'}}))}));
     }));
-    store.set('offline6',true);show('Toute la Bible est enregistrée : elle marche maintenant sans connexion.',100);
+    store.set('offline7',true);show('Toute la Bible est enregistrée : elle marche maintenant sans connexion.',100);
     setTimeout(()=>$('#dl').classList.remove('on'),4000);
-  }catch(e){store.set('offline6',false);show('Téléchargement interrompu : reconnectez-vous, puis Menu › Réglages › Vérifier / télécharger.',0);setTimeout(()=>$('#dl').classList.remove('on'),9000)}
+  }catch(e){store.set('offline7',false);show('Téléchargement interrompu : reconnectez-vous, puis Menu › Réglages › Vérifier / télécharger.',0);setTimeout(()=>$('#dl').classList.remove('on'),9000)}
 }
 
 /* ---------- sujet du chapitre ---------- */
@@ -1335,7 +1354,7 @@ const comOffline=()=>saveList([...B.map(b=>`etudes/${b.c}.json${comV('etudes')}`
 const COMN=()=>DAR+'-'+Object.values(NEU).reduce((a,b)=>a+b,0);
 async function saveList(L,box,nom,fini,cle){
   const di=()=>$(box);
-  try{const c=await caches.open('bda-data-v6');let n=0;
+  try{const c=await caches.open('bda-data-v7');let n=0;
     for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(async f=>{const u=new URL(`data/${f}`,location.href).href;if(!await c.match(u)){const r=await fetch(u);if(!r.ok)throw new Error(r.status);await c.put(u,r)}n++;if(di())di().textContent=`${nom} : ${Math.round(n*100/L.length)} %`}));
     store.set(cle,true);if(di())di().textContent=fini}
   catch(e){if(di())di().textContent='Téléchargement interrompu. Réessayez avec internet.'}
