@@ -84,21 +84,11 @@ mark.hm{color:inherit;border-radius:3px;box-decoration-break:clone;-webkit-box-d
 .v .ls{display:block;font:calc(var(--fs)*.8)/1.55 Inter,system-ui,sans-serif;text-align:left;color:var(--soft);margin:2px 0 4px;padding-left:10px;border-left:2px solid var(--line)}
 .add{font-style:italic;color:var(--soft)}
 .panel{font-size:15px;line-height:1.5;text-align:left;margin:10px 0 16px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-family:Inter,system-ui,sans-serif;box-shadow:0 6px 20px -14px rgba(28,42,68,.45)}
-.tabs2{display:flex;gap:6px;margin:0 0 10px}
-.tab{flex:1;border:1px solid var(--line);background:transparent;border-radius:10px;min-height:36px;font:600 13px Inter,system-ui,sans-serif;color:var(--soft)}
-.tab b{font-weight:700;margin-left:4px;opacity:.8}
-.tab:disabled{opacity:.4}
-.tab.l.on{background:var(--goldbg);border-color:var(--gold);color:var(--ink)}
-.tab.t.on{background:light-dark(#e3ecfb,#1d2c48);border-color:light-dark(#3c6fd1,#8fb4ff);color:var(--ink)}
-.refs[hidden]{display:none}
-.refs.t .chip{border-bottom-color:light-dark(#3c6fd1,#8fb4ff)}
-.refs.t .chip[aria-expanded=true]{background:light-dark(#e3ecfb,#1d2c48)}
-.panel .ref.t{background:light-dark(#eef3fc,#1a2640)}
 .refs{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;line-height:1.9}
 .refs .rl{font-size:12px;color:var(--soft);margin-right:4px}
 .refs i{display:none}
-.mine{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}.mine .refs.m{margin-bottom:10px}.refs.m .chip{background:var(--goldbg);border:1.5px solid var(--gold);border-radius:14px;padding:1px 10px}.refs.m .chip::before{content:"★ ";font-style:normal;color:var(--gold)}.refs.m .chip[aria-expanded=true]{border-color:var(--ink)}
-.mnew{border:1px dashed var(--gold);background:none;border-radius:18px;min-height:38px;padding:4px 14px;font-size:13.5px;font-weight:600;color:var(--ink)}.madd[hidden]{display:none}.madd label{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--soft)}.madd label input{width:18px;height:18px;accent-color:var(--gold)}.mout .ref{margin:0 0 12px}.mrow{display:flex;justify-content:space-between;gap:10px}.mdel{color:light-dark(#b3261e,#ff9a92)!important}
+.mine{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}.ep+.ep{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.ep h4{display:flex;align-items:center;gap:9px;margin:0 0 8px;font:700 15px Inter,system-ui,sans-serif;color:var(--ink)}.ep h4::before{content:"";width:11px;height:11px;border-radius:6px;background:var(--fill)}.chip.mien::before{content:"★ ";font-style:normal;color:var(--gold)}
+.mnew{border:1px dashed var(--gold);background:none;border-radius:18px;min-height:38px;padding:4px 14px;font-size:13.5px;font-weight:600;color:var(--ink)}.madd[hidden]{display:none}.madd label{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--soft)}.madd label input{width:18px;height:18px;accent-color:var(--gold)}.mrow{display:flex;justify-content:space-between;gap:10px}.mdel{color:light-dark(#b3261e,#ff9a92)!important}
 .chip{border:0;background:none;padding:1px 2px;border-radius:4px;font:italic 700 calc(var(--fs)*.8)/1.5 "Noto Serif",Georgia,serif;color:var(--ink);white-space:nowrap;border-bottom:2px dotted color-mix(in srgb,var(--gold) 70%,transparent)}
 .chip[aria-expanded=true]{background:var(--goldbg);border-bottom-color:transparent}
 .refs .rl{font-style:normal}
@@ -297,7 +287,6 @@ body.has-bar main{padding-bottom:120px}
 .vts{display:grid;grid-template-columns:repeat(5,auto);margin:0 12px;background:light-dark(#f1e9d9,#0e131c);border-radius:13px;padding:4px}
 .vt{position:relative;border:0;background:none;border-radius:10px;min-height:42px;padding:0 2px;font:600 13.5px Inter,system-ui,sans-serif;color:var(--soft)}.vt[aria-selected=true]{background:light-dark(#fff,#2a3448);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}.vt.has::after{content:"";position:absolute;top:6px;right:8px;width:6px;height:6px;border-radius:3px;background:var(--gold)}
 .vs{padding:16px 18px 18px;min-height:150px}.vpe{margin:0;color:var(--soft)}
-.vp .tabs2{gap:20px;margin:0 0 10px}.vp .tab{flex:none;border:0;border-bottom:2px solid transparent;border-radius:0;background:none!important;min-height:36px;padding:0 1px;font-size:13.5px}.vp .tab.l.on{border-bottom-color:var(--gold)}.vp .tab.t.on{border-bottom-color:light-dark(#3c6fd1,#8fb4ff)}
 .vp .refs{gap:6px 18px}
 .vp textarea{display:block;min-height:120px;border-radius:14px;padding:12px 14px;font-size:16px}.vp .dict{margin-top:12px}
 .vp .thl{margin:0 0 8px}.vp .thbox{margin-top:18px}.vp .thl{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:10px}.vp .thl i{font-style:normal;font-weight:400;font-size:12.5px;color:var(--soft);margin-left:6px}.vp .thbox{border-top:1px solid var(--line);padding-top:16px}.vpg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.vp .vpg .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;border-radius:14px;font-size:12px;font-weight:600;padding:4px 0;color:var(--soft)}.vpg .tb b{font:700 21px/1 "Noto Serif",Georgia,serif;color:var(--gold)}.vp .vpg .tb[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#1c1503)}.vpg .tb[aria-pressed=true] b{color:inherit}
@@ -509,7 +498,7 @@ function rLine(segs,id,eq){
     else o+=`<span>${esc(g[0])}</span>`});
   return `<div class="pr" data-id="${id}">${o}${eq?` <span class="deq" title="Numérotation de Darby pour ces versets">[Darby : ${esc(eq)}]</span>`:''}<div class="pout"></div></div>`;
 }
-async function refCard(lab,code,list,how,src){
+async function refCard(lab,code,list,how,ep){
   let L; try{L=await get('lsg',code)}catch(e){return `<div class="ref"><h3>${esc(lab)}</h3><p>Texte non disponible hors connexion pour ce livre.</p></div>`}
   const many=list.length>1;
   const body=list.map(([c,n],j)=>{
@@ -517,25 +506,23 @@ async function refCard(lab,code,list,how,src){
     const num=many?`<sup>${(j&&c!==p[0])||(many&&list[list.length-1][0]!==list[0][0]&&j===0)?c+':':''}${n}</sup>`:'';
     return (j?(gap?' … ':' '):'')+num+`<span data-hd="lsg:${code} ${c}:${n}">${esc(t)}</span>`}).join('');
   const nt=how?`<div class="info">${how==='numérotation'?`Numérotation ajustée : texte de ${esc(book(code).a)} ${list[0][0]}:${list[0][1]}${list.length>1?'-'+list[list.length-1][1]:''} dans la Segond`:how.startsWith('corrigé:')?`Référence corrigée : la source porte une faute de frappe, texte de ${esc(how.slice(8))}`:'Verset du même chapitre'}</div>`:'';
-  return `<div class="ref${src==="t"?" t":""}"><h3>${esc(lab)}<span>${src==="t"?"TSK · texte Segond 1910":"Segond 1910"}</span></h3>${nt}<p>${body}</p><button class="go" data-go="${code},${list[0][0]},${list[0][1]}">Aller au passage ›</button></div>`;
+  return `<div class="ref"><h3>${esc(lab)}${ep?'':'<span>Segond 1910</span>'}</h3>${nt}<p>${body}</p><button class="go" data-go="${code},${list[0][0]},${list[0][1]}">Aller au passage ›</button></div>`;
 }
 async function togglePanel(n){
   micStop();
-  const b=pos.b,c=pos.c,R=main._R,v=document.getElementById('v'+n),box=wide()?$('#side'):document.getElementById('p'+n);
+  const b=pos.b,c=pos.c,v=document.getElementById('v'+n),box=wide()?$('#side'):document.getElementById('p'+n);
   if(open){const o=open;document.getElementById('v'+o)?.classList.remove('on');const ob=document.getElementById('p'+o);if(ob)ob.innerHTML='';sideEmpty();open=null;if(o===n)return}
   v.classList.add('on');open=n;
-  const refs=R.r[`${c}:${n}`]||[],k=key(b,c,n);
+  const k=key(b,c,n);
   const IC={share:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/>',select:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',listen:'<path d="M8 5v14l11-7z"/>',grid:'<path d="M4 6h16M4 12h16M4 18h10"/>',note:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',words:'<path d="M4 5h9a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M8 10h4M8 14h4M16 8h4v12h-4"/>'};
   const act=(a,t)=>`<button class="pa" data-act="${a}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[a]}</svg><span>${t}</span></button>`;
-  const cur=marks[k]===true?'jaune':marks[k],T=(R.t&&R.t[`${c}:${n}`])||[],first=refs.length?'l':'t',chip=(s,l,i)=>`<button class="chip" aria-expanded="false" data-s="${s}" data-i="${i}">${esc(l)}</button>`;
+  const cur=marks[k]===true?'jaune':marks[k];
   const VT=[['refs','Références'],['words',B.indexOf(book(b))<39?'Hébreu':'Grec'],['comp','Comparer'],['note','Note'],['class','Classer']];
   box.innerHTML=`<div class="panel vp">
   <div class="vph"><b>${esc(book(b).n)} ${c}:${n}</b><button class="vpx" data-vpx aria-label="Fermer">✕</button></div>
   <div class="dots" role="group" aria-label="Surligner">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
   <div class="vts" role="tablist">${VT.map(([t,l])=>`<button class="vt" role="tab" data-vt="${t}" aria-selected="false">${l}</button>`).join('')}</div>
-  <section class="vs" data-vs="refs"><div class="mine">${mineBox(k)}</div>${refs.length||T.length?`<div class="tabs2"><button class="tab l${first==='l'?' on':''}" data-tab="l" ${refs.length?'':'disabled'}>Segond 1910 <b>${refs.length}</b></button><button class="tab t${first==='t'?' on':''}" data-tab="t" ${T.length?'':'disabled'}>TSK <b>${T.length}</b></button></div>
-    <div class="refs l" data-pane="l" ${first==='l'?'':'hidden'}>${refs.map((r,i)=>chip('l',r[0],i)).join('')}</div>
-    <div class="refs t" data-pane="t" ${first==='t'?'':'hidden'}>${T.map(([bi,cc,ns],i)=>chip('t',`${B[bi].l} ${cc}:${ranges(ns)}`,i)).join('')}</div>`:'<p class="vpe">Pas de référence Segond ni TSK pour ce verset.</p>'}<div class="out"></div></section>
+  <section class="vs" data-vs="refs"><div class="mine">${mineBox()}</div><div class="eps">${epBox(k)}</div></section>
   <section class="vs" data-vs="words"></section>
   <section class="vs" data-vs="comp"></section>
   <section class="vs" data-vs="note"><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><button class="mic" data-corr><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 4.5 4.5L20 6"/></svg><span>Corriger</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="cor" data-cor aria-live="polite"></div><div class="vox" data-vox>${voxHtml(k)}</div></section>
@@ -604,11 +591,11 @@ WIDE.addEventListener('change',()=>{
  addEventListener('resize',()=>{if(innerWidth===w)return;w=innerWidth;const a=anc;applyCfg();
    if(a)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(a[0].isConnected)scrollBy(0,a[0].getBoundingClientRect().top-top.offsetHeight-a[1])}))});
  new ResizeObserver(()=>document.documentElement.style.setProperty('--top',top.offsetHeight+'px')).observe(top)}
-function toggleIn(container,btn,sel,htmlP){
+function toggleIn(container,btn,sel,htmlP,all){
   const out=container.querySelector(sel),was=btn.getAttribute('aria-expanded')==='true';
-  container.querySelectorAll('[aria-expanded]').forEach(x=>x.setAttribute('aria-expanded','false'));
+  (all||container).querySelectorAll('[aria-expanded]').forEach(x=>x.setAttribute('aria-expanded','false'));
   if(was){out.innerHTML='';return}
-  btn.setAttribute('aria-expanded','true');out.innerHTML='<div class="info">…</div>';htmlP.then(h=>out.innerHTML=h);
+  btn.setAttribute('aria-expanded','true');out.innerHTML='<div class="info">…</div>';htmlP.then(h=>{if(btn.getAttribute('aria-expanded')==='true')out.innerHTML=h});
 }
 function jump(b,c,v,fromLsg,o){
   const cur=document.querySelector('.v.on');
@@ -621,12 +608,9 @@ $('#app').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){const [b,c,v]=g.dataset.go.split(',');jump(b,+c,+v,!g.hasAttribute('data-dar'));return}
   const bn=e.target.closest('[data-ban]');if(bn){showBan(+bn.dataset.ban);sheet('#shCom');return}
   const pc=e.target.closest('.pchip');if(pc){const box=pc.closest('.pr'),s=main._R.m[+box.dataset.id][1][+pc.dataset.i];toggleIn(box,pc,'.pout',refCard(s[1],s[2],s[3],s[4]));return}
-  const tab=e.target.closest('.tab');if(tab){const pn=tab.closest('.panel');pn.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===tab));pn.querySelectorAll('[data-pane]').forEach(x=>x.hidden=x.dataset.pane!==tab.dataset.tab);pn.querySelector('.out').innerHTML='';pn.querySelector('.mout').innerHTML='';pn.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-expanded','false'));return}
-  const ch=e.target.closest('.chip');if(ch){const box=ch.closest('.panel'),k=`${pos.c}:${open}`;
-    if(ch.dataset.s==='m'){box.querySelector('.out').innerHTML='';const x=mineOf(key(pos.b,pos.c,open))[+ch.dataset.i];if(x)toggleIn(box,ch,'.mout',mineCard(x));return}
-    box.querySelector('.mout').innerHTML='';
-    if(ch.dataset.s==='t'){const [bi,cc,ns]=main._R.t[k][+ch.dataset.i];toggleIn(box,ch,'.out',refCard(`${B[bi].l} ${cc}:${ranges(ns)}`,B[bi].c,ns.map(n=>[cc,n]),null,'t'));return}
-    const r=main._R.r[k][+ch.dataset.i];toggleIn(box,ch,'.out',refCard(r[0],r[1],r[2],r[3]));return}
+  const ch=e.target.closest('.chip');if(ch){const box=ch.closest('.eps'),[s,i]=ch.dataset.ep.split('|'),x=s==='m'?mineOf(key(pos.b,pos.c,open)).find(l=>mineId(l)===ch.dataset.ep.slice(2)):epRefs(`${pos.c}:${open}`)[s][+i];if(!x)return;
+    const out=ch.closest('.ep').querySelector('.out');box.querySelectorAll('.out').forEach(o=>{if(o!==out)o.innerHTML=''});
+    toggleIn(ch.closest('.ep'),ch,'.out',s==='m'?mineCard(x):refCard(x[0],x[1],x[2],x[3],true),box);return}
   const sw=e.target.closest('[data-color]');if(sw){const k=sw.closest('[data-k]').dataset.k,vEl=document.getElementById('v'+open),cn=sw.dataset.color;
     if(cn&&marks[k]!==cn)marks[k]=cn;else delete marks[k];
     if(marks[k])vEl.dataset.mk=marks[k];else delete vEl.dataset.mk;
@@ -665,9 +649,22 @@ function mineOf(k){ // les références d'un verset : [{src, x, to (où l'on va)
   for(const src in mine)if(src!==k&&!seen.has(src)&&mineP(src))for(const x of mine[src]){const m=mineP(x);
     if(m&&!m.one&&m.b===me.b&&m.c===me.c&&m.ns.some(([a,z])=>me.v>=a&&me.v<=z)){L.push({src,x,to:mineP(src),rev:1});break}}
   const o=m=>B.findIndex(b=>b.c===m.b)*1e6+m.c*1e3+m.v;return L.sort((p,q)=>o(p.to)-o(q.to)||p.to.z-q.to.z)} // de la Genèse à l'Apocalypse
-const mineLab=m=>label(m.b,m.c,m.ns.map(([a,z])=>z>a?a+'-'+z:a).join(', '));
-const mineBox=k=>{const L=mineOf(k);return `${L.length?`<div class="thl">Mes références</div><div class="refs m">${L.map((l,i)=>`<button class="chip" aria-expanded="false" data-s="m" data-i="${i}">${esc(mineLab(l.to))}</button>`).join('')}</div>`:''}<div class="mout"></div>
-  <button class="mnew" data-mnew>+ Ajouter une référence</button><div class="madd" hidden><div class="thadd"><input data-min maxlength="120" placeholder="Jean 3:16 ou Rm 8:28-30" aria-label="Votre référence" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="mnew" data-mok>Ajouter</button></div><label><input type="checkbox" data-mback${cfg.back===false?'':' checked'}> Créer aussi le lien dans l’autre verset</label></div>`};
+const mineLab=m=>`${book(m.b).l} ${m.c}:`+(m.ns.map(([a,z])=>z>a?a+'-'+z:a).join(', '));
+const mineId=l=>`${l.src}|${l.x}`;
+/* ---------- les explications d'un verset, par période ---------- */
+// Segond (l), TSK (t) et mes références (m) réunies sans doublon : Histoire, Loi, Prophétie, Poésie, chacune de la Genèse à l'Apocalypse.
+function epRefs(k){const R=main._R;return {l:R.r[k]||[],t:((R.t&&R.t[k])||[]).map(([bi,cc,ns])=>[`${B[bi].l} ${cc}:${ranges(ns)}`,B[bi].c,ns.map(n=>[cc,n]),null])}}
+function epList(k){ // k = « GEN 3:15 »
+  const E=epRefs(k.slice(4)),D=(b,L)=>L.map(([c,v])=>{const [x,y]=l2d(b,c,v);return x*1e3+y}),L=[]; // tout est comparé dans la numérotation de Darby
+  const add=(id,lab,b,vs,mi)=>L.push({id,lab,b,bi:B.findIndex(x=>x.c===b),vs:[...new Set(vs)].sort((p,q)=>p-q),mi}),same=(p,q)=>p.b===q.b&&p.vs.join()===q.vs.join();
+  for(const l of mineOf(k)){const m=l.to,vs=[];m.ns.forEach(([a,z])=>{for(let n=a;n<=z;n++)vs.push(m.c*1e3+n)});add('m|'+mineId(l),mineLab(m),m.b,vs,1)}
+  E.l.forEach((r,i)=>{add('l|'+i,r[0],r[1],D(r[1],r[2]));const x=L.pop();if(!L.some(y=>same(x,y)))L.push(x)});
+  // une référence TSK déjà contenue dans une autre n'apporte rien de plus
+  E.t.forEach((r,i)=>{add('t|'+i,r[0],r[1],D(r[1],r[2]));const x=L.pop();if(!L.some(y=>y.b===x.b&&x.vs.every(v=>y.vs.includes(v))))L.push(x)});
+  return L.sort((p,q)=>p.bi-q.bi||p.vs[0]-q.vs[0]||p.vs.at(-1)-q.vs.at(-1))}
+function epBox(k){const L=epList(k);if(!L.length)return '<p class="vpe">Pas de référence pour ce verset.</p>';
+  return PERIODS.map(P=>{const G=L.filter(x=>perOf(x.bi)===P);return G.length?`<div class="ep ${P.k}"><h4>${P.n}</h4><div class="refs">${G.map(x=>`<button class="chip${x.mi?' mien':''}" aria-expanded="false" data-ep="${esc(x.id)}">${esc(x.lab)}</button>`).join('')}</div><div class="out"></div></div>`:''}).join('')}
+const mineBox=()=>`<button class="mnew" data-mnew>+ Ajouter une référence</button><div class="madd" hidden><div class="thadd"><input data-min maxlength="120" placeholder="Jean 3:16 ou Rm 8:28-30" aria-label="Votre référence" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="mnew" data-mok>Ajouter</button></div><label><input type="checkbox" data-mback${cfg.back===false?'':' checked'}> Créer aussi le lien dans l’autre verset</label></div>`;
 // une seule fois : les versets qui se suivent, séparés à tort lors de l'ajout (« 28:30,31 »), redeviennent une seule référence
 if(!store.get('mine1',0)){let ch=false;
   for(const k in mine){const L=[];for(const x of mine[k]){const a=L.length&&mineP(L.at(-1)),b=mineP(x);
@@ -702,7 +699,7 @@ async function mineRead(q){
     out.push(`${bk.c} ${c}:${ranges(L).replace(/ /g,'')}`)
   }
   return out}
-function mineDraw(box){const m=box.querySelector('.mine'),k=box.dataset.k;if(!m)return;m.innerHTML=mineBox(k);vpDots(box)}
+function mineDraw(box){const m=box.querySelector('.mine'),k=box.dataset.k;if(!m)return;m.innerHTML=mineBox();const e=box.querySelector('.eps'),ids=x=>x.join();if(ids([...e.querySelectorAll('.chip')].map(x=>x.dataset.ep))!==ids(PERIODS.flatMap(P=>epList(k).filter(x=>perOf(x.bi)===P)).map(x=>x.id)))e.innerHTML=epBox(k);vpDots(box)}
 async function mineAdd(box){
   const i=box.querySelector('[data-min]'),k=box.dataset.k,back=box.querySelector('[data-mback]').checked;if(!i.value.trim())return;
   let L;try{L=await mineRead(i.value)}catch(e){toast(e.message,4000);return}
@@ -1037,10 +1034,10 @@ async function openMenu(w){
   if(w==='about'){$('#menuT').textContent='À propos';
     B2.innerHTML=back+`<div class="about"><p><b>Bible du Dr Arkad.</b></p><ul>
     <li><b>Texte</b> : traduction J.N. Darby (1885), domaine public. Au choix aussi : Segond 1910, Ostervald et Martin 1744, domaine public.</li>
-    <li><b>Titres des sections, références des sections et des versets (onglet or « Segond 1910 »)</b> : Bible Segond 1910 à parallèles, domaine public, reproduites telles quelles.</li><li><b>Onglet bleu « TSK »</b> : Treasury of Scripture Knowledge (1830, domaine public), environ 430 000 renvois, via OpenBible.info (licence CC BY). Toutes les références sont données, sauf celles que la communauté a rejetées. Classées de Genèse à Apocalypse.</li>
+    <li><b>Titres des sections, références des sections et des versets</b> : Bible Segond 1910 à parallèles, domaine public, reproduites telles quelles.</li><li><b>Autres références des versets</b> : Treasury of Scripture Knowledge (1830, domaine public), environ 430 000 renvois, via OpenBible.info (licence CC BY). Toutes les références sont données, sauf celles que la communauté a rejetées. Les références d’un verset sont rangées par période (Histoire, Loi, Prophétie, Poésie), chacune de la Genèse à l’Apocalypse, sans doublon. L’étoile ★ marque les vôtres.</li>
     <li><b>Texte des références</b> : Segond 1910, pour correspondre exactement à sa numérotation. Là où Darby et Segond numérotent autrement (Joël, Malachie, Job, Daniel…), l’application fait la correspondance quand vous allez au passage.</li>
     <li><b>Hébreu et grec</b> : texte original et lexique de STEPBible.org, Tyndale House (licence CC BY 4.0). Le lien avec les mots de Darby est calculé automatiquement et peut contenir des erreurs.</li>
-    <li><b>Numéros des versets</b> : toujours en or. Touchez un verset pour voir ses références dans la Segond (s’il en a).</li>
+    <li><b>Numéros des versets</b> : toujours en or. Touchez un verset pour voir ses références.</li>
     <li><b>Mots en italique gris</b> : mots ajoutés par Darby pour la clarté, absents de l’original.</li>
     <li><b>Le signe ✶</b> devant « Dieu » : Darby signale ainsi que l’hébreu porte <i>El</i> (le Dieu fort) et non <i>Élohim</i>.</li>
     <li><b>[Darby : 3:1-5]</b> : après une ligne de péricope, indique les numéros de Darby quand ils diffèrent de ceux de la Segond.</li><li><b>Numérotation ajustée</b> : quelques références de la Segond suivent une autre numérotation (par ex. Jon 1:17 = Jon 2:1). L’application affiche le bon texte et le signale.</li><li><b>Référence corrigée</b> : 38 références de la Segond numérique portaient une faute de frappe évidente (par ex. « Mc 18:3 » au lieu de « Mt 18:3 »). Elles ont été corrigées et le signalent quand on les ouvre. Les 6 cas douteux restent en texte simple, non cliquable.</li></ul></div>`}
@@ -1445,7 +1442,7 @@ $('#sCancel').onclick=endSel;
 // balayage horizontal = chapitre précédent / suivant
 {let sx=0,sy=0,st=0,ok=false;
  main.addEventListener('touchstart',e=>{if(e.touches.length!==1||SEL||document.querySelector('.sheet.on'))return ok=false;const t=e.touches[0];
-   ok=!e.target.closest('.tabs2,.plan,.refs,input,textarea,.nav');sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+   ok=!e.target.closest('.plan,.refs,input,textarea,.nav');sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
  main.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
    if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dx)<1.8*Math.abs(dy))return;
    const s=getSelection();if(s&&String(s).length)return;

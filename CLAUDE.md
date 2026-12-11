@@ -9,7 +9,7 @@ https://kraidy-armel.github.io/bible-dr-arkad/
 
 - Texte du corps : **Darby** (français) par défaut ; au choix Segond 1910, Ostervald ou Martin 1744 (`lecture()` dans `index.html`, choix gardé dans `cfg.ver`), toujours rangés sur les numéros de versets de Darby.
 - Titres de péricopes, lignes de références et références de versets : **Louis Segond 1910 à parallèles**, reproduits **à l'identique, parenthèses comprises**. **Ne jamais fabriquer de références.**
-- Références TSK sans limite, dans un onglet bleu séparé.
+- Fenêtre du verset : références Segond, TSK (sans limite) et personnelles (★) réunies sans doublon ni mention de source, par période dans l'ordre Histoire, Loi, Prophétie, Poésie ; dans chaque période, de la Genèse à l'Apocalypse (`epList` dans `index.html`).
 - Introductions et fiches par livre, notes, surlignage (6 couleurs), étiquettes de grille (Pensée / Identité / Volonté / Œuvre / Modèle), recherche, lecture audio (Web Speech), sélection multiple et partage, balayage gauche/droite pour changer de chapitre.
 - Couleurs des livres : Loi = rouge, Histoire = bleu, Prophétie = jaune, Poésie/Modèle de vie = bleu ciel. Numéros de versets toujours dorés. Police Noto Serif.
 
