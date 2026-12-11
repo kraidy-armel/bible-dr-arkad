@@ -195,7 +195,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .poe{--fill:light-dark(#9fd6f3,#4aa3cf);--fg:light-dark(#0c3a52,#06263a)}
 .abg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.abg:not(.num){grid-template-columns:repeat(5,minmax(0,1fr))}
 .ab{border:0;border-radius:8px;background:var(--fill);color:var(--fg);min-height:48px;font:600 15px var(--serif);padding:0 2px;white-space:nowrap;overflow:hidden}
-.ab.cur{outline:3px solid var(--gold);outline-offset:-3px}
+.ab.lg{font-size:13px;letter-spacing:-.3px}.ab.cur{outline:3px solid var(--gold);outline-offset:-3px}
 .abg.num button{border:0;border-radius:8px;min-height:46px;font:600 15px Inter,system-ui,sans-serif;background:color-mix(in srgb,var(--fill) 45%,var(--card));color:var(--ink)}
 .abg.num button.cur{background:var(--fill);color:var(--fg)}
 .navh{font:700 20px var(--serif);margin:2px 2px 12px;padding-left:10px;border-left:5px solid var(--fill)}
@@ -403,7 +403,7 @@ const l2d=(code,c,v)=>{const m=MAPS[code],k=`${c}:${v}`,x=m&&m.l2d[k];return x?x
 const d2l=(code,c,v)=>{const m=MAPS[code],k=`${c}:${v}`,x=m&&m.d2l[k];return x?x.split(':').map(Number):[c,v]};
 const key=(b,c,v)=>`${b} ${c}:${v}`;
 /* Abréviations des livres affichées partout (2 à 4 lettres, demandées par Kraidy) ; la saisie accepte aussi les anciennes. */
-const ABV="Gen. Exo. Lév. Nomb. Deut. Jos. Jug. Ruth 1 Sam. 2 Sam. 1 Rois 2 Rois 1 Chr. 2 Chr. Esd. Néh. Esth. Job Ps. Prov. Eccl. Cant. Ésa. Jér. Lam. Ézé. Dan. Osée Joël Amos Abd. Jon. Mich. Nah. Hab. Soph. Agg. Zach. Mal. Matt. Marc Luc Jean Act. Rom. 1 Cor. 2 Cor. Gal. Éph. Phil. Col. 1 Thes. 2 Thes. 1 Tim. 2 Tim. Tite Phm. Héb. Jacq. 1 Pi. 2 Pi. 1 Jean 2 Jean 3 Jean Jude Apo.".match(/([1-3] )?\S+/g);
+const ABV="Gen. Exo. Lév. Nomb. Deut. Jos. Jug. Ru. 1 Sam. 2 Sam. 1 R. 2 R. 1 Chron. 2 Chron. Esd. Néh. Est Jb. Ps. Prov. Eccl. Cant. Ésa. Jér. Lam. Ézé. Dan. Os Jl Am Abd. Jon. Mich. Nah. Hab. Soph. Agg. Zach. Mal. Mat Mc Lc Jn Act. Rom. 1 Cor. 2 Cor. Gal. Éph. Phil. Col. 1 Thes. 2 Thes. 1 Tim. 2 Tim. Tit Phlm Héb. Jac 1 Pi. 2 Pi. 1 Jn 2 Jn 3 Jn Jud Apo.".match(/([1-3] )?\S+/g);
 const abv=b=>{const k=book(b);return ABV[B.indexOf(k)]||k.a};
 // « Jé 10:12 » (abréviation Segond des données) → « Jér. 10:12 » ; « 10:12 » seul reste tel quel
 const relab=(t,code)=>{const k=book(code);return k&&t.startsWith(k.l+' ')&&/^\d/.test(t.slice(k.l.length+1))?abv(code)+t.slice(k.l.length):t};
@@ -934,7 +934,7 @@ function drawNav(){
   $('#navT').innerHTML=`<span class="navtabs" role="tablist">${[['b','Livre'],['c','Chapitre'],['v','Verset']].map(([k,t])=>`<button role="tab" data-tab="${k}" class="${NAV.tab===k?'on':''}">${t}</button>`).join('')}</span>`;
   let html='';
   if(NAV.tab==='b'){
-    const cell=(b,i)=>`<button data-b="${b.c}" class="ab ${perOf(i).k}${b.c===pos.b?' cur':''}" title="${esc(b.n)}">${esc(abv(b.c))}</button>`;
+    const cell=(b,i)=>`<button data-b="${b.c}" class="ab ${perOf(i).k}${abv(b.c).length>6?' lg':''}${b.c===pos.b?' cur':''}" title="${esc(b.n)}">${esc(abv(b.c))}</button>`;
     html=partChips()+`
     <div class="tst">Ancien Testament</div><div class="abg">${B.slice(0,39).map((b,i)=>inPart(b.c)?cell(b,i):'').join('')}</div>
     <div class="tst">Nouveau Testament</div><div class="abg">${B.slice(39).map((b,i)=>inPart(b.c)?cell(b,i+39):'').join('')}</div>`;
