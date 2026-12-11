@@ -405,10 +405,14 @@ const key=(b,c,v)=>`${b} ${c}:${v}`;
 /* Abréviations des livres affichées partout (2 à 4 lettres, demandées par Kraidy) ; la saisie accepte aussi les anciennes. */
 const ABV="Gen. Exo. Lév. Nomb. Deut. Jos. Jug. Ru. 1 Sam. 2 Sam. 1 R. 2 R. 1 Chron. 2 Chron. Esd. Néh. Est Jb. Ps. Prov. Eccl. Cant. Ésa. Jér. Lam. Ézé. Dan. Os Jl Am Abd. Jon. Mich. Nah. Hab. Soph. Agg. Zach. Mal. Mat Mc Lc Jn Act. Rom. 1 Cor. 2 Cor. Gal. Éph. Phil. Col. 1 Thes. 2 Thes. 1 Tim. 2 Tim. Tit Phlm Héb. Jac 1 Pi. 2 Pi. 1 Jn 2 Jn 3 Jn Jud Apo.".match(/([1-3] )?\S+/g);
 const abv=b=>{const k=book(b);return ABV[B.indexOf(k)]||k.a};
-// « Jé 10:12 » (abréviation Segond des données) → « Jér. 10:12 » ; « 10:12 » seul reste tel quel
-const relab=(t,code)=>{const k=book(code);return k&&t.startsWith(k.l+' ')&&/^\d/.test(t.slice(k.l.length+1))?abv(code)+t.slice(k.l.length):t};
+// Nomenclature de Kraidy : « 1R.2 :3 », « Jb.18 :1 » (abréviation collée, un point, chapitre, espace insécable, deux-points, verset)
+const abs=b=>abv(b).replace(/\.$/,'').replace(/^(\d) /,'$1');
+const refTxt=(b,c,vs)=>`${abs(b)}.${c}${vs!=null&&vs!==''?' :'+vs:''}`;
+const cvFmt=t=>t.replace(/(\d)\s*:\s*(?=\d)/g,'$1 :');
+// « Jé 10:12 » (abréviation Segond des données) → « Jér.10 :12 » ; « 10:12 » seul → « 10 :12 »
+const relab=(t,code)=>{const k=book(code);if(k&&t.startsWith(k.l+' ')&&/^\d/.test(t.slice(k.l.length+1)))t=abs(code)+'.'+t.slice(k.l.length+1);return cvFmt(t)};
 const bkNames=(b,i)=>[b.a,b.l,b.n,ABV[i]];
-const label=(b,c,v)=>`${abv(b)} ${c}:${v}`;
+const label=(b,c,v)=>refTxt(b,c,v);
 /* Notes, surlignages et grille vivent dans la mémoire de l'appareil. mt garde la date de chaque modification
    (« n|GEN 1:1 » → ms) pour pouvoir réunir les notes du PC et du téléphone. */
 const KINDS=[['n',()=>notes],['m',()=>marks],['t',()=>tags],['h',()=>themes],['p',()=>plan],['x',()=>pass],['r',()=>mine]];
@@ -496,7 +500,7 @@ async function render(b,c,opts={}){
   });
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
   h+=`<div id="comBox"></div><div id="planBox">${planEnd(b,c)}</div>`;
-  h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(abv(prev[0])+' '+prev[1]):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(abv(next[0])+' '+next[1]):''} ›</button></div>`;
+  h+=`<div class="nav"><button id="prev" ${prev?'':'disabled'}>‹ ${prev?esc(refTxt(prev[0],prev[1])):''}</button><button id="next" ${next?'':'disabled'}>${next?esc(refTxt(next[0],next[1])):''} ›</button></div>`;
   main.innerHTML=h;main._suj=sujet(S,c,Pk,b);sideEmpty();if(SEL)endSel();
   main.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(b));
   main.querySelectorAll('[data-scroll]').forEach(x=>x.onclick=()=>{const el=document.getElementById('v'+x.dataset.scroll);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});scrollBy(0,-100)}});
@@ -524,7 +528,7 @@ async function refCard(lab,code,list,how,ep){
     const p=list[j-1],gap=j&&(c!==p[0]||n!==p[1]+1),t=(L[c-1]&&L[c-1][n-1])||'';
     const num=many?`<sup>${(j&&c!==p[0])||(many&&list[list.length-1][0]!==list[0][0]&&j===0)?c+':':''}${n}</sup>`:'';
     return (j?(gap?' … ':' '):'')+num+`<span data-hd="lsg:${code} ${c}:${n}">${esc(t)}</span>`}).join('');
-  const nt=how?`<div class="info">${how==='numérotation'?`Numérotation ajustée : texte de ${esc(abv(code))} ${list[0][0]}:${list[0][1]}${list.length>1?'-'+list[list.length-1][1]:''} dans la Segond`:how.startsWith('corrigé:')?`Référence corrigée : la source porte une faute de frappe, texte de ${esc(how.slice(8))}`:'Verset du même chapitre'}</div>`:'';
+  const nt=how?`<div class="info">${how==='numérotation'?`Numérotation ajustée : texte de ${esc(refTxt(code,list[0][0],list[0][1]+(list.length>1?'-'+list[list.length-1][1]:'')))} dans la Segond`:how.startsWith('corrigé:')?`Référence corrigée : la source porte une faute de frappe, texte de ${esc(how.slice(8))}`:'Verset du même chapitre'}</div>`:'';
   return `<div class="ref"><h3>${esc(lab)}${ep?'':'<span>Segond 1910</span>'}</h3>${nt}<p>${body}</p><button class="go" data-go="${code},${list[0][0]},${list[0][1]}">Aller au passage ›</button></div>`;
 }
 async function togglePanel(n){
@@ -618,7 +622,7 @@ function toggleIn(container,btn,sel,htmlP,all){
 }
 function jump(b,c,v,fromLsg,o){
   const cur=document.querySelector('.v.on');
-  backStack.push({b:pos.b,c:pos.c,v:open||(cur&&+cur.dataset.v)||null,t:`${abv(pos.b)} ${pos.c}${open?':'+open:''}`});
+  backStack.push({b:pos.b,c:pos.c,v:open||(cur&&+cur.dataset.v)||null,t:refTxt(pos.b,pos.c,open||null)});
   if(backStack.length>30)backStack.shift();
   const [dc,dv]=fromLsg?l2d(b,c,v):[c,v];
   closeSheets();render(b,dc,{v:dv,...o});
@@ -723,11 +727,11 @@ function mineOf(k){ // les références d'un verset : [{src, x, to (où l'on va)
   for(const src in mine)if(src!==k&&!seen.has(src)&&mineP(src))for(const x of mine[src]){const m=mineP(x);
     if(m&&!m.one&&m.b===me.b&&m.c===me.c&&m.ns.some(([a,z])=>me.v>=a&&me.v<=z)){L.push({src,x,to:mineP(src),rev:1});break}}
   const o=m=>B.findIndex(b=>b.c===m.b)*1e6+m.c*1e3+m.v;return L.sort((p,q)=>o(p.to)-o(q.to)||p.to.z-q.to.z)} // de la Genèse à l'Apocalypse
-const mineLab=m=>`${abv(m.b)} ${m.c}:`+(m.ns.map(([a,z])=>z>a?a+'-'+z:a).join(', '));
+const mineLab=m=>refTxt(m.b,m.c,m.ns.map(([a,z])=>z>a?a+'-'+z:a).join(', '));
 const mineId=l=>`${l.src}|${l.x}`;
 /* ---------- les explications d'un verset, par période ---------- */
 // Segond (l), TSK (t) et mes références (m) réunies sans doublon : Histoire, Loi, Prophétie, Poésie, chacune de la Genèse à l'Apocalypse.
-function epRefs(k){const R=main._R;return {l:(R.r[k]||[]).map(r=>[relab(r[0],r[1]),...r.slice(1)]),t:((R.t&&R.t[k])||[]).map(([bi,cc,ns])=>[`${ABV[bi]} ${cc}:${ranges(ns)}`,B[bi].c,ns.map(n=>[cc,n]),null])}}
+function epRefs(k){const R=main._R;return {l:(R.r[k]||[]).map(r=>[relab(r[0],r[1]),...r.slice(1)]),t:((R.t&&R.t[k])||[]).map(([bi,cc,ns])=>[refTxt(B[bi].c,cc,ranges(ns)),B[bi].c,ns.map(n=>[cc,n]),null])}}
 function epList(k){ // k = « GEN 3:15 »
   const E=epRefs(k.slice(4)),D=(b,L)=>L.map(([c,v])=>{const [x,y]=l2d(b,c,v);return x*1e3+y}),L=[]; // tout est comparé dans la numérotation de Darby
   const add=(id,lab,b,vs,mi)=>L.push({id,lab,b,bi:B.findIndex(x=>x.c===b),vs:[...new Set(vs)].sort((p,q)=>p-q),mi}),same=(p,q)=>p.b===q.b&&p.vs.join()===q.vs.join();
@@ -978,7 +982,7 @@ async function noteSearch(){
 $('#sIn').addEventListener('input',()=>{if(SM==='n')noteSearch()});
 $('#sScope').addEventListener('change',()=>{if(SM==='n')noteSearch()});
 function parseRef(q){
-  const m=q.trim().match(/^([1-3]?\s?[A-Za-zÀ-ÿ]+)\.?\s*(\d+)(?:[:.,\s]\s*(\d+))?$/);if(!m)return null;
+  const m=q.trim().match(/^([1-3]?\s?[A-Za-zÀ-ÿ]+)\.?\s*(\d+)(?:\s*[:.,\s]\s*(\d+))?$/);if(!m)return null;
   const a=plain(m[1].replace(/\s/g,''));
   const bk=B.find((b,i)=>bkNames(b,i).some(x=>plain(x.replace(/[\s.]/g,''))===a))||B.find(b=>plain(b.n.replace(/\s/g,'')).startsWith(a));
   return bk?[bk.c,+m[2],m[3]?+m[3]:null]:null;
@@ -1197,7 +1201,7 @@ async function sermon(kind,btn){
       if(o.n){const N=(notes[k]||'').split(/\n+/).filter(x=>x.trim());if(N.length||VOX[k])L.push(['lab','Ma note']);N.forEach(x=>L.push(['n',x]));if(VOX[k])L.push(['n',`(${VOX[k].length} note${VOX[k].length>1?'s':''} audio à écouter dans la Bible)`])}
       const r=o.r&&R&&R.r[`${c}:${n}`],q=o.t&&R&&R.t&&R.t[`${c}:${n}`];
       if(r&&r.length)L.push(['lab','Références. Segond 1910'],['x',r.map(x=>relab(x[0],x[1])).join(' ; ')]);
-      if(q&&q.length)L.push(['lab','Références. TSK'],['x',q.map(([bi,cc,ns])=>`${ABV[bi]} ${cc}:${ranges(ns)}`).join(' ; ')]);
+      if(q&&q.length)L.push(['lab','Références. TSK'],['x',q.map(([bi,cc,ns])=>refTxt(B[bi].c,cc,ranges(ns))).join(' ; ')]);
     }
     end();
     if(miss)toast('Certains textes ne sont pas enregistrés sur cet appareil : connectez-vous et recommencez',4500);
@@ -1485,12 +1489,11 @@ $('#introB').addEventListener('click',e=>{
   const pc=e.target.closest('.pchip');if(pc){const box=pc.closest('.pr'),s=$('#introB')._k[+pc.dataset.i];toggleIn(box,pc,'.pout',refCard(s[1],s[2],s[3],s[4]));return}
 });
 /* ---------- abréviations pour le partage ---------- */
-const shortName=abv;
 const ranges=ns=>{ns=[...ns].sort((a,b)=>a-b);const r=[];for(const n of ns){const l=r[r.length-1];if(l&&n===l[1]+1)l[1]=n;else r.push([n,n])}return r.map(([a,z])=>a===z?a:a+'-'+z).join(', ')};
 const plainV=t=>t.replace(/[\[\]✶]/g,'');
 async function shareVerses(ns){
   const X=await lecture(pos.b,pos.c);ns=[...ns].sort((a,b)=>a-b);
-  const head=`${shortName(pos.b)} ${pos.c}:${ranges(ns)}${X.V==='darby'?'':` (${verName(X.V)})`}`;
+  const head=`${refTxt(pos.b,pos.c,ranges(ns))}${X.V==='darby'?'':` (${verName(X.V)})`}`;
   const body=ns.map(n=>(ns.length>1?n+' ':'')+plainV(X.t[n-1]||'')).join('\n');
   const text=`*${head}*\n${body}\n\n— Bible du Dr Arkad`;
   if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
@@ -1502,9 +1505,9 @@ function startSel(n){SEL=new Set();document.body.classList.add('has-bar');$('#se
 function endSel(){if(SEL)SEL.forEach(n=>document.getElementById('v'+n)?.classList.remove('sel'));SEL=null;$('#selBar').classList.remove('on');if(!$('#audBar').classList.contains('on'))document.body.classList.remove('has-bar')}
 function toggleSel(n){if(SEL.has(n))SEL.delete(n);else SEL.add(n);document.getElementById('v'+n)?.classList.toggle('sel',SEL.has(n));
   if(!SEL.size){endSel();return}
-  $('#selRef').textContent=`${shortName(pos.b)} ${pos.c}:${ranges(SEL)}`;$('#selN').textContent=`${SEL.size} verset${SEL.size>1?'s':''}`}
+  $('#selRef').textContent=refTxt(pos.b,pos.c,ranges(SEL));$('#selN').textContent=`${SEL.size} verset${SEL.size>1?'s':''}`}
 $('#sShare').onclick=()=>{shareVerses(SEL);};
-$('#sCopy').onclick=async()=>{const X=await lecture(pos.b,pos.c),ns=[...SEL].sort((a,b)=>a-b);const text=`${shortName(pos.b)} ${pos.c}:${ranges(ns)}${X.V==='darby'?'':` (${verName(X.V)})`}\n`+ns.map(n=>(ns.length>1?n+' ':'')+plainV(X.t[n-1]||'')).join('\n');try{await navigator.clipboard.writeText(text);toast('Versets copiés')}catch(e){toast('Copie impossible')}};
+$('#sCopy').onclick=async()=>{const X=await lecture(pos.b,pos.c),ns=[...SEL].sort((a,b)=>a-b);const text=`${refTxt(pos.b,pos.c,ranges(ns))}${X.V==='darby'?'':` (${verName(X.V)})`}\n`+ns.map(n=>(ns.length>1?n+' ':'')+plainV(X.t[n-1]||'')).join('\n');try{await navigator.clipboard.writeText(text);toast('Versets copiés')}catch(e){toast('Copie impossible')}};
 $('#sMark').onclick=()=>{const nv=[];SEL.forEach(n=>{const k=key(pos.b,pos.c,n);if(!marks[k])nv.push(k);marks[k]='jaune';const el=document.getElementById('v'+n);if(el)el.dataset.mk='jaune'});saveAll();toast('Versets surlignés');endSel();kwFill(nv)};
 $('#sCancel').onclick=endSel;
 // appui long sur un verset = début de sélection
@@ -1563,7 +1566,7 @@ function speakCur(){
   document.querySelectorAll('.v.reading').forEach(x=>x.classList.remove('reading'));
   if(!it){nextChapter();return}
   if(it.v){const el=document.getElementById('v'+it.v);if(el){el.classList.add('reading');el.scrollIntoView({block:'center',behavior:'smooth'})}}
-  $('#audRef').textContent=`${shortName(pos.b)} ${pos.c}${it.v?':'+it.v:''}`;
+  $('#audRef').textContent=refTxt(pos.b,pos.c,it.v||null);
   speakPart(ttsParts(it.s),0);
 }
 function speakPart(parts,k){
