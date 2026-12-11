@@ -1491,11 +1491,11 @@ $('#introB').addEventListener('click',e=>{
 /* ---------- abréviations pour le partage ---------- */
 const ranges=ns=>{ns=[...ns].sort((a,b)=>a-b);const r=[];for(const n of ns){const l=r[r.length-1];if(l&&n===l[1]+1)l[1]=n;else r.push([n,n])}return r.map(([a,z])=>a===z?a:a+'-'+z).join(', ')};
 const plainV=t=>t.replace(/[\[\]✶]/g,'');
+// Demandé par Kraidy : le texte seul, puis la référence en bas, rien d'autre
+const shareText=(X,ns)=>ns.map(n=>(ns.length>1?n+' ':'')+plainV(X.t[n-1]||'').trim()).join(' ')+'\n'+refTxt(pos.b,pos.c,ranges(ns));
 async function shareVerses(ns){
   const X=await lecture(pos.b,pos.c);ns=[...ns].sort((a,b)=>a-b);
-  const head=`${refTxt(pos.b,pos.c,ranges(ns))}${X.V==='darby'?'':` (${verName(X.V)})`}`;
-  const body=ns.map(n=>(ns.length>1?n+' ':'')+plainV(X.t[n-1]||'')).join('\n');
-  const text=`*${head}*\n${body}\n\n— Bible du Dr Arkad`;
+  const text=shareText(X,ns);
   if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text);toast('Copié : collez-le dans WhatsApp')}catch(e){toast('Partage impossible sur cet appareil')}
 }
@@ -1507,7 +1507,7 @@ function toggleSel(n){if(SEL.has(n))SEL.delete(n);else SEL.add(n);document.getEl
   if(!SEL.size){endSel();return}
   $('#selRef').textContent=refTxt(pos.b,pos.c,ranges(SEL));$('#selN').textContent=`${SEL.size} verset${SEL.size>1?'s':''}`}
 $('#sShare').onclick=()=>{shareVerses(SEL);};
-$('#sCopy').onclick=async()=>{const X=await lecture(pos.b,pos.c),ns=[...SEL].sort((a,b)=>a-b);const text=`${refTxt(pos.b,pos.c,ranges(ns))}${X.V==='darby'?'':` (${verName(X.V)})`}\n`+ns.map(n=>(ns.length>1?n+' ':'')+plainV(X.t[n-1]||'')).join('\n');try{await navigator.clipboard.writeText(text);toast('Versets copiés')}catch(e){toast('Copie impossible')}};
+$('#sCopy').onclick=async()=>{const X=await lecture(pos.b,pos.c),ns=[...SEL].sort((a,b)=>a-b);const text=shareText(X,ns);try{await navigator.clipboard.writeText(text);toast('Versets copiés')}catch(e){toast('Copie impossible')}};
 $('#sMark').onclick=()=>{const nv=[];SEL.forEach(n=>{const k=key(pos.b,pos.c,n);if(!marks[k])nv.push(k);marks[k]='jaune';const el=document.getElementById('v'+n);if(el)el.dataset.mk='jaune'});saveAll();toast('Versets surlignés');endSel();kwFill(nv)};
 $('#sCancel').onclick=endSel;
 // appui long sur un verset = début de sélection
