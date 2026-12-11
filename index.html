@@ -752,7 +752,7 @@ function epList(k){ // k = « GEN 3:15 »
   return L.sort((p,q)=>p.bi-q.bi||p.vs[0]-q.vs[0]||p.vs.at(-1)-q.vs.at(-1))}
 function epBox(k){const L=epList(k),chip=x=>`<button class="chip${x.mi?' mien':''}" aria-expanded="false" data-ep="${esc(x.id)}">${esc(x.lab)}</button>`;
   return PERIODS.map(P=>`<div class="ep ${P.k}"><h4><span>${P.n}</span></h4>${[['AT',P.at,'Ancien'],['NT',P.nt,'Nouveau']].map(([t,[a,z],nm])=>{const G=L.filter(x=>x.bi>=a&&x.bi<=z);return `<div class="epr"><small aria-label="${nm} Testament">${t}</small>${G.length?`<div class="refs">${G.map(chip).join('')}</div>`:'<em>aucune</em>'}</div>`}).join('')}<div class="out"></div></div>`).join('')}
-const mineBox=()=>`<button class="mnew" data-mnew>+ Ajouter une référence</button><div class="madd" hidden><div class="thadd"><input data-min maxlength="120" placeholder="Jean 3:16 ou Rm 8:28-30" aria-label="Votre référence" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="mnew" data-mok>Ajouter</button></div><label><input type="checkbox" data-mback${cfg.back===false?'':' checked'}> Créer aussi le lien dans l’autre verset</label></div>`;
+const mineBox=()=>`<button class="mnew" data-mnew>+ Ajouter une référence</button><div class="madd" hidden><div class="thadd"><input data-min maxlength="2000" placeholder="Jn.3 :16 ; Rom.8 :28-30 ; 1R.2 :3" aria-label="Votre référence" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="mnew" data-mok>Ajouter</button></div><label><input type="checkbox" data-mback${cfg.back===false?'':' checked'}> Créer aussi le lien dans l’autre verset</label></div>`;
 // une seule fois : les versets qui se suivent, séparés à tort lors de l'ajout (« 28:30,31 »), redeviennent une seule référence
 if(!store.get('mine1',0)){let ch=false;
   for(const k in mine){const L=[];for(const x of mine[k]){const a=L.length&&mineP(L.at(-1)),b=mineP(x);
@@ -766,8 +766,11 @@ async function mineCard(l){
 // « Jean 3:16 », « Rm 8,28-30 », « 1 Co 13 », « Jn 3:16 ; 4:2 » → ['JHN 3:16',…], ou une erreur à montrer
 const MALIAS={is:'ISA',isa:'ISA',isaie:'ISA',qo:'ECC',phlm:'PHM',rv:'REV',ph:'PHP',jac:'JAS',jq:'JAS',jude:'JUD',jud:'JUD'};
 async function mineRead(q){
-  const out=[];let bk=null;
-  for(const part of q.replace(/[–—−]/g,'-').replace(/(\d[ab]?)\s*(?:et|&|\+)\s*(?=\d)/g,'$1,').replace(/(\d[ab]?)\s*(?:à|au)\s*(?=\d)/g,'$1-').replace(/;(?=\s*\d+[ab]?(?:\s*-\s*\d+)?\s*(?:;|$))/g,',').split(/[;\n]/).map(x=>x.trim()).filter(Boolean)){
+  const out=[],errs=[];let bk=null;
+  for(const part of q.replace(/[–—−]/g,'-').replace(/(\d[ab]?)\s*(?:et|&|\+)\s*(?=\d)/g,'$1,').replace(/(\d[ab]?)\s*(?:à|au)\s*(?=\d)/g,'$1-').replace(/;(?=\s*\d+[ab]?(?:\s*-\s*\d+)?\s*(?:;|$))/g,',')
+    // plusieurs références d'un coup : « / », une virgule ou un simple blanc devant un nom de livre séparent aussi
+    .replace(/\//g,';').replace(/(?<=[:.]\s?\d+[ab]?(?:\s*-\s*\d+[ab]?)?)\s*(?:,\s*|\s+)(?=(?:[1-3]\s?)?[A-Za-zÀ-ÿŒœ])(?![vV]\s*\d)/g,';')
+    .split(/[;\n]/).map(x=>x.trim()).filter(Boolean))try{
     const bad=()=>new Error(`« ${part} » n’est pas compris. Écrivez par exemple Jean 3:16`);
     const m=part.match(/^((?:[1-3]\s*)?[A-Za-zÀ-ÿŒœ][A-Za-zÀ-ÿŒœ.\s]*?)?\.?\s*(\d+)(?:\s*[:.,v]\s*(\d+[ab]?(?:\s*-\s*\d+[ab]?)?(?:\s*[,.]\s*\d+[ab]?(?:\s*-\s*\d+[ab]?)?)*)|\s*-\s*(\d+))?$/);
     if(!m)throw bad();
@@ -785,8 +788,9 @@ async function mineRead(q){
       if(e>T.length)throw new Error(`${bk.n} ${c} a ${T.length} versets`);
       for(let n=v;n<=e;n++)if(!L.includes(n))L.push(n)}
     out.push(`${bk.c} ${c}:${ranges(L).replace(/ /g,'')}`)
-  }
-  return out}
+  }catch(e){errs.push(e.message)}
+  if(!out.length&&errs.length)throw new Error(errs[0]);
+  out.errs=errs;return out}
 function mineDraw(box){const m=box.querySelector('.mine'),k=box.dataset.k;if(!m)return;m.innerHTML=mineBox();const e=box.querySelector('.eps'),ids=x=>x.join();if(ids([...e.querySelectorAll('.chip')].map(x=>x.dataset.ep))!==ids(PERIODS.flatMap(P=>epList(k).filter(x=>perOf(x.bi)===P)).map(x=>x.id)))e.innerHTML=epBox(k);vpDots(box)}
 async function mineAdd(box){
   const i=box.querySelector('[data-min]'),k=box.dataset.k,back=box.querySelector('[data-mback]').checked;if(!i.value.trim())return;
@@ -795,7 +799,8 @@ async function mineAdd(box){
   const had=new Set(mineOf(k).map(l=>l.rev?l.src:l.x.replace('!',''))),N=[...new Set(L)].filter(x=>x!==k&&!had.has(x));
   if(!N.length){toast(L.includes(k)?'C’est le verset lui-même':'Cette référence y est déjà',3000);return}
   mine[k]=[...(mine[k]||[]),...N.map(x=>back?x:x+'!')];saveAll();
-  if(box.dataset.k===k)mineDraw(box);toast(N.length>1?`${N.length} références ajoutées`:'Référence ajoutée')}
+  if(box.dataset.k===k)mineDraw(box);
+  const E=L.errs||[];toast((N.length>1?`${N.length} références ajoutées`:'Référence ajoutée')+(E.length?`. Non comprise${E.length>1?'s':''} : `+E.join(' · '):''),E.length?6000:2500)}
 $('#app').addEventListener('click',e=>{
   const t=e.target.closest('[data-mnew],[data-mok],[data-mdel]');if(!t)return;const box=t.closest('[data-k]');if(!box)return;
   if(t.hasAttribute('data-mnew')){const a=box.querySelector('.madd');a.hidden=!a.hidden;if(!a.hidden)a.querySelector('[data-min]').focus()}
