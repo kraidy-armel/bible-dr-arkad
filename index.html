@@ -769,7 +769,7 @@ async function mineRead(q){
   const out=[],errs=[];let bk=null;
   for(const part of q.replace(/[–—−]/g,'-').replace(/(\d[ab]?)\s*(?:et|&|\+)\s*(?=\d)/g,'$1,').replace(/(\d[ab]?)\s*(?:à|au)\s*(?=\d)/g,'$1-').replace(/;(?=\s*\d+[ab]?(?:\s*-\s*\d+)?\s*(?:;|$))/g,',')
     // plusieurs références d'un coup : « / », une virgule ou un simple blanc devant un nom de livre séparent aussi
-    .replace(/\//g,';').replace(/(?<=[:.]\s?\d+[ab]?(?:\s*-\s*\d+[ab]?)?)\s*(?:,\s*|\s+)(?=(?:[1-3]\s?)?[A-Za-zÀ-ÿŒœ])(?![vV]\s*\d)/g,';')
+    .replace(/[\/|]/g,';').replace(/(?<=[:.]\s*\d+[ab]?(?:\s*-\s*\d+[ab]?)?)\s*(?:,\s*|\s+)(?=(?:[1-3]\s?)?[A-Za-zÀ-ÿŒœ])(?![vV]\s*\d)/g,';')
     .split(/[;\n]/).map(x=>x.trim()).filter(Boolean))try{
     const bad=()=>new Error(`« ${part} » n’est pas compris. Écrivez par exemple Jean 3:16`);
     const m=part.match(/^((?:[1-3]\s*)?[A-Za-zÀ-ÿŒœ][A-Za-zÀ-ÿŒœ.\s]*?)?\.?\s*(\d+)(?:\s*[:.,v]\s*(\d+[ab]?(?:\s*-\s*\d+[ab]?)?(?:\s*[,.]\s*\d+[ab]?(?:\s*-\s*\d+[ab]?)?)*)|\s*-\s*(\d+))?$/);
