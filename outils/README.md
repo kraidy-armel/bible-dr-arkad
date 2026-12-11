@@ -46,3 +46,9 @@ Le lien entre le mot de Darby et le mot original est calculé, non saisi à la m
 ## Plan de lecture par péricope
 
 `python outils/pericopes.py` (depuis la racine) refait `data/pericopes.json` à partir des titres de `data/ref/`.
+
+## Mots clés
+
+`python outils/mots_cles.py` écrit `data/mots.json` : pour chaque verset, les mots de Darby qui aident à le comprendre
+(qui, quelle action, sur quoi). L'application les met dans la note d'un verset qu'on surligne, si cette note est vide.
+Essai sans rien écrire : `python outils/mots_cles.py EZK47:13`. À relancer après `strong.py`.
