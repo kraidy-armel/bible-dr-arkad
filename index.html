@@ -651,10 +651,17 @@ $('#app').addEventListener('input',e=>{const t=e.target.closest('[data-note]');i
 main.addEventListener('keydown',e=>{const v=e.target.closest('.v');if(v&&e.target===v&&(e.key==='Enter'||e.key===' ')){e.preventDefault();togglePanel(+v.dataset.v)}});
 
 /* ---------- mots clés ---------- */
-/* Un verset qui reçoit une couleur reçoit aussi ses mots clés dans sa note, si elle est vide (data/mots.json, outils/mots_cles.py).
+/* Un verset qui reçoit une couleur reçoit aussi ses thèmes (data/themes.json) dans sa note, si elle est vide ; là où les thèmes
+   ne sont pas encore préparés, ses mots clés (data/mots.json). Voir outils/themes.py et outils/mots_cles.py.
    Couleur retirée : la note part aussi, mais seulement si elle est restée telle quelle. */
 let KW=null;
 const kwLoad=()=>KW||(KW=fetch('data/mots.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(e=>{KW=null;throw e}));
+let TH=null;
+const thLoad=()=>TH||(TH=fetch('data/themes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(e=>{TH=null;throw e}));
+async function thText(k){
+  const m=k.match(/^(\S+) (\d+):(\d+)$/),T=await thLoad(),x=T.v[m[1]]?.[m[2]]?.[m[3]-1];
+  return x?'Thèmes : '+x.split(' ').map(i=>T.cat[i]).join(' · '):'';
+}
 async function kwText(k){
   const m=k.match(/^(\S+) (\d+):(\d+)$/),[W,D]=await Promise.all([kwLoad(),get('darby',m[1])]),
    w=W[m[1]]?.[m[2]-1]?.[m[3]-1],t=D.t[m[2]-1]?.[m[3]-1];if(!w||!t)return '';
@@ -664,14 +671,14 @@ async function kwText(k){
 async function kwFill(ks,say){
   let n=0,ko=false;
   for(const k of ks){
-    let x='';try{x=await kwText(k)}catch(e){ko=true;break}
+    let x='';try{x=await thText(k)||await kwText(k)}catch(e){ko=true;break}
     if(x&&marks[k]&&!notes[k]&&!(DICT&&DICT.k===k)){notes[k]=x;kwShow(k);n++}}
-  if(n){saveAll();if(say)toast('Mots clés ajoutés à la note')}
-  else if(ko)toast('Mots clés non enregistrés : connectez-vous une fois à internet',3500);
+  if(n){saveAll();if(say)toast(/^Thèmes/.test(notes[ks[0]]||'')?'Thèmes ajoutés à la note':'Mots clés ajoutés à la note')}
+  else if(ko)toast('Thèmes non enregistrés : connectez-vous une fois à internet',3500);
 }
 async function kwDrop(k){
-  if(!/^Mots clés : /.test(notes[k]||''))return;
-  let x='';try{x=await kwText(k)}catch(e){return}
+  const o=/^(Mots clés|Thèmes) : /.exec(notes[k]||'');if(!o)return;
+  let x='';try{x=await(o[1]==='Thèmes'?thText:kwText)(k)}catch(e){return}
   if(x&&!marks[k]&&notes[k]===x){delete notes[k];kwShow(k);saveAll()}
 }
 function kwShow(k){
@@ -681,7 +688,7 @@ function kwShow(k){
   const t=document.querySelector(`#v${m[3]} .t`),ni=t?.parentNode.querySelector('.ni');
   if(notes[k]&&t&&!ni)t.insertAdjacentHTML('afterend','<span class="ni" aria-label="note">✎</span>');else if(!notes[k])ni?.remove();
 }
-addEventListener('load',()=>setTimeout(()=>kwLoad().catch(()=>{}),4000)); // gardés d'avance pour marcher sans connexion
+addEventListener('load',()=>setTimeout(()=>{kwLoad().catch(()=>{});thLoad().catch(()=>{})},4000)); // gardés d'avance pour marcher sans connexion
 
 /* ---------- mes références ---------- */
 /* mine = {'GEN 3:15': ['GAL 4:4','ROM 8:28-30!']}, dans la numérotation de Darby. Le lien vaut dans les deux sens, sauf « ! ».

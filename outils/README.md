@@ -52,3 +52,9 @@ Le lien entre le mot de Darby et le mot original est calculé, non saisi à la m
 `python outils/mots_cles.py` écrit `data/mots.json` : pour chaque verset, les mots de Darby qui aident à le comprendre
 (qui, quelle action, sur quoi). L'application les met dans la note d'un verset qu'on surligne, si cette note est vide.
 Essai sans rien écrire : `python outils/mots_cles.py EZK47:13`. À relancer après `strong.py`.
+
+## Thèmes
+
+`python outils/themes.py` écrit `data/themes.json` à partir de `outils/themes/catalogue.txt` (liste fixe validée) et d'un fichier
+par livre (`outils/themes/EZK.txt`…). Un verset surligné reçoit ses thèmes dans sa note ; les chapitres pas encore préparés
+gardent les mots clés. Règle : la lettre du texte seule, 1 à 3 thèmes, jamais d'application.

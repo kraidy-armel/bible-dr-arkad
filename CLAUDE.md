@@ -32,3 +32,6 @@ Données déjà publiées par `outils/build_versions.py` (relancer ce script apr
 - Segond 1910 : `data/lsg` via `d2l(b,c,v)` comme ailleurs.
 Interface (`showComp` dans `index.html`) : dans la fenêtre du verset, l'onglet « Comparer » affiche Segond 1910, Ostervald et Martin 1744 (nom de la version en or, texte en Noto Serif).
 Vérification : Ésaïe 26:15 doit montrer Segond « Recule toutes les limites du pays », Ostervald « tu as reculé toutes les limites du pays ! », Martin « tu les as jetés loin dans tous les bouts de la terre ».
+
+## Thèmes dans la note (essai sur Ézéchiel 47)
+Un verset surligné reçoit ses thèmes dans sa note si elle est vide (`thText`, `kwFill` dans `index.html`) ; une note existante n'est jamais modifiée. Thèmes pris **uniquement** dans `outils/themes/catalogue.txt` (231, validés), 1 à 3 par verset, **lettre du texte seule, aucune application** ; « Fils d'homme » en Ézéchiel désigne le prophète. Un fichier par livre dans `outils/themes/`, puis `python outils/themes.py`. Ailleurs, les mots clés de `outils/mots_cles.py` restent en attendant.
