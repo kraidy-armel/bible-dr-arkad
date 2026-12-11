@@ -413,6 +413,16 @@ const cvFmt=t=>t.replace(/(\d)\s*:\s*(?=\d)/g,'$1 :');
 const relab=(t,code)=>{const k=book(code);if(k&&t.startsWith(k.l+' ')&&/^\d/.test(t.slice(k.l.length+1)))t=abs(code)+'.'+t.slice(k.l.length+1);return cvFmt(t)};
 const bkNames=(b,i)=>[b.a,b.l,b.n,ABV[i]];
 const label=(b,c,v)=>refTxt(b,c,v);
+// Références écrites dans les introductions et commentaires (« Romains 1:16 », « Actes 15.23 », « Lc 24:27 ») → « Rom.1 :16 ».
+// Remplacement mécanique à l'affichage : seuls un nom de livre reconnu suivi de chapitre:verset (chapitre existant) sont touchés.
+let RXB=null;
+const RXX={MAT:'Matth Matt Mat',SNG:'Cantique',JER:'Jérém',EPH:'Éphés',NEH:'Néhém','1PE':'1 Pierre 1 Pier 1 P','2PE':'2 Pierre 2 Pier 2 P',EXO:'Exod',ISA:'Esa Is Ésaïe Esaïe',EZK:'Ézéch Ezéch Ez',HEB:'Hébr',PHP:'Philip',PHM:'Philém',PSA:'Psaume Psaumes Psa',ECC:'Ecclés',EZR:'Esdr',ROM:'Rm',JAS:'Jac',JUD:'Jud',REV:'Apoc','1TH':'1 Thess','2TH':'2 Thess','1CH':'1 Chron','2CH':'2 Chron',DEU:'Dt',LEV:'Lv',NUM:'Nb'};
+function refsFmt(t){
+  if(!t||!/\d[:.]\d/.test(t))return t;
+  if(!RXB){RXB={};const k=x=>plain(x.replace(/[\s.\u00a0]/g,''));B.forEach((b,i)=>{for(const x of [...bkNames(b,i),...(RXX[b.c]||'').split(/(?<!\d) /)].filter(Boolean))RXB[k(x)]=b})}
+  return t.replace(/(?<![\wÀ-ÿ])((?:[1-3][\s\u00a0]?)?)([A-ZÉÈÀÂÎÔÛ][a-zà-ÿœ]*)(\.?)[\s\u00a0](\d{1,3})\s?[:.]\s?(\d{1,3})(?!\d)((?:\s?[-–]\s?\d+(?:[:.]\d+)?|,\s?\d+(?![:.]\d)|\s?;\s?\d+[:.]\d+(?!\d))*)/g,(m,n,w,d,c,v,tail)=>{
+    const b=RXB[plain((n+w).replace(/[\s\u00a0]/g,''))];if(!b||+c<1||+c>b.ch)return m;
+    return refTxt(b.c,c,v)+tail.replace(/(\d+)[:.](\d+)/g,'$1\u00a0:$2')})}
 /* Notes, surlignages et grille vivent dans la mémoire de l'appareil. mt garde la date de chaque modification
    (« n|GEN 1:1 » → ms) pour pouvoir réunir les notes du PC et du téléphone. */
 const KINDS=[['n',()=>notes],['m',()=>marks],['t',()=>tags],['h',()=>themes],['p',()=>plan],['x',()=>pass],['r',()=>mine]];
@@ -485,7 +495,7 @@ async function render(b,c,opts={}){
   {const pb=$('#pbar');pb.innerHTML=`<b>${PP.n}</b> · ${PP.l}`;pb.hidden=false;pb.onclick=()=>{partF=Pk;showBooks()}}
   h+=`<div class="chapbar ${Pk}"><span class="chap">${esc(bk.n)} · chapitre ${c}</span>${c>1&&S&&S.a[c-1]?'':'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>'}</div>`;
   if(X.num)h+=`<p class="vernum">${verName(X.V)}, avec les numéros de versets de Darby</p>`;
-  if(c===1&&R.i&&R.i.f&&R.i.f.auteur){const F=R.i.f;h+=`<div class="fiche ${Pk}"><div class="fn">${esc(F.nom)}</div><dl data-hd="fic:${b}"><dt>Auteur</dt><dd>${esc(F.auteur)}</dd><dt>Date</dt><dd>${esc(F.date)}</dd><dt>But</dt><dd>${esc(F.but)}</dd></dl><button class="introbtn more2" data-intro>Lire l’introduction complète ›</button></div>`}
+  if(c===1&&R.i&&R.i.f&&R.i.f.auteur){const F=R.i.f;h+=`<div class="fiche ${Pk}"><div class="fn">${esc(F.nom)}</div><dl data-hd="fic:${b}"><dt>Auteur</dt><dd>${refsFmt(esc(F.auteur))}</dd><dt>Date</dt><dd>${refsFmt(esc(F.date))}</dd><dt>But</dt><dd>${refsFmt(esc(F.but))}</dd></dl><button class="introbtn more2" data-intro>Lire l’introduction complète ›</button></div>`}
   h+=sujet(S,c,Pk,b);
   {const secs=R.m.map((m,i)=>[m,i]).filter(([m])=>m[0]==='s'&&m[2]===c),nv=vs.length;
    if(secs.length>1){h+=`<details class="inch"><summary>Dans ce chapitre · ${secs.length} sections</summary><ol>${secs.map(([m],j)=>{const a=m[3],z=j+1<secs.length?secs[j+1][0][3]-1:nv;return `<li><button data-scroll="${a}"><span>${esc(m[1])}</span><em>v. ${a}${z>a?'-'+z:''}</em></button></li>`}).join('')}</ol></details>`}
@@ -1289,12 +1299,13 @@ function comEnd(C,R,c){
   const S=R.m.filter(m=>m[0]==='s'),av=S.filter(m=>m[2]<c).pop(),ici=S.some(m=>m[2]===c&&m[3]===1);
   const E=C.filter(x=>(x.c<=c&&c<=(x.e||x.c))||(!ici&&av&&x.c===av[2]&&x.v===av[3])); // avec la péricope commencée au chapitre précédent
   if(!E.length)return '';
-  return `<details class="cdet comend"><summary>Commentaire de Darby</summary><div class="row">${E.map(x=>`<button class="combtn" data-com="${x.c}:${x.v}">${esc(x.ref)} ›</button>`).join('')}</div></details>`;
+  return `<details class="cdet comend"><summary>Commentaire de Darby</summary><div class="row">${E.map(x=>`<button class="combtn" data-com="${x.c}:${x.v}">${refsFmt(esc(x.ref))} ›</button>`).join('')}</div></details>`;
 }
 // Blocs [genre, texte] : p paragraphe, n note, h titre, d partie à déplier. Le texte est déjà échappé par outils/.
 function comBlocks(x){
   let o='',d=false;
   for(const [k,t] of x){
+    t=refsFmt(t);
     if(k==='d'){o+=(d?'</details>':'')+`<details class="cdet"><summary>${t}</summary>`;d=true}
     else if(k==='h')o+=`<h4>${t}</h4>`;
     else o+=`<p${k==='n'?' class="cnote"':''}>${t}</p>`;
@@ -1302,7 +1313,7 @@ function comBlocks(x){
   return o+(d?'</details>':'');
 }
 function showCom(x){
-  $('#comT').textContent=x.ref;
+  $('#comT').textContent=refsFmt(x.ref);
   $('#comB').innerHTML=`<div data-hd="dar:${pos.b} ${x.c}:${x.v}">${comBlocks(x.x)}</div>`+'<p class="src">J.N. Darby, <i>Études sur la Parole</i>. Texte numérisé par Bibliquest (bibliquest.net).</p>';
   sheet('#shCom');$('#comB').scrollTop=0;
 }
@@ -1472,12 +1483,12 @@ async function saveList(L,box,nom,fini,cle){
 async function showIntro(b){
   const bk=book(b),R=await get('ref',b),I=R.i||{},F=I.f||{},P=perOf(B.indexOf(bk));
   $('#introT').textContent=bk.n;
-  const row=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
-  const cle=F.cle?`<button class="clev" data-cle="${esc(F.cle)}">${esc(F.cle)} ›</button>`:'';
+  const row=(k,v)=>v?`<dt>${k}</dt><dd>${refsFmt(esc(v))}</dd>`:'';
+  const cle=F.cle?`<button class="clev" data-cle="${esc(F.cle)}">${refsFmt(esc(F.cle))} ›</button>`:'';
   let h=`<div class="ihead ${P.k}"><span class="ip">${P.n} · ${P.g}</span><h3>${esc(bk.n)}</h3><p>${esc(F.nom||'')}</p></div>`;
   if(F.auteur)h+=`<div class="fiche ${P.k}"><dl data-hd="fib:${b}">${row('Auteur',F.auteur)}${row('Date',F.date)}${row('Destinataires',F.dest)}${row('But',F.but)}${row('Thème',F.theme)}${F.cle?`<dt>Verset clé</dt><dd>${cle}</dd>`:''}</dl><p class="src">Fiche : synthèse rédigée pour la Bible du Dr Arkad, selon les positions traditionnelles ; les points discutés sont signalés.</p></div>`;
   if(I.k&&I.k.length)h+=`<div class="pr" data-intro-k>${I.k.map((g,i)=>g.length>1?`<button class="pchip" aria-expanded="false" data-i="${i}">${esc(g.length>2?relab(g[0],g[2]):g[0])}</button>`:`<span>${esc(g[0])}</span>`).join('')}<div class="pout"></div></div>`;
-  if(I.p&&I.p.length)h+=`<h4>Présentation <small>Segond 1910</small></h4><div data-hd="int:${b}">`+I.p.map(([t,x])=>t==='li'?`<p class="ili">${esc(x)}</p>`:`<p>${esc(x)}</p>`).join('')+'</div>';
+  if(I.p&&I.p.length)h+=`<h4>Présentation <small>Segond 1910</small></h4><div data-hd="int:${b}">`+I.p.map(([t,x])=>t==='li'?`<p class="ili">${refsFmt(esc(x))}</p>`:`<p>${refsFmt(esc(x))}</p>`).join('')+'</div>';
   if(I.pl&&I.pl.length)h+=`<h4>Plan du livre</h4><ol class="plan">${I.pl.map(([t,rg,lv,dc,dv])=>`<li class="lv${lv}"><button ${dc?`data-pl="${dc},${dv}"`:'disabled'}><span>${esc(t)}</span><em>${esc(rg)}</em></button></li>`).join('')}</ol>`;
   $('#introB').innerHTML=h;$('#introB').scrollTop=0;$('#introB')._k=I.k;$('#introB')._b=b;
   sheet('#shIntro');
