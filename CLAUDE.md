@@ -11,7 +11,7 @@ https://kraidy-armel.github.io/bible-dr-arkad/
 - Titres de péricopes, lignes de références et références de versets : **Louis Segond 1910 à parallèles**, reproduits **à l'identique, parenthèses comprises**. **Ne jamais fabriquer de références.**
 - Fenêtre du verset : références Segond, TSK (sans limite) et personnelles (★) réunies sans doublon ni mention de source, par période dans l'ordre Histoire, Loi, Prophétie, Poésie ; dans chaque période, de la Genèse à l'Apocalypse, sur deux lignes AT et NT toujours affichées (« aucune » si vide) (`epList`, `epBox` dans `index.html`).
 - Introductions et fiches par livre, notes, surlignage (6 couleurs), étiquettes de grille (Pensée / Identité / Volonté / Œuvre / Modèle), recherche, lecture audio (Web Speech), sélection multiple et partage, balayage gauche/droite pour changer de chapitre.
-- Couleurs des livres : Loi = rouge, Histoire = bleu, Prophétie = jaune, Poésie/Modèle de vie = bleu ciel. Numéros de versets toujours dorés. Police Noto Serif.
+- Couleurs des livres : Loi = rouge, Histoire = bleu, Prophétie = jaune, Poésie/Modèle de vie = bleu ciel. Numéros de versets toujours dorés. Police du texte : Tinos (jumelle libre de Times New Roman, dans `fonts/`, demandée par Kraidy) par défaut, Noto Serif au choix dans les Réglages (`--serif`, `cfg.police`).
 
 ## Fichiers
 - `index.html` : toute l'application (CSS et JS en ligne).
