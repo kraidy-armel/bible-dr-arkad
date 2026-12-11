@@ -79,6 +79,8 @@ mark.hm{color:inherit;border-radius:3px;box-decoration-break:clone;-webkit-box-d
 .panelhost{display:block}.panelhost:empty{display:none}
 .v .tag{font:700 10px Inter,system-ui,sans-serif;color:#fff;background:var(--gold);border-radius:4px;padding:1px 4px;margin-right:4px;vertical-align:.3em}
 .v .ni{font:12px Inter,sans-serif;color:var(--gold);margin-left:4px}
+.v .nov{font:italic calc(var(--fs)*.75)/1.5 Inter,system-ui,sans-serif;color:var(--soft)}.vernum{margin:4px 0 0;font:500 12.5px/1.4 Inter,system-ui,sans-serif;color:var(--soft)}
+.pbars .sel{flex:none;width:auto;min-height:0;border:0;background:none;gap:7px;padding:0 3px 7px;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--gold);position:relative}.pbars .sel::before{content:"";position:absolute;inset:-8px -6px -4px}.pbars .sel::after{width:6px;height:6px;transform:translateY(-2px) rotate(45deg)}
 .v .ls{display:block;font:calc(var(--fs)*.8)/1.55 Inter,system-ui,sans-serif;text-align:left;color:var(--soft);margin:2px 0 4px;padding-left:10px;border-left:2px solid var(--line)}
 .add{font-style:italic;color:var(--soft)}
 .panel{font-size:15px;line-height:1.5;text-align:left;margin:10px 0 16px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-family:Inter,system-ui,sans-serif;box-shadow:0 6px 20px -14px rgba(28,42,68,.45)}
@@ -333,7 +335,7 @@ select.psel{display:none}.sel{display:flex;align-items:center;gap:10px;width:100
     <button class="ib" id="bSearch" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
-  <div class="pbars"><button class="pbar" id="pbar" hidden></button><button class="syb" id="syb" hidden></button></div>
+  <div class="pbars"><button class="pbar" id="pbar" hidden></button><select data-ver id="verSel" aria-label="Version du texte"></select><button class="syb" id="syb" hidden></button></div>
   <div class="dl" id="dl"><span id="dltxt"></span><div class="bar"><i id="dlbar"></i></div></div>
 </header>
 <div class="wrap" id="app"><main id="main"><p class="load">Chargement…</p></main><aside id="side" aria-label="Verset sélectionné"></aside></div>
@@ -423,6 +425,35 @@ function applyCfg(){document.body.style.setProperty('--fs',fsOf()+'px');document
 const dispBox=()=>`<div class="sec">Taille du texte</div><div class="fsz"><button data-fs="-1" aria-label="Réduire le texte"${fsOf()===SIZES[0]?' disabled':''}>A−</button><span>Au commencement Dieu créa</span><button data-fs="1" aria-label="Agrandir le texte"${fsOf()===SIZES.at(-1)?' disabled':''}>A+</button></div>
     <div class="sec">Couleurs</div><div class="tabs">${[['','Auto'],['light','Clair'],['dark','Sombre']].map(([v,n])=>`<button data-theme="${v}" aria-pressed="${(cfg.theme||'')===v}">${n}</button>`).join('')}</div>`;
 
+/* ---------- version lue ---------- */
+// Toujours rangée sur les numéros de Darby : notes, couleurs et références restent ainsi à leur place.
+const VERS=[['darby','Darby'],['lsg','Segond 1910'],['ost','Ostervald'],['mar','Martin 1744']];
+const verOf=()=>VERS.some(x=>x[0]===cfg.ver)?cfg.ver:'darby',verName=v=>VERS.find(x=>x[0]===v)[1];
+const verOpts=()=>VERS.map(([v,n])=>`<option value="${v}"${v===verOf()?' selected':''}>${n}</option>`).join('');
+const verHd=(v,b,c,n)=>v==='darby'?`ver:${b} ${c}:${n}`:`${v}:${b} ${v==='lsg'?d2l(b,c,n).join(':'):c+':'+n}`;
+// le chapitre dans la version choisie : {V version obtenue, t textes (null : pas de texte propre à ce verset), num : la version numérote autrement}
+async function lecture(b,c){
+  const D=(await get('darby',b)).t,dar={V:'darby',t:D[c-1],num:false},V=verOf();if(V==='darby')return dar;
+  let L;try{L=await get(V,b)}catch(e){return {...dar,rate:V}}
+  let num=false;
+  if(V!=='lsg')return {V,t:D[c-1].map((_,i)=>{let t=L[c-1]&&L[c-1][i];if(Array.isArray(t)){num=true;t=t[0]}return t||null}),get num(){return num}};
+  const vus=new Set(),cible=new Map();D.forEach((ch,i)=>ch.forEach((_,j)=>{const k=d2l(b,i+1,j+1).join(':');if(!cible.has(k))cible.set(k,`${i+1}:${j+1}`)}));
+  const t=D[c-1].map((_,i)=>{
+    const [x,y]=d2l(b,c,i+1),k=`${x}:${y}`;if(x!==c||y!==i+1)num=true;
+    if(vus.has(k)||cible.get(k)!==`${c}:${i+1}`)return null;vus.add(k);
+    let o=(L[x-1]||[])[y-1]||'';
+    for(let z=y-1;z>0&&!cible.has(`${x}:${z}`);z--)o=((L[x-1]||[])[z-1]||'')+' '+o; // verset de la Segond sans numéro chez Darby
+    return o.trim()||null});
+  return {V,t,num};
+}
+document.addEventListener('change',e=>{
+  if(!e.target.matches('[data-ver]'))return;
+  cfg.ver=e.target.value;store.set('cfg',cfg);
+  document.querySelectorAll('[data-ver]').forEach(x=>{x.value=cfg.ver;pickLabel(x)});
+  const p=store.get('posv',{}),v=open||(p.b===pos.b&&p.c===pos.c?p.v:0);
+  audioStop();render(pos.b,pos.c,v>1?{v}:{});
+});
+
 /* ---------- lecture ---------- */
 async function render(b,c,opts={}){
   micStop();
@@ -430,17 +461,19 @@ async function render(b,c,opts={}){
   pos={b,c}; store.set('pos',pos); open=null;
   $('#wtxt').textContent=`${bk.n} ${c}`;
   main.innerHTML='<p class="load">Chargement…</p>';
-  let D,R,L=null;
-  try{[D,R]=await Promise.all([get('darby',b),get('ref',b)]); if(cfg.lsg)L=await get('lsg',b)}
+  let X,R,L=null;
+  try{[X,R]=await Promise.all([lecture(b,c),get('ref',b)]); if(cfg.lsg&&X.V!=='lsg')L=await get('lsg',b)}
   catch(e){main.innerHTML='<p class="load">Ce livre n’est pas encore enregistré sur le téléphone. Connectez-vous une fois à internet pour le télécharger.</p>';return}
   let S=null;if(RES.includes(b)){try{S=await get('resumes',b)}catch(e){}} // le sujet du chapitre est facultatif
   if(pos.b!==b||pos.c!==c)return; // un autre chapitre a été demandé entre-temps
-  const vs=D.t[c-1]; let h='';
+  const vs=X.t; let h='';
+  if(X.rate)toast(`${verName(X.rate)} n’est pas encore enregistrée : texte de Darby affiché. Connectez-vous à internet.`,5000);
   h+=`<button class="back ui${backStack.length?' on':''}" id="back">← Retour à ${backStack.length?esc(backStack[backStack.length-1].t):''}</button>`;
   const PP=perOf(B.indexOf(bk)),Pk=PP.k;
   // repère discret : la partie du livre, sans couleur
   {const pb=$('#pbar');pb.innerHTML=`<b>${PP.n}</b> · ${PP.l}`;pb.hidden=false;pb.onclick=()=>{partF=Pk;showBooks()}}
   h+=`<div class="chapbar ${Pk}"><span class="chap">${esc(bk.n)} · chapitre ${c}</span>${c>1&&S&&S.a[c-1]?'':'<button class="introbtn" data-intro>ⓘ Introduction au livre</button>'}</div>`;
+  if(X.num)h+=`<p class="vernum">${verName(X.V)}, avec les numéros de versets de Darby</p>`;
   if(c===1&&R.i&&R.i.f&&R.i.f.auteur){const F=R.i.f;h+=`<div class="fiche ${Pk}"><div class="fn">${esc(F.nom)}</div><dl data-hd="fic:${b}"><dt>Auteur</dt><dd>${esc(F.auteur)}</dd><dt>Date</dt><dd>${esc(F.date)}</dd><dt>But</dt><dd>${esc(F.but)}</dd></dl><button class="introbtn more2" data-intro>Lire l’introduction complète ›</button></div>`}
   h+=sujet(S,c,Pk,b);
   {const secs=R.m.map((m,i)=>[m,i]).filter(([m])=>m[0]==='s'&&m[2]===c),nv=vs.length;
@@ -452,7 +485,7 @@ async function render(b,c,opts={}){
     R.m.forEach((m,mi)=>{if(m[2]===c&&m[3]===n){h+=m[0]==='s'?`<h2>${esc(m[1])}</h2>`:rLine(m[1],mi,m[4])}});
     const k=key(b,c,n),has=!!R.r[`${c}:${n}`],tg=tags[k],mk=marks[k]===true?'jaune':marks[k];
     let ls='';if(L){const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)ls=`<span class="ls">${esc(lt)}</span>`}
-    h+=`<div class="para"><span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}<span class="t">${fmt(t)}</span>${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${VOX[k]?voxIcon:''}${ls}</span> <span class="panelhost" id="p${n}"></span></div>`+rpi(n);
+    h+=`<div class="para"><span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}${t===null?'<span class="t nov">Pas de texte séparé pour ce verset dans cette version.</span>':`<span class="t">${fmt(t)}</span>`}${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${VOX[k]?voxIcon:''}${ls}</span> <span class="panelhost" id="p${n}"></span></div>`+rpi(n);
   });
   const bi=B.indexOf(bk),prev=c>1?[b,c-1]:bi>0?[B[bi-1].c,B[bi-1].ch]:null,next=c<bk.ch?[b,c+1]:bi<B.length-1?[B[bi+1].c,1]:null;
   h+=`<div id="comBox"></div><div id="planBox">${planEnd(b,c)}</div>`;
@@ -463,7 +496,7 @@ async function render(b,c,opts={}){
   $('#prev').onclick=()=>{if(prev){audioStop();render(...prev);scrollTo(0,0)}};
   $('#next').onclick=()=>{if(next){audioStop();render(...next);scrollTo(0,0)}};
   $('#back').onclick=()=>{const p=backStack.pop();render(p.b,p.c,{v:p.v})};
-  main._R=R;main._N={};loadCom(b,c,R);
+  main._R=R;main._N={};main._ver=X.V;loadCom(b,c,R);
   if(opts.keep)scrollTo(0,opts.keep);
   if(opts.v){const el=document.getElementById('v'+opts.v);if(el){el.scrollIntoView({block:'center'});if(opts.openPanel)togglePanel(opts.v);else{el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)}}}
   else scrollTo(0,0);
@@ -527,15 +560,16 @@ async function showComp(box,b,c,n){
   if(box.dataset.ok)return;box.dataset.ok=1;box.innerHTML='<div class="info">…</div>';
   const [lc,lv]=d2l(b,c,n),at=(L,x,y)=>L[x-1]&&L[x-1][y-1];let rate=0;
   const un=async(nom,kind)=>{
-    let t,ou='',hd='';
+    let t,ou='',hd=` data-hd="${verHd(kind,b,c,n)}"`;
     try{const L=await get(kind,b);
-      if(kind==='lsg'){t=at(L,lc,lv);hd=` data-hd="lsg:${b} ${lc}:${lv}"`;if(lc!==c||lv!==n)ou=`${lc}:${lv}`}
-      else{t=at(L,c,n);hd=` data-hd="${kind}:${b} ${c}:${n}"`;if(Array.isArray(t))[t,ou]=t}
+      if(kind==='darby')t=plainV(at(L.t,c,n)||'');
+      else if(kind==='lsg'){t=at(L,lc,lv);if(lc!==c||lv!==n)ou=`${lc}:${lv}`}
+      else{t=at(L,c,n);if(Array.isArray(t))[t,ou]=t}
       if(!t)t=null;
     }catch(e){rate++;t=undefined}
     const vide=t===undefined?'Version non enregistrée. Connectez-vous à internet pour la lire.':kind==='ost'&&b==='PSA'&&n===1?'Titre du psaume absent de cette édition.':'Verset réuni au verset voisin dans cette version.';
     return `<div class="cmp"><small>${nom}${t&&ou?` <i>(${esc(ou)} dans cette version)</i>`:''}</small>${t?`<p${hd}>${esc(t)}</p>`:`<p class="no">${vide}</p>`}</div>`};
-  const h=(await Promise.all([['Segond 1910','lsg'],['Ostervald','ost'],['Martin 1744','mar']].map(x=>un(...x)))).join('');
+  const h=(await Promise.all(VERS.filter(x=>x[0]!==main._ver).map(([k,nom])=>un(nom,k)))).join('');
   if(rate)delete box.dataset.ok; // on réessaiera à la prochaine ouverture
   box.innerHTML=h;
 }
@@ -988,7 +1022,7 @@ async function openMenu(w){
     exCount()}
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div id="disp">${dispBox()}</div>
-    <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
+    <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Version du texte</div><div class="row"><select data-ver aria-label="Version du texte">${verOpts()}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
     <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline7',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div><div class="row"><button class="tb" data-dlx>Télécharger aussi le lexique (11 Mo)</button></div><div class="info" id="lexInfo">${store.get('lexOff',false)?'Le lexique est enregistré sur cet appareil.':'Sans téléchargement, le lexique s’ouvre avec internet.'}</div><div class="row"><button class="tb" data-dlc>Télécharger aussi les commentaires (23 Mo)</button></div><div class="info" id="comInfo">${store.get('comOff'+COMN(),false)?'Les commentaires sont enregistrés sur cet appareil.':'Sans téléchargement, les commentaires s’ouvrent avec internet.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
     B2.innerHTML=back+`<div class="bak" id="bakInfo">${bakInfo()}</div>
@@ -1002,7 +1036,7 @@ async function openMenu(w){
   if(w==='sermon'||w.startsWith('sermon:'))sermonPage(back,w.slice(7));
   if(w==='about'){$('#menuT').textContent='À propos';
     B2.innerHTML=back+`<div class="about"><p><b>Bible du Dr Arkad.</b></p><ul>
-    <li><b>Texte</b> : traduction J.N. Darby (1885), domaine public.</li>
+    <li><b>Texte</b> : traduction J.N. Darby (1885), domaine public. Au choix aussi : Segond 1910, Ostervald et Martin 1744, domaine public.</li>
     <li><b>Titres des sections, références des sections et des versets (onglet or « Segond 1910 »)</b> : Bible Segond 1910 à parallèles, domaine public, reproduites telles quelles.</li><li><b>Onglet bleu « TSK »</b> : Treasury of Scripture Knowledge (1830, domaine public), environ 430 000 renvois, via OpenBible.info (licence CC BY). Toutes les références sont données, sauf celles que la communauté a rejetées. Classées de Genèse à Apocalypse.</li>
     <li><b>Texte des références</b> : Segond 1910, pour correspondre exactement à sa numérotation. Là où Darby et Segond numérotent autrement (Joël, Malachie, Job, Daniel…), l’application fait la correspondance quand vous allez au passage.</li>
     <li><b>Hébreu et grec</b> : texte original et lexique de STEPBible.org, Tyndale House (licence CC BY 4.0). Le lien avec les mots de Darby est calculé automatiquement et peut contenir des erreurs.</li>
@@ -1203,7 +1237,7 @@ function showBan(n){
   const go=(v,t)=>v?`<button data-ban="${v}">${t}</button>`:'<button disabled>'+t+'</button>';
   $('#comT').textContent=label(pos.b,c,n);
   const V=document.querySelector(`#v${n} .t`);
-  $('#comB').innerHTML=`<p class="cverse" data-hd="ver:${pos.b} ${c}:${n}">${V?V.innerHTML:''}</p><div data-hd="neu:${pos.b} ${c}:${n}">${comBlocks(main._N[`${c}:${n}`])}</div>`
+  $('#comB').innerHTML=`<p class="cverse" data-hd="${verHd(main._ver,pos.b,c,n)}">${V?V.innerHTML:''}</p><div data-hd="neu:${pos.b} ${c}:${n}">${comBlocks(main._N[`${c}:${n}`])}</div>`
     +`<div class="nav">${go(ks[i-1],ks[i-1]?'‹ Verset '+ks[i-1]:'‹')}${go(ks[i+1],ks[i+1]?'Verset '+ks[i+1]+' ›':'›')}</div>`
     +'<p class="src">Bible annotée de Neuchâtel (sous la direction de Frédéric Godet). Texte numérisé : levangile.com.</p>';
   $('#comB').scrollTop=0;
@@ -1386,9 +1420,9 @@ const shortName=b=>SH[B.indexOf(book(b))]||book(b).a;
 const ranges=ns=>{ns=[...ns].sort((a,b)=>a-b);const r=[];for(const n of ns){const l=r[r.length-1];if(l&&n===l[1]+1)l[1]=n;else r.push([n,n])}return r.map(([a,z])=>a===z?a:a+'-'+z).join(', ')};
 const plainV=t=>t.replace(/[\[\]✶]/g,'');
 async function shareVerses(ns){
-  const D=await get('darby',pos.b);ns=[...ns].sort((a,b)=>a-b);
-  const head=`${shortName(pos.b)} ${pos.c}:${ranges(ns)}`;
-  const body=ns.map(n=>(ns.length>1?n+' ':'')+plainV(D.t[pos.c-1][n-1])).join('\n');
+  const X=await lecture(pos.b,pos.c);ns=[...ns].sort((a,b)=>a-b);
+  const head=`${shortName(pos.b)} ${pos.c}:${ranges(ns)}${X.V==='darby'?'':` (${verName(X.V)})`}`;
+  const body=ns.map(n=>(ns.length>1?n+' ':'')+plainV(X.t[n-1]||'')).join('\n');
   const text=`*${head}*\n${body}\n\n— Bible du Dr Arkad`;
   if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text);toast('Copié : collez-le dans WhatsApp')}catch(e){toast('Partage impossible sur cet appareil')}
@@ -1401,7 +1435,7 @@ function toggleSel(n){if(SEL.has(n))SEL.delete(n);else SEL.add(n);document.getEl
   if(!SEL.size){endSel();return}
   $('#selRef').textContent=`${shortName(pos.b)} ${pos.c}:${ranges(SEL)}`;$('#selN').textContent=`${SEL.size} verset${SEL.size>1?'s':''}`}
 $('#sShare').onclick=()=>{shareVerses(SEL);};
-$('#sCopy').onclick=async()=>{const D=await get('darby',pos.b),ns=[...SEL].sort((a,b)=>a-b);const text=`${shortName(pos.b)} ${pos.c}:${ranges(ns)}\n`+ns.map(n=>(ns.length>1?n+' ':'')+plainV(D.t[pos.c-1][n-1])).join('\n');try{await navigator.clipboard.writeText(text);toast('Versets copiés')}catch(e){toast('Copie impossible')}};
+$('#sCopy').onclick=async()=>{const X=await lecture(pos.b,pos.c),ns=[...SEL].sort((a,b)=>a-b);const text=`${shortName(pos.b)} ${pos.c}:${ranges(ns)}${X.V==='darby'?'':` (${verName(X.V)})`}\n`+ns.map(n=>(ns.length>1?n+' ':'')+plainV(X.t[n-1]||'')).join('\n');try{await navigator.clipboard.writeText(text);toast('Versets copiés')}catch(e){toast('Copie impossible')}};
 $('#sMark').onclick=()=>{SEL.forEach(n=>{const k=key(pos.b,pos.c,n);marks[k]='jaune';const el=document.getElementById('v'+n);if(el)el.dataset.mk='jaune'});saveAll();toast('Versets surlignés');endSel()};
 $('#sCancel').onclick=endSel;
 // appui long sur un verset = début de sélection
@@ -1438,8 +1472,8 @@ function voicesReady(){return ttsVoices().length?Promise.resolve():new Promise(o
 // Toutes les voix coupent mieux les longs versets si on les découpe à la ponctuation.
 function ttsParts(s){const out=[];let cur='';for(const w of s.match(/[^.!?;:]+[.!?;:]*\s*/g)||[s]){if(cur&&(cur+w).length>180){out.push(cur);cur=''}cur+=w}if(cur.trim())out.push(cur);return out}
 async function keepAwake(){if(wake&&!wake.released)return;try{const w=await navigator.wakeLock?.request('screen');if(!w)return;if(AUD)wake=w;else w.release()}catch(e){}}
-async function audioQueue(){const D=await get('darby',pos.b),R=main._R,q=[];
-  D.t[pos.c-1].forEach((t,i)=>{const n=i+1;R.m.forEach(m=>{if(m[0]==='s'&&m[2]===pos.c&&m[3]===n)q.push({n,s:m[1]})});q.push({n,v:n,s:plainV(t)})});
+async function audioQueue(){const X=await lecture(pos.b,pos.c),R=main._R,q=[];
+  X.t.forEach((t,i)=>{const n=i+1;R.m.forEach(m=>{if(m[0]==='s'&&m[2]===pos.c&&m[3]===n)q.push({n,s:m[1]})});if(t!==null)q.push({n,v:n,s:plainV(t)})});
   return q}
 function ttsHush(){ttsGen++;clearTimeout(ttsTimer);try{TTS.cancel()}catch(e){}}
 async function audioStart(fromV,auto){
@@ -1972,7 +2006,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')pickClose()});addEventListene
 
 /* ---------- démarrage ---------- */
 addEventListener('unhandledrejection',e=>{if(main.textContent.trim()==='Chargement…'){main.innerHTML='<p class="load">Un problème est survenu à l’affichage. <button class="tb" onclick="location.reload()">Recharger</button></p>'}});
-applyCfg();
+applyCfg();$('#verSel').innerHTML=verOpts();pickAll();
 fetch('data/books.json').then(r=>r.json()).then(d=>{B=d.books;MAPS=d.maps;BUNDLES=d.bundles;if(!book(pos.b))pos={b:'GEN',c:1};{const p=store.get('posv',{}),v=p.b===pos.b&&p.c===pos.c&&p.v>1?p.v:0;perLoad();render(pos.b,pos.c,v?{v}:{});if(v)toast(`Reprise au verset ${v}`)}setTimeout(()=>offline(false),800);syncBar();syncLink();syncSoon(2500)})
 .catch(()=>{main.innerHTML='<p class="load">Impossible de charger la Bible. Ouvrez l’application une première fois avec internet.</p>'});
 if('serviceWorker' in navigator){
