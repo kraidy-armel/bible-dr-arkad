@@ -288,6 +288,10 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 body.has-bar main{padding-bottom:120px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;font:14px Inter,sans-serif;padding:10px 16px;border-radius:20px;z-index:60;display:none}
 .toast.on{display:block}
+#pv{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;flex-direction:column}#pv[hidden]{display:none}
+.pvh{display:flex;align-items:center;gap:8px;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) var(--px) 8px;border-bottom:1px solid var(--line);font-family:Inter,system-ui,sans-serif}.pvh b{flex:1;font-size:16px}.pvh .btn{width:auto;min-height:40px;padding:0 16px;margin:0}
+.pvb{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 8px 40px}
+.pvp{background:#fff;color:#000;max-width:760px;margin:0 auto;padding:22px 18px;border-radius:4px;box-shadow:0 4px 24px rgba(0,0,0,.3);font:15px/1.5 var(--serif)}.pvp h1{font-size:24px;margin:0;line-height:1.2}.pvp h2{font-size:19px;margin:20px 0 6px}.pvp h3{font-size:15px;margin:14px 0 3px;color:#7a5a17}.pvp h4{font-size:15px;margin:12px 0 3px}.pvp p{margin:0 0 6px}.pvp .x-v{font-style:italic;padding-left:18px}.pvp .x-lab{font-weight:700;font-size:12.5px;color:#555;margin:8px 0 1px}.pvp .x-o{font-size:14px;text-align:justify}.pvp .x-sub,.pvp .x-t,.pvp .x-x{color:#555;font-size:12.5px}
 #print{display:none}.fsz{display:flex;align-items:center;gap:8px;min-height:64px}.fsz button{flex:none;width:56px;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 18px var(--serif)}.fsz button:disabled{opacity:.35}.fsz span{flex:1;text-align:center;font:var(--fs)/1.2 var(--serif);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .wdv{font:var(--fs)/1.75 var(--serif);margin:0 0 8px}.wd{border:0;background:none;font:inherit;color:inherit;padding:0;border-bottom:2px solid color-mix(in srgb,var(--gold) 60%,transparent);line-height:1.4}
 .wl{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:6px 2px}.wl b{flex:none;width:42%;font:400 22px/1.3 "Times New Roman","Noto Serif Hebrew","Noto Serif",serif;text-align:left}.wl span{flex:1;font-size:14px;color:var(--soft)}.wl em{display:block;font-style:normal;color:var(--ink);font-weight:600}
@@ -377,6 +381,7 @@ select.psel{display:none}.sel{display:flex;align-items:center;gap:10px;width:100
   <div class="sb" id="comB"></div>
 </section>
 <div id="print"></div>
+<div id="pv" hidden role="dialog" aria-label="Aperçu du document"><div class="pvh"><b>Aperçu</b><button class="btn" data-pvx="word">Word</button><button class="btn alt" data-pvx="pdf">PDF</button><button class="ib" data-pvx="0" aria-label="Fermer l’aperçu">✕</button></div><div class="pvb"><div class="pvp" id="pvP"></div></div></div>
 <div class="toast" id="toast"></div>
 <div id="hlBar" role="toolbar" aria-label="Marquer ce passage"></div>
 <div class="bar" id="selBar" role="region" aria-label="Sélection"><div class="in"><div class="t"><b id="selRef"></b><span id="selN"></span></div><button class="pri" id="sShare">Partager</button><button id="sCopy">Copier</button><button id="sMark">Surligner</button><button id="sCancel" aria-label="Annuler la sélection">✕</button></div></div>
@@ -404,6 +409,7 @@ async function get(kind,code){
     try{const r2=await fetch(`data/${kind}/${code}.json?v=${Date.now()}`,{cache:'reload'});const d2=await r2.json();if(!Array.isArray(d2)){d=d2;const c=await caches.open('bda-data-v7');c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d2),{headers:{'Content-Type':'application/json'}}))}}catch(e){}
     if(Array.isArray(d))d={t:d,p:[]};
   }
+  if(kind==='ost'&&code==='2KI'){const j=JSON.stringify(d);if(j.includes('br wp=')){d=JSON.parse(j.replace(/\s*‘br wp=\\"[^"\\]*\\"’/g,''));caches.open('bda-data-v7').then(c=>c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}} // balise restée dans l'ancienne copie (2 R. 15:38, 19:37…)
   return cache[k]=d;
 }
 const l2d=(code,c,v)=>{const m=MAPS[code],k=`${c}:${v}`,x=m&&m.l2d[k];return x?x.split(':').map(Number):[c,v]};
@@ -718,6 +724,11 @@ $('#app').addEventListener('click',e=>{const c=e.target.closest('[data-vth]');if
 addEventListener('load',()=>setTimeout(async()=>{let n=0;for(const k of Object.keys(notes))if(/^Thèmes : /.test(notes[k])){
   let x='';try{x=await thText(k)}catch(e){return}if(x&&notes[k]===x){delete notes[k];if(marks[k])themes[k]=[...new Set([...(themes[k]||[]),...await thList(k)])].sort(byFr);kwShow(k);n++}}
   if(n)saveAll()},1500));
+// les anciens « Mots clés : … » (d'avant le catalogue des thèmes) quittent les notes, s'ils sont restés tels quels (12-12-2026)
+addEventListener('load',()=>setTimeout(async()=>{let n=0;for(const k of Object.keys(notes)){const x=notes[k];if(!/^Mots clés : /.test(x)||/\n/.test(x))continue;
+  let t='';try{t=plain(plainV(await verseText(k)))}catch(e){continue}if(!t)continue;
+  if(x.slice(12).split(' · ').every(w=>w.trim()&&t.includes(plain(w.trim())))){delete notes[k];kwShow(k);n++}}
+  if(n)saveAll()},2500));
 async function kwText(k){
   const m=k.match(/^(\S+) (\d+):(\d+)$/),[W,D]=await Promise.all([kwLoad(),get('darby',m[1])]),
    w=W[m[1]]?.[m[2]-1]?.[m[3]-1],t=D.t[m[2]-1]?.[m[3]-1];if(!w||!t)return '';
@@ -727,11 +738,11 @@ async function kwText(k){
 async function kwFill(ks,say){
   let n=0,ko=false;
   for(const k of ks){
-    let L=[],x='';try{L=await thList(k);if(!L.length)x=await kwText(k)}catch(e){ko=true;break}
+    let L=[];try{L=await thList(k)}catch(e){ko=true;break}
     if(!marks[k])continue;
     if(L.length){themes[k]=[...new Set([...(themes[k]||[]),...L])].sort(byFr);kwShow(k);n++}
-    else if(x&&!notes[k]&&!(DICT&&DICT.k===k)){notes[k]=x;kwShow(k);n++}}
-  if(n){saveAll();if(say)toast(themes[ks[0]]&&!/^Mots clés/.test(notes[ks[0]]||'')?'Thèmes ajoutés : touchez « Note » pour les voir':'Mots clés ajoutés à la note')}
+  }
+  if(n){saveAll();if(say)toast('Thèmes ajoutés : touchez « Note » pour les voir')}
   else if(ko)toast('Thèmes non enregistrés : connectez-vous une fois à internet',3500);
 }
 async function kwDrop(k){
@@ -1211,14 +1222,15 @@ async function exportNotes(kind){
   const name='notes-'+plain(title.replace('Mes notes : ','')).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   outDoc(kind,L,name);
 }
+const docHtml=L=>{const tag={title:'h1',h:'h2',r:'h3',c:'h3',q:'h4'};return L.map(([s,t])=>`<${tag[s]||'p'} class="x-${s}">${esc(t)}</${tag[s]||'p'}>`).join('')};
 function outDoc(kind,L,name){
   if(kind==='word'){download(new File([docx(L)],name+'.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));toast('Fichier Word enregistré dans vos téléchargements',3000);return}
-  const tag={title:'h1',h:'h2',r:'h3',c:'h3',q:'h4'};
-  $('#print').innerHTML=L.map(([s,t])=>`<${tag[s]||'p'} class="x-${s}">${esc(t)}</${tag[s]||'p'}>`).join('');
+  $('#print').innerHTML=docHtml(L);
   const dt=document.title;document.title=name;addEventListener('afterprint',()=>{document.title=dt},{once:true});
   setTimeout(()=>{try{print()}catch(e){toast('Impression impossible : utilisez Word')}},50);
 }
 /* ---------- préparer une prédication ---------- */
+$('#pv').addEventListener('click',e=>{const b=e.target.closest('[data-pvx]');if(!b)return;const p=$('#pv'),k=b.dataset.pvx;p.hidden=true;document.body.style.overflow='';if(k!=='0')outDoc(k,...p._d)});
 // g:P = un axe de la grille, h:Grâce = un thème
 const SEOPT=[['n','Mes notes'],['s','Sujet du chapitre (Ostervald)'],['o','Orientation (Ostervald)'],['r','Références Segond 1910'],['t','Références TSK']];
 const seOpt=()=>cfg.ser||{n:1,s:1,o:1,r:1};
@@ -1231,7 +1243,7 @@ function sermonPage(back,sel){
    <div class="sec">Axe ou thème</div><select id="seSel" class="exs" aria-label="Axe ou thème">${ax.length?`<optgroup label="Ma grille">${ax.map(([g])=>op('g:'+g)).join('')}</optgroup>`:''}${ts.length?`<optgroup label="Mes thèmes">${ts.map(t=>op('h:'+t)).join('')}</optgroup>`:''}</select>
    <div class="sec">Titre de la prédication</div><input class="sin" id="seTitle" maxlength="120" autocomplete="off" placeholder="Facultatif">
    <div class="sec">À mettre dans le document</div><div class="ths"><button class="thb" aria-pressed="true" disabled>Versets</button>${SEOPT.map(([k,n])=>`<button class="thb" data-ser="${k}" aria-pressed="${!!o[k]}">${n}</button>`).join('')}</div>
-   <div class="stack" style="margin-top:18px"><button class="btn" data-se="word">Word</button><button class="btn alt" data-se="pdf">PDF</button></div><p class="info">Pour le PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.</p><div class="sec">Versets rassemblés</div><div id="seL"></div>`
+   <div class="stack" style="margin-top:18px"><button class="btn" data-se="pv">Aperçu</button><button class="btn alt" data-se="word">Word</button><button class="btn alt" data-se="pdf">PDF</button></div><p class="info">Pour le PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.</p><div class="sec">Versets rassemblés</div><div id="seL"></div>`
    :'<div class="info">Rien à rassembler pour l’instant. Touchez un verset, puis « Classer », et choisissez un axe de votre grille ou un thème. Vos versets classés se retrouveront ici.</div>');
   seDraw()}
 async function seDraw(){const e=$('#seSel');if(!e)return;const v=e.value,h=await listKeys(seKeys(v),noteLine),l=$('#seL');if(l&&$('#seSel').value===v)l.innerHTML=h}
@@ -1261,7 +1273,9 @@ async function sermon(kind,btn){
     }
     end();
     if(miss)toast('Certains textes ne sont pas enregistrés sur cet appareil : connectez-vous et recommencez',4500);
-    outDoc(kind,L,'predication-'+plain(ti||nm).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))
+    const name='predication-'+plain(ti||nm).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    if(kind==='pv'){const p=$('#pv');$('#pvP').innerHTML=docHtml(L);p._d=[L,name];p.hidden=false;p.querySelector('.pvb').scrollTop=0;document.body.style.overflow='hidden';return}
+    outDoc(kind,L,name)
   }finally{btn.disabled=false}}
 // Fabrique un vrai fichier Word (.docx = zip de fichiers XML, ici sans compression).
 function docx(L){

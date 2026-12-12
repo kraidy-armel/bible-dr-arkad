@@ -14,6 +14,7 @@ sys.path.insert(0, H)
 from vmap import CODES  # ordre canonique des 66 livres (codes USFM)
 
 def clean(s):
+    s = re.sub(r"\s*[<'‘]br\b[^>'’]*[>'’]", '', s)  # balise de saut de ligne restée dans l'USFM (2 R.)
     s = re.sub(r'\\f .*?\\f\*', '', s)
     s = re.sub(r'\\x .*?\\x\*', '', s)
     s = re.sub(r'\\w ([^|\\]*)\|[^\\]*\\w\*', r'\1', s)
