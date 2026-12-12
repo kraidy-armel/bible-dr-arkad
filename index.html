@@ -314,7 +314,7 @@ body.has-bar main{padding-bottom:120px}
 .vs{padding:16px 18px 18px;min-height:150px}.vpe{margin:0;color:var(--soft)}
 .vp .refs{gap:6px 18px}
 .vp textarea{display:block;min-height:120px;border-radius:14px;padding:12px 14px;font-size:16px}.vp .dict{margin-top:12px}
-.vp .thl{margin:0 0 8px}.vp .thbox{margin-top:18px}.vp .thl{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:10px}.vp .thl i{font-style:normal;font-weight:400;font-size:12.5px;color:var(--soft);margin-left:6px}.vp .thbox{border-top:1px solid var(--line);padding-top:16px}.vp [data-vs=class]>.thbox:first-child{border-top:0;margin-top:0;padding-top:2px}.vpg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.vp .vpg .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;border-radius:14px;font-size:12px;font-weight:600;padding:4px 0;color:var(--soft)}.vpg .tb b{font:700 21px/1 var(--serif);color:var(--gold)}.vp .vpg .tb[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#1c1503)}.vpg .tb[aria-pressed=true] b{color:inherit}
+.vp .thl{margin:0 0 8px}.vp .thbox{margin-top:18px}.vp .thl{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:10px}.vp .thl i{font-style:normal;font-weight:400;font-size:12.5px;color:var(--soft);margin-left:6px}.vp .thbox{border-top:1px solid var(--line);padding-top:16px}.vpg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.vp .vpg .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;border-radius:14px;font-size:12px;font-weight:600;padding:4px 0;color:var(--soft)}.vpg .tb b{font:700 21px/1 var(--serif);color:var(--gold)}.vp .vpg .tb[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#1c1503)}.vpg .tb[aria-pressed=true] b{color:inherit}
 .vp .wdv{margin-top:-4px}
 .vpn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:0;border-top:1px solid var(--line);background:none;padding:0 18px;font:600 15px Inter,system-ui,sans-serif;color:var(--gold);text-align:left}.vpn i{font-style:normal;font-size:20px}
 .vp .acts{margin:0;gap:0;border-top:1px solid var(--line)}.vp .pa{flex-direction:row;justify-content:center;gap:7px;min-height:52px;border-radius:0;font-size:13.5px;font-weight:600}.vp .pa+.pa{border-left:1px solid var(--line)}.vp .pa svg{width:18px;height:18px}
@@ -526,7 +526,7 @@ async function render(b,c,opts={}){
     const n=i+1;
     {const ta=TA[`${c}:${n}`];if(ta&&!R.m.some(m=>m[0]==='s'&&m[2]===c&&m[3]===n))h+=`<h3 class="tadd" title="Titre ajouté (pas dans le Segond)">${esc(ta)}</h3>`}
     R.m.forEach((m,mi)=>{if(m[2]===c&&m[3]===n){h+=m[0]==='s'?`<h2>${esc(m[1])}</h2>`:rLine(m[1],mi,m[4])}});
-    const k=key(b,c,n),has=!!R.r[`${c}:${n}`],tg=null,mk=marks[k]===true?'jaune':marks[k];
+    const k=key(b,c,n),has=!!R.r[`${c}:${n}`],tg=tags[k],mk=marks[k]===true?'jaune':marks[k];
     let ls='';if(L){const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)ls=`<span class="ls">${esc(lt)}</span>`}
     h+=`<div class="para"><span class="v${has?' has':''}" ${mk?`data-mk="${mk}"`:''} role="button" tabindex="0" id="v${n}" data-v="${n}"><sup>${n}</sup>${tg?`<span class="tag" title="${esc(GRID.find(g=>g[0]===tg)[1])}">${tg==='O'?'Œ':tg}</span>`:''}${t===null?'<span class="t nov">Pas de texte séparé pour ce verset dans cette version.</span>':`<span class="t">${fmt(t)}</span>`}${notes[k]?'<span class="ni" aria-label="note">✎</span>':''}${VOX[k]?voxIcon:''}${ls}</span> <span class="panelhost" id="p${n}"></span></div>`+rpi(n);
   });
@@ -600,7 +600,7 @@ async function togglePanel(n){
   <section class="vs" data-vs="words"></section>
   <section class="vs" data-vs="comp"></section>
   <section class="vs" data-vs="note"><div class="vth" data-vthb>${vthHtml(k)}</div><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><button class="mic" data-corr><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 4.5 4.5L20 6"/></svg><span>Corriger</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="cor" data-cor aria-live="polite"></div><div class="vox" data-vox>${voxHtml(k)}</div></section>
-  <section class="vs" data-vs="class"><div class="thbox">${thBox(k)}</div></section>
+  <section class="vs" data-vs="class"><div class="thl">Ma grille <i>un seul axe par verset</i></div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}"><b aria-hidden="true">${g==='O'?'Œ':g}</b>${nm}</button>`).join('')}</div><div class="thbox">${thBox(k)}</div></section>
   <div data-bann="${n}">${banBtn(c,n)}</div>
   <div class="acts">${act('listen','Écouter')}${act('share','Partager')}${act('select','Plusieurs')}</div>
   </div>`;
@@ -635,7 +635,7 @@ async function showComp(box,b,c,n){
   box.innerHTML=h;
 }
 // point doré sur les onglets qui contiennent déjà quelque chose de personnel
-function vpDots(box){const k=box.dataset.k,on={refs:mineOf(k).length>0,note:!!(notes[k]||VOX[k]),class:!!themes[k]};box.querySelectorAll('.vt').forEach(x=>x.classList.toggle('has',!!on[x.dataset.vt]))}
+function vpDots(box){const k=box.dataset.k,on={refs:mineOf(k).length>0,note:!!(notes[k]||VOX[k]),class:!!(tags[k]||themes[k])};box.querySelectorAll('.vt').forEach(x=>x.classList.toggle('has',!!on[x.dataset.vt]))}
 $('#app').addEventListener('click',e=>{
   const t=e.target.closest('.vt');if(t){if(t.dataset.vt!=='note')micStop();vpTab(t.closest('[data-k]'),t.dataset.vt);return}
   if(e.target.closest('[data-vpx]')&&open)togglePanel(open);
@@ -646,7 +646,7 @@ const WIDE=matchMedia('(min-width:1000px),(min-width:780px) and (min-aspect-rati
 // à droite du texte : le sujet du chapitre (Ostervald), tant qu'aucun verset n'est ouvert
 function sideEmpty(){
   const s=$('#side');delete s.dataset.k;s.scrollTop=0;
-  s.innerHTML=(main._suj||'')+'<div class="side-empty">Touchez un verset : ses références, l’hébreu ou le grec, votre note et vos thèmes s’ouvrent ici.</div>';
+  s.innerHTML=(main._suj||'')+'<div class="side-empty">Touchez un verset : ses références, l’hébreu ou le grec, votre note et votre grille s’ouvrent ici.</div>';
   s.querySelectorAll('[data-intro]').forEach(x=>x.onclick=()=>showIntro(pos.b));
 }
 // l'écran tourne : la fenêtre du verset ouvert change de place sans rien perdre de ce qui y est écrit
@@ -974,19 +974,20 @@ function themesToGrid(){let ch=false;
     if(x.length<themes[k].length){ch=true;if(x.length)themes[k]=x;else delete themes[k]}
   }
   if(ch)saveAll()}
-// themesToGrid() : plus appelé depuis le retrait de la grille (12-12-2026)
+themesToGrid();
 const byFr=(a,b)=>a.localeCompare(b,'fr');
 function allThemes(used){const s=new Set(Object.values(themes).flat());if(!used)THEMES0.forEach(t=>s.add(t));return [...s].sort(byFr)}
 // Classer : les thèmes du verset en pastilles, puis une case qui cherche dans tous vos thèmes (liste déroulante) ou en crée un
 const thBox=k=>`<div class="thl">Thèmes <i>autant que vous voulez</i></div><div class="ths">${(themes[k]||[]).map(t=>`<button class="thb" data-th="${esc(t)}" aria-pressed="true" aria-label="Retirer ${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="thdd"><input data-thin maxlength="60" placeholder="Chercher ou ajouter un thème" aria-label="Chercher ou ajouter un thème" enterkeyhint="done" autocomplete="off"><div class="thlist" role="listbox" hidden></div></div>`;
 function setTheme(k,t,on){const s=new Set(themes[k]||[]);on?s.add(t):s.delete(t);if(s.size)themes[k]=[...s].sort(byFr);else delete themes[k];saveAll();const v=dictPanel(k)?.querySelector('[data-vthb]');if(v)v.innerHTML=vthHtml(k)}
 function thOpts(box){const i=box.querySelector('[data-thin]'),L=box.querySelector('.thlist'),k=box.closest('[data-k]').dataset.k,v=i.value.trim().replace(/\s+/g,' '),q=plain(v),mine=themes[k]||[];
-  const all=allThemes(),hit=all.filter(t=>!q||plain(t).includes(q)).sort((a,b)=>q?(plain(b).startsWith(q)-plain(a).startsWith(q))||byFr(a,b):byFr(a,b));
+  const all=allThemes().filter(t=>!AXES[t]),hit=all.filter(t=>!q||plain(t).includes(q)).sort((a,b)=>q?(plain(b).startsWith(q)-plain(a).startsWith(q))||byFr(a,b):byFr(a,b));
   const add=v&&!all.some(t=>plain(t)===q)?`<button class="tho add" data-thok>+ Ajouter « ${esc(v)} »</button>`:'';
   L.innerHTML=add+hit.map(t=>`<button class="tho" role="option" data-th="${esc(t)}" aria-selected="${mine.includes(t)}">${esc(t)}</button>`).join('')+(!add&&!hit.length?'<p class="tho none">Aucun thème</p>':'');
   L.hidden=false}
 function thRedraw(box,k,keep){box.innerHTML=thBox(k);if(keep){const i=box.querySelector('[data-thin]');i.focus();thOpts(box)}}
 function addTheme(box){const i=box.querySelector('[data-thin]'),k=box.closest('[data-k]').dataset.k,v=i.value.trim().replace(/\s+/g,' ');if(!v)return;
+  const ax=Object.keys(AXES).find(a=>plain(a)===plain(v));if(ax){toast(`« ${ax} » se trouve déjà dans votre grille, au-dessus`,3500);return}
   setTheme(k,allThemes().find(t=>plain(t)===plain(v))||v,true);thRedraw(box,k)}
 $('#app').addEventListener('click',e=>{
   if(!e.target.closest('.thdd'))document.querySelectorAll('.thlist:not([hidden])').forEach(l=>l.hidden=true);
@@ -1000,7 +1001,7 @@ $('#app').addEventListener('input',e=>{const i=e.target.closest('[data-thin]');i
 $('#app').addEventListener('keydown',e=>{const i=e.target.closest('[data-thin]');if(!i)return;
   if(e.key==='Escape'){i.value='';i.closest('.thbox').querySelector('.thlist').hidden=true;i.blur();return}
   if(e.key!=='Enter')return;e.preventDefault();const box=i.closest('.thbox'),k=box.closest('[data-k]').dataset.k,q=plain(i.value.trim());if(!q)return;
-  const ex=allThemes().find(t=>plain(t)===q);if(ex){setTheme(k,ex,true);thRedraw(box,k)}else addTheme(box)});
+  const ex=allThemes().find(t=>plain(t)===q);if(ex&&!AXES[ex]){setTheme(k,ex,true);thRedraw(box,k)}else addTheme(box)});
 
 /* ---------- feuilles ---------- */
 function sheet(id){closeSheets();$(id).classList.add('on');history.pushState({sheet:id},'')}
@@ -1047,7 +1048,7 @@ $('#where').onclick=()=>{partF='';showBooks()};
 let SM='b',sGen=0; // b : dans la Bible, n : dans mes notes
 $('#bSearch').onclick=()=>{sheet('#shSearch');if(SM==='n'&&$('#sIn').value.trim())noteSearch();setTimeout(()=>$('#sIn').focus(),50)};
 function setSM(m){SM=m;sGen++;document.querySelectorAll('#sTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sm===m));
-  $('#sIn').placeholder=m==='n'?'Mot, thème ou livre':'Mot, expression ou référence (Jn 3:16)';$('#sIn').focus();
+  $('#sIn').placeholder=m==='n'?'Mot, thème, axe ou livre':'Mot, expression ou référence (Jn 3:16)';$('#sIn').focus();
   if(m==='n')noteSearch();else $('#sOut').innerHTML='<div class="info">Touchez Entrée pour chercher dans la Bible. La recherche ignore les accents et les majuscules.</div>'}
 $('#sTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(b&&b.dataset.sm!==SM)setSM(b.dataset.sm)});
 const sBooks=()=>{const sc=$('#sScope').value;return sc==='ot'?B.slice(0,39):sc==='nt'?B.slice(39):sc==='book'?[book(pos.b)]:PERIODS.some(P=>P.k===sc)?B.filter((_,i)=>perOf(i).k===sc):B};
@@ -1057,8 +1058,8 @@ function hiliter(words){const rx=new RegExp('('+words.map(w=>w.replace(/[.*+?^${
 async function noteSearch(){
   const my=++sGen,out=$('#sOut'),words=plain($('#sIn').value.trim()).split(/\s+/).filter(Boolean),ok=new Set(sBooks().map(b=>b.c)),
    ks=[...new Set([...Object.keys(notes),...Object.keys(themes),...Object.keys(tags)])].filter(k=>ok.has(k.split(' ')[0])).sort((a,b)=>kOrder(a)-kOrder(b));
-  if(!words.length){out.innerHTML=`<div class="info">${ks.length?'Tapez un mot : la Bible cherche dans vos notes et vos thèmes.':'Vous n’avez encore ni note ni verset classé ici.'}</div>`;return}
-  const ax=k=>'',
+  if(!words.length){out.innerHTML=`<div class="info">${ks.length?'Tapez un mot : la Bible cherche dans vos notes, vos thèmes et les axes de votre grille.':'Vous n’avez encore ni note ni verset classé ici.'}</div>`;return}
+  const ax=k=>tags[k]?GRID.find(g=>g[0]===tags[k])[1]:'',
    res=ks.filter(k=>{const m=k.split(' '),p=plain([notes[k]||'',...(themes[k]||[]),ax(k),book(m[0]).n,kLabel(k)].join(' '));return words.every(w=>p.includes(w))}),hl=hiliter(words);
   const rows=await Promise.all(res.slice(0,300).map(async k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return `<button class="res" data-r="${m[1]},${m[2]},${m[3]}"><b>${esc(kLabel(k))}${ax(k)?' · '+hl(ax(k)):''}</b><span>${esc(plainV(await verseText(k)))}</span>${notes[k]||themes[k]?`<span class="nl">${notes[k]?'✎ '+hl(notes[k]):''}${themes[k]?`<i>${hl(themes[k].join(' · '))}</i>`:''}</span>`:''}</button>`}));
   if(my!==sGen)return;
@@ -1136,7 +1137,7 @@ async function readBackup(t){
 const okPlan=(k,v)=>{if(k==='_')return !!v&&typeof v==='object';const m=k.match(/^(\S+) (\d+)(?::\d+)?$/);return !!m&&!!book(m[1])&&+m[2]<=book(m[1]).ch&&v>0};
 function menuHome(){
   $('#menuT').textContent='Menu';
-  $('#menuB').innerHTML=`<button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="plan">Plan de lecture${plan._?`<span class="cnt">${planPct()}</span>`:''}</button><button class="mi" data-m="sermon">Préparer une prédication</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="sync">Synchroniser mes appareils${SYNC?`<span class="cnt">${SYNC.err?'à vérifier':'activé'}</span>`:''}</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
+  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="plan">Plan de lecture${plan._?`<span class="cnt">${planPct()}</span>`:''}</button><button class="mi" data-m="sermon">Préparer une prédication</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="sync">Synchroniser mes appareils${SYNC?`<span class="cnt">${SYNC.err?'à vérifier':'activé'}</span>`:''}</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
 }
 $('#bMenu').onclick=()=>{menuHome();sheet('#shMenu')};
 async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D.t[m[2]-1][m[3]-1]}catch(e){return ''}}
@@ -2076,7 +2077,7 @@ async function syncNow(man){
 }
 // remet à jour le chapitre affiché, sans déplacer la lecture
 function syncView(){
-  main.querySelectorAll('.v[data-v]').forEach(v=>{const k=key(pos.b,pos.c,v.dataset.v),mk=marks[k]===true?'jaune':marks[k],tg=null;
+  main.querySelectorAll('.v[data-v]').forEach(v=>{const k=key(pos.b,pos.c,v.dataset.v),mk=marks[k]===true?'jaune':marks[k],tg=tags[k];
     if(mk)v.dataset.mk=mk;else delete v.dataset.mk;
     let t=v.querySelector('.tag');if(tg){if(!t){t=document.createElement('span');t.className='tag';v.querySelector('sup').after(t)}t.textContent=tg==='O'?'Œ':tg}else t?.remove();
     const ni=v.querySelector('.ni');if(notes[k]&&!ni)v.querySelector('.t').insertAdjacentHTML('afterend','<span class="ni" aria-label="note">✎</span>');else if(!notes[k])ni?.remove()});
