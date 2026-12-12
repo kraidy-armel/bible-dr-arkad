@@ -57,7 +57,7 @@ main{max-width:max(760px,calc(var(--fs)*36));width:100%;margin:0 auto;padding:14
 @media (min-width:1000px),(min-width:780px) and (min-aspect-ratio:5/4){:root{--px:max(2.6vw,20px,env(safe-area-inset-left),env(safe-area-inset-right))}.wrap{grid-template-columns:minmax(0,1fr) clamp(330px,33vw,480px);gap:clamp(20px,2.6vw,48px);padding:0 var(--px)}main{max-width:calc(var(--fs)*36);padding:18px 0 40px}main>.suj{display:none}#side{display:block;position:sticky;top:var(--top);align-self:start;max-height:calc(100vh - var(--top));max-height:calc(100dvh - var(--top));overflow:auto;overscroll-behavior:contain;padding:18px 0 30px}body.has-bar #side{padding-bottom:110px}#side .panel,#side .suj{margin-top:0}.side-empty{font:14.5px/1.6 Inter,system-ui,sans-serif;color:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}}
 @media (min-width:1500px){:root{--w:1500px}}
 .back{display:none;margin:0 0 10px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 14px;font:500 14px Inter,system-ui,sans-serif;min-height:40px}
-.back.on{display:inline-block}
+.back.on{display:block;position:sticky;z-index:15;top:var(--toph,0px);margin:-14px calc(-1*var(--px,16px)) 10px;width:calc(100% + 2*var(--px,16px));border:0;border-bottom:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:0;background:var(--bg);padding:6px var(--px,16px);min-height:34px;text-align:left;font:600 13.5px Inter,system-ui,sans-serif;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chap{font:600 13px Inter,system-ui,sans-serif;color:var(--gold);margin:4px 0 2px}
 h2{font:700 calc(var(--fs)*1.35)/1.25 var(--serif);margin:1.6em 0 .25em}.tadd{font:italic 700 calc(var(--fs)*1.15)/1.25 var(--serif);margin:1.3em 0 .2em}
 .chap+h2{margin-top:.5em}
@@ -538,7 +538,8 @@ async function render(b,c,opts={}){
   main.querySelectorAll('[data-scroll]').forEach(x=>x.onclick=()=>{const el=document.getElementById('v'+x.dataset.scroll);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});scrollBy(0,-100)}});
   $('#prev').onclick=()=>{if(prev){audioStop();render(...prev);scrollTo(0,0)}};
   $('#next').onclick=()=>{if(next){audioStop();render(...next);scrollTo(0,0)}};
-  $('#back').onclick=()=>{const p=backStack.pop();if(p.menu){const bk=$('#back'),q=backStack.at(-1);bk.classList.toggle('on',!!q);if(q)bk.textContent='← Retour à '+q.t;sheet('#shMenu');openMenu(p.menu);return}render(p.b,p.c,{v:p.v})};
+  $('#back').onclick=()=>{if(history.state&&history.state.j)history.back();else goBack(false)};
+  document.documentElement.style.setProperty('--toph',($('.top')?.offsetHeight||0)+'px');
   main._R=R;main._N={};main._ver=X.V;loadCom(b,c,R);
   if(opts.keep)scrollTo(0,opts.keep);
   if(opts.v){const el=document.getElementById('v'+opts.v);if(el){el.scrollIntoView({block:'center'});if(opts.openPanel)togglePanel(opts.v);else{el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)}}}
@@ -671,12 +672,17 @@ function toggleIn(container,btn,sel,htmlP,all){
   if(was){out.innerHTML='';return}
   btn.setAttribute('aria-expanded','true');out.innerHTML='<div class="info">…</div>';htmlP.then(h=>{if(btn.getAttribute('aria-expanded')==='true')out.innerHTML=h});
 }
+// retour : le bouton « ← Retour à … » et le bouton retour du téléphone font la même chose (12-12-2026)
+function goBack(fromPop){const p=backStack.pop();if(!p)return;
+  if(p.menu){const bk=$('#back'),q=backStack.at(-1);if(bk){bk.classList.toggle('on',!!q);if(q)bk.textContent='← Retour à '+q.t}
+    if(fromPop){closeSheets();$('#shMenu').classList.add('on')}else sheet('#shMenu');openMenu(p.menu);return}
+  render(p.b,p.c,{v:p.v})}
 function jump(b,c,v,fromLsg,o){
   const cur=document.querySelector('.v.on');
   backStack.push({b:pos.b,c:pos.c,v:open||(cur&&+cur.dataset.v)||null,t:refTxt(pos.b,pos.c,open||null)});
   if(backStack.length>30)backStack.shift();
   const [dc,dv]=fromLsg?l2d(b,c,v):[c,v];
-  closeSheets();render(b,dc,{v:dv,...o});
+  closeSheets();history.pushState({j:1},'');render(b,dc,{v:dv,...o});
 }
 $('#app').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){const [b,c,v]=g.dataset.go.split(',');jump(b,+c,+v,!g.hasAttribute('data-dar'));return}
@@ -1006,8 +1012,8 @@ $('#app').addEventListener('keydown',e=>{const i=e.target.closest('[data-thin]')
 /* ---------- feuilles ---------- */
 function sheet(id){closeSheets();$(id).classList.add('on');history.pushState({sheet:id},'')}
 function closeSheets(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'))}
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{closeSheets()});
-addEventListener('popstate',()=>closeSheets());
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{if(history.state&&history.state.sheet)history.back();else closeSheets()});
+addEventListener('popstate',()=>{if(document.querySelector('.sheet.on')){closeSheets();return}if(backStack.length)goBack(true)});
 const PERIODS=[
  {k:'hist',l:'Josué à Esther, Actes',n:'Histoire',g:'Identité',d:'Ce que le chrétien doit être',at:[5,16],nt:[43,43],ic:'<path d="M5 4h11a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h11"/><path d="M5 4a2 2 0 0 0 0 4h1M19 16a2 2 0 0 1 0 4H8"/>'},
  {k:'loi',l:'Genèse à Deutéronome, Matthieu à Jean',n:'Loi',g:'Volonté',d:'La volonté de Dieu à faire',at:[0,4],nt:[39,42],ic:'<path d="M6 20V8a3 3 0 0 1 6 0v12zM12 20V8a3 3 0 0 1 6 0v12z"/><path d="M8.5 11h1M8.5 14h1M14.5 11h1M14.5 14h1"/>'},
