@@ -159,7 +159,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .sheet{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column;font:16px/1.5 Inter,system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
 .sheet.on{display:flex}
 .sh{display:flex;align-items:center;gap:8px;padding:10px max(4vw,12px);border-bottom:1px solid var(--line);max-width:760px;width:100%;margin:0 auto}
-.sh h2{margin:0;flex:1;font:700 20px var(--serif)}
+.sh h2{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 20px var(--serif)}
 .sb{flex:1;overflow:auto;max-width:760px;width:100%;margin:0 auto;padding:12px max(4vw,12px) 40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
 .grid button{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:44px;font-size:14px;padding:4px 6px}
@@ -259,6 +259,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .thl{font-size:12.5px;font-weight:600;color:var(--soft);margin:12px 0 6px}.ths{display:flex;flex-wrap:wrap;gap:6px}
 .thb{border:1px solid var(--line);background:var(--bg);border-radius:18px;min-height:38px;padding:4px 13px;font-size:13.5px;font-weight:500}.thb[aria-pressed=true]{background:var(--goldbg);border-color:var(--gold);font-weight:600}.thb[aria-pressed=true]::before{content:"✓ "}
 .thbox .ths .thb::before{content:none}
+.rsh{float:right;display:flex;gap:6px;margin:2px 0 0 8px}.rsh .mnew{border-style:solid;border-color:var(--line);min-height:34px;padding:2px 14px}.totext{flex:none;border:1px solid var(--gold);background:var(--goldbg);color:var(--ink);border-radius:20px;min-height:40px;padding:4px 14px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap}
 .qb{display:flex;align-items:center;gap:6px;margin-top:12px}.qb>span{font-size:12.5px;font-weight:600;color:var(--soft);margin-right:4px}
 .thadd{display:flex;gap:6px;margin-top:8px}.thadd input{flex:1;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:4px 14px;font-size:16px;min-height:38px}
 .res .nl{display:block;font:14px/1.5 Inter,sans-serif;color:var(--soft);margin-top:4px;white-space:pre-line}.res .nl i{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--gold)}
@@ -366,7 +367,7 @@ select.psel{display:none}.sel{display:flex;align-items:center;gap:10px;width:100
   </div>
 </section>
 <section class="sheet" id="shMenu" aria-label="Menu">
-  <div class="sh"><h2 id="menuT">Menu</h2><button class="ib" data-close aria-label="Fermer">✕</button></div>
+  <div class="sh"><h2 id="menuT">Menu</h2><button class="totext" data-close>Retour au texte</button></div>
   <div class="sb" id="menuB"></div>
 </section>
 <section class="sheet" id="shIntro" aria-label="Introduction du livre">
@@ -530,7 +531,7 @@ async function render(b,c,opts={}){
   main.querySelectorAll('[data-scroll]').forEach(x=>x.onclick=()=>{const el=document.getElementById('v'+x.dataset.scroll);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});scrollBy(0,-100)}});
   $('#prev').onclick=()=>{if(prev){audioStop();render(...prev);scrollTo(0,0)}};
   $('#next').onclick=()=>{if(next){audioStop();render(...next);scrollTo(0,0)}};
-  $('#back').onclick=()=>{const p=backStack.pop();render(p.b,p.c,{v:p.v})};
+  $('#back').onclick=()=>{const p=backStack.pop();if(p.menu){const bk=$('#back'),q=backStack.at(-1);bk.classList.toggle('on',!!q);if(q)bk.textContent='← Retour à '+q.t;sheet('#shMenu');openMenu(p.menu);return}render(p.b,p.c,{v:p.v})};
   main._R=R;main._N={};main._ver=X.V;loadCom(b,c,R);
   if(opts.keep)scrollTo(0,opts.keep);
   if(opts.v){const el=document.getElementById('v'+opts.v);if(el){el.scrollIntoView({block:'center'});if(opts.openPanel)togglePanel(opts.v);else{el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)}}}
@@ -588,7 +589,7 @@ async function togglePanel(n){
   <div class="vph"><b>${esc(book(b).n)} ${c}:${n}</b><button class="vpx" data-vpx aria-label="Fermer">✕</button></div>
   <div class="dots" role="group" aria-label="Surligner">${COLORS.map(([cn,cv])=>`<button class="sw" data-color="${cn}" aria-label="Surligner en ${cn}" aria-pressed="${cur===cn}" style="background:${cv}"></button>`).join('')}<button class="sw none" data-color="" aria-label="Retirer le surlignage">✕</button></div>
   <div class="vts" role="tablist">${VT.map(([t,l])=>`<button class="vt" role="tab" data-vt="${t}" aria-selected="false">${l}</button>`).join('')}</div>
-  <section class="vs" data-vs="refs"><div class="mine">${mineBox()}</div><div class="eps">${epBox(k)}</div></section>
+  <section class="vs" data-vs="refs"><div class="rsh"><button class="mnew" data-rcopy>Copier</button><button class="mnew" data-rshare>Partager</button></div><div class="mine">${mineBox()}</div><div class="eps">${epBox(k)}</div></section>
   <section class="vs" data-vs="words"></section>
   <section class="vs" data-vs="comp"></section>
   <section class="vs" data-vs="note"><div class="vth" data-vthb>${vthHtml(k)}</div><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><button class="mic" data-corr><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 4.5 4.5L20 6"/></svg><span>Corriger</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="cor" data-cor aria-live="polite"></div><div class="vox" data-vox>${voxHtml(k)}</div></section>
@@ -1140,7 +1141,7 @@ async function listKeys(keys,extra){
   return rows.join('')||'<div class="info">Rien pour l’instant.</div>';
 }
 $('#menuB').addEventListener('click',e=>{
-  const r=e.target.closest('[data-k]');if(r){const m=r.dataset.k.match(/^(\S+) (\d+):(\d+)$/);jump(m[1],+m[2],+m[3],false);return}
+  const r=e.target.closest('[data-k]');if(r){const m=r.dataset.k.match(/^(\S+) (\d+):(\d+)$/),w=menuAt,t=$('#menuT').textContent;jump(m[1],+m[2],+m[3],false);const L=backStack.at(-1);if(L){L.menu=w;L.t=t;const bk=$('#back');if(bk)bk.textContent='← Retour à '+t}return}
   const pf=e.target.closest('[data-pf]');if(pf){partF=pf.dataset.pf;openMenu(menuAt);return}
   if(e.target.closest('[data-nsearch]')){sheet('#shSearch');setSM('n');return}
   const ex=e.target.closest('[data-ex]');if(ex){exportNotes(ex.dataset.ex);return}
@@ -1154,7 +1155,7 @@ async function openMenu(w){
   if(w==='home'){menuHome();return}
   const back='<button class="tb" data-m="home" style="margin-bottom:10px">‹ Menu</button>';
   if(w==='grid'){$('#menuT').textContent='Ma grille';let h=back+partChips();
-    for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));h+=`<div class="sec">${nm} (${ks.length})</div>`+(ks.length?`<div class="row"><button class="tb" data-m="sermon:g:${g}">Préparer une prédication</button></div>`:'')+await listKeys(ks,noteLine)}
+    for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));h+=`<div class="sec">${nm} (${ks.length})</div>`+await listKeys(ks,noteLine)}
     B2.innerHTML=h}
   if(w==='notes'){$('#menuT').textContent='Mes notes';await voxReady;const ks=[...new Set([...Object.keys(notes),...Object.keys(VOX)])].filter(inPart),mk=Object.keys(marks).filter(k=>!notes[k]&&!VOX[k]&&inPart(k));
     B2.innerHTML=back+(ks.length?'<div class="row"><button class="tb" data-nsearch>Rechercher dans mes notes</button></div>':'')+partChips()+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)}
@@ -1246,13 +1247,13 @@ const seKeys=v=>{const t=v.slice(0,2),x=v.slice(2);return (t==='g:'?Object.keys(
 const seName=v=>v.startsWith('g:')?GRID.find(g=>g[0]===v.slice(2))[1]:v.slice(2);
 function sermonPage(back,sel){
   $('#menuT').textContent='Préparer une prédication';
-  const ax=GRID.filter(([g])=>Object.values(tags).includes(g)),ts=allThemes(true),o=seOpt(),op=v=>{const n=seKeys(v).length;return `<option value="${esc(v)}"${v===sel?' selected':''}>${esc(seName(v))} (${n} verset${n>1?'s':''})</option>`};
-  $('#menuB').innerHTML=back+(ax.length||ts.length?`<p class="info">Choisissez un axe ou un thème : la Bible rassemble ses versets et tout ce qui s’y rattache dans un document prêt à travailler.</p>
-   <div class="sec">Axe ou thème</div><select id="seSel" class="exs" aria-label="Axe ou thème">${ax.length?`<optgroup label="Ma grille">${ax.map(([g])=>op('g:'+g)).join('')}</optgroup>`:''}${ts.length?`<optgroup label="Mes thèmes">${ts.map(t=>op('h:'+t)).join('')}</optgroup>`:''}</select>
+  const ax=[],ts=allThemes(true),o=seOpt(),op=v=>{const n=seKeys(v).length;return `<option value="${esc(v)}"${v===sel?' selected':''}>${esc(seName(v))} (${n} verset${n>1?'s':''})</option>`};
+  $('#menuB').innerHTML=back+(ax.length||ts.length?`<p class="info">Choisissez un thème : la Bible rassemble ses versets et tout ce qui s’y rattache dans un document prêt à travailler.</p>
+   <div class="sec">Thème</div><select id="seSel" class="exs" aria-label="Thème">${ax.length?`<optgroup label="Ma grille">${ax.map(([g])=>op('g:'+g)).join('')}</optgroup>`:''}${ts.length?`<optgroup label="Mes thèmes">${ts.map(t=>op('h:'+t)).join('')}</optgroup>`:''}</select>
    <div class="sec">Titre de la prédication</div><input class="sin" id="seTitle" maxlength="120" autocomplete="off" placeholder="Facultatif">
    <div class="sec">À mettre dans le document</div><div class="ths"><button class="thb" aria-pressed="true" disabled>Versets</button>${SEOPT.map(([k,n])=>`<button class="thb" data-ser="${k}" aria-pressed="${!!o[k]}">${n}</button>`).join('')}</div>
    <div class="stack" style="margin-top:18px"><button class="btn" data-se="pv">Aperçu</button><button class="btn alt" data-se="word">Word</button><button class="btn alt" data-se="pdf">PDF</button></div><p class="info">Pour le PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.</p><div class="sec">Versets rassemblés</div><div id="seL"></div>`
-   :'<div class="info">Rien à rassembler pour l’instant. Touchez un verset, puis « Classer », et choisissez un axe de votre grille ou un thème. Vos versets classés se retrouveront ici.</div>');
+   :'<div class="info">Rien à rassembler pour l’instant. Touchez un verset, puis « Classer », et donnez-lui un thème. Vos versets classés se retrouveront ici.</div>');
   seDraw()}
 async function seDraw(){const e=$('#seSel');if(!e)return;const v=e.value,h=await listKeys(seKeys(v),noteLine),l=$('#seL');if(l&&$('#seSel').value===v)l.innerHTML=h}
 $('#menuB').addEventListener('click',e=>{
@@ -1583,6 +1584,13 @@ const ranges=ns=>{ns=[...ns].sort((a,b)=>a-b);const r=[];for(const n of ns){cons
 const plainV=t=>t.replace(/[\[\]✶]/g,'');
 // Demandé par Kraidy : le texte seul, puis la référence en bas, rien d'autre
 const shareText=(X,ns)=>ns.map(n=>(ns.length>1?n+' ':'')+plainV(X.t[n-1]||'').trim()).join(' ')+'\n'+refTxt(pos.b,pos.c,ranges(ns));
+// le verset, sa référence, puis ses références telles qu'affichées (période, AT, NT)
+async function refsText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/),n=+m[3],X=await lecture(m[1],+m[2]),L=epList(k);
+  const t=plainV(X.t[n-1]||'').trim()+'\n'+refTxt(m[1],+m[2],n);
+  return t+'\n\nRéférences\n'+PERIODS.map(P=>P.n+'\n'+[['AT',P.at],['NT',P.nt]].map(([a,[x,z]])=>{const G=L.filter(r=>r.bi>=x&&r.bi<=z);return a+' : '+(G.length?G.map(r=>r.lab).join(' · '):'aucune')}).join('\n')).join('\n\n')}
+$('#app').addEventListener('click',async e=>{const b=e.target.closest('[data-rcopy],[data-rshare]');if(!b)return;const k=b.closest('[data-k]').dataset.k,text=await refsText(k);
+  if(b.hasAttribute('data-rshare')&&navigator.share){try{await navigator.share({text});return}catch(x){if(x.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);toast(b.hasAttribute('data-rshare')?'Copié : collez-le dans WhatsApp':'Verset et références copiés')}catch(x){toast('Copie impossible sur cet appareil')}});
 async function shareVerses(ns){
   const X=await lecture(pos.b,pos.c);ns=[...ns].sort((a,b)=>a-b);
   const text=shareText(X,ns);
