@@ -411,10 +411,10 @@ async function get(kind,code){
   let r=await fetch(`data/${kind}/${code}.json${comV(kind,code)}`); if(!r.ok)throw new Error(r.status);
   let d=await r.json();
   if(kind==='darby'&&Array.isArray(d)){ // ancien format resté en mémoire : on recharge la version à jour
-    try{const r2=await fetch(`data/${kind}/${code}.json?v=${Date.now()}`,{cache:'reload'});const d2=await r2.json();if(!Array.isArray(d2)){d=d2;const c=await caches.open('bda-data-v7');c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d2),{headers:{'Content-Type':'application/json'}}))}}catch(e){}
+    try{const r2=await fetch(`data/${kind}/${code}.json?v=${Date.now()}`,{cache:'reload'});const d2=await r2.json();if(!Array.isArray(d2)){d=d2;const c=await caches.open('bda-data-v8');c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d2),{headers:{'Content-Type':'application/json'}}))}}catch(e){}
     if(Array.isArray(d))d={t:d,p:[]};
   }
-  if(kind==='ost'&&code==='2KI'){const j=JSON.stringify(d);if(j.includes('br wp=')){d=JSON.parse(j.replace(/\s*‘br wp=\\"[^"\\]*\\"’/g,''));caches.open('bda-data-v7').then(c=>c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}} // balise restée dans l'ancienne copie (2 R. 15:38, 19:37…)
+  if(kind==='ost'&&code==='2KI'){const j=JSON.stringify(d);if(j.includes('br wp=')){d=JSON.parse(j.replace(/\s*‘br wp=\\"[^"\\]*\\"’/g,''));caches.open('bda-data-v8').then(c=>c.put(new URL(`data/${kind}/${code}.json`,location.href).href,new Response(JSON.stringify(d),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}} // balise restée dans l'ancienne copie (2 R. 15:38, 19:37…)
   return cache[k]=d;
 }
 const l2d=(code,c,v)=>{const m=MAPS[code],k=`${c}:${v}`,x=m&&m.l2d[k];return x?x.split(':').map(Number):[c,v]};
@@ -1187,7 +1187,7 @@ async function openMenu(w){
   if(w==='cfg'){$('#menuT').textContent='Réglages';
     B2.innerHTML=back+`<div id="disp">${dispBox()}</div>
     <div class="sec">Voix de lecture</div><div class="row"><select id="voiceSel" class="tb" style="max-width:100%">${TTS?voiceOpts():"<option>Non disponible</option>"}</select></div><div class="sec">Version du texte</div><div class="row"><select data-ver aria-label="Version du texte">${verOpts()}</select></div><div class="sec">Comparaison</div><div class="row"><button class="tb" data-lsg aria-pressed="${cfg.lsg}">Afficher la Segond 1910 sous chaque verset</button></div>
-    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline7',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div><div class="row"><button class="tb" data-dlx>Télécharger aussi le lexique (11 Mo)</button></div><div class="info" id="lexInfo">${store.get('lexOff',false)?'Le lexique est enregistré sur cet appareil.':'Sans téléchargement, le lexique s’ouvre avec internet.'}</div><div class="row"><button class="tb" data-dlc>Télécharger aussi les commentaires (23 Mo)</button></div><div class="info" id="comInfo">${store.get('comOff'+COMN(),false)?'Les commentaires sont enregistrés sur cet appareil.':'Sans téléchargement, les commentaires s’ouvrent avec internet.'}</div>`}
+    <div class="sec">Hors connexion</div><div class="row"><button class="tb" data-dl>Vérifier / télécharger toute la Bible</button></div><div class="info" id="dlInfo">${store.get('offline8',false)?'Toute la Bible est enregistrée sur ce téléphone.':'La Bible n’est pas encore entièrement enregistrée.'}</div><div class="row"><button class="tb" data-dlx>Télécharger aussi le lexique (11 Mo)</button></div><div class="info" id="lexInfo">${store.get('lexOff',false)?'Le lexique est enregistré sur cet appareil.':'Sans téléchargement, le lexique s’ouvre avec internet.'}</div><div class="row"><button class="tb" data-dlc>Télécharger aussi les commentaires (23 Mo)</button></div><div class="info" id="comInfo">${store.get('comOff'+COMN(),false)?'Les commentaires sont enregistrés sur cet appareil.':'Sans téléchargement, les commentaires s’ouvrent avec internet.'}</div>`}
   if(w==='save'){$('#menuT').textContent='Sauvegarde';
     B2.innerHTML=back+`<div class="bak" id="bakInfo">${bakInfo()}</div>
     <p class="info">${SYNC?'Vos notes sont aussi copiées dans votre Google Drive. Une sauvegarde de temps en temps reste une bonne précaution.':'Vos notes sont gardées sur cet appareil seulement. Sans sauvegarde, elles sont perdues si vous le perdez.'}</p><p class="info" id="voxInfo">Préparation des notes audio…</p>
@@ -1358,12 +1358,13 @@ function zip(files){
 /* ---------- hors connexion ---------- */
 async function offline(force){
   if(!('caches' in window))return;
-  if(store.get('offline7',false)&&!force)return;
-  const kinds=['darby','lsg','ref','ost','mar'],tot=kinds.reduce((a,k)=>a+((BUNDLES&&BUNDLES[k])||4e6),0),got={};
+  if(store.get('offline8',false)&&!force)return;
+  // déjà enregistrée avant le 12-12-2026 : seules les références ont changé
+  const kinds=store.get('offline7',false)&&!force?['ref']:['darby','lsg','ref','ost','mar'],tot=kinds.reduce((a,k)=>a+((BUNDLES&&BUNDLES[k])||4e6),0),got={};
   const show=(t,pct)=>{$('#dltxt').textContent=t;$('#dlbar').style.width=pct+'%';const di=$('#dlInfo');if(di)di.textContent=t};
   $('#dl').classList.add('on');show('Enregistrement de la Bible pour l’usage hors connexion : 0 %',0);
   try{
-    const c=await caches.open('bda-data-v7');
+    const c=await caches.open('bda-data-v8');
     await Promise.all(kinds.map(async k=>{
       const r=await fetch(`data/all-${k}.json`,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);
       const rd=r.body.getReader(),parts=[];got[k]=0;
@@ -1372,9 +1373,9 @@ async function offline(force){
       const all=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
       await Promise.all(Object.entries(all).map(([code,d])=>{cache[k+code]=d;return c.put(new URL(`data/${k}/${code}.json`,location.href).href,new Response(JSON.stringify(d),{headers:{'Content-Type':'application/json'}}))}));
     }));
-    store.set('offline7',true);show('Toute la Bible est enregistrée : elle marche maintenant sans connexion.',100);
+    store.set('offline8',true);show('Toute la Bible est enregistrée : elle marche maintenant sans connexion.',100);
     setTimeout(()=>$('#dl').classList.remove('on'),4000);
-  }catch(e){store.set('offline7',false);show('Téléchargement interrompu : reconnectez-vous, puis Menu › Réglages › Vérifier / télécharger.',0);setTimeout(()=>$('#dl').classList.remove('on'),9000)}
+  }catch(e){store.set('offline8',false);show('Téléchargement interrompu : reconnectez-vous, puis Menu › Réglages › Vérifier / télécharger.',0);setTimeout(()=>$('#dl').classList.remove('on'),9000)}
 }
 
 /* ---------- sujet du chapitre ---------- */
@@ -1575,7 +1576,7 @@ const comOffline=()=>saveList([...B.map(b=>`etudes/${b.c}.json${comV('etudes')}`
 const COMN=()=>DAR+'-'+Object.values(NEU).reduce((a,b)=>a+b,0);
 async function saveList(L,box,nom,fini,cle){
   const di=()=>$(box);
-  try{const c=await caches.open('bda-data-v7');let n=0;
+  try{const c=await caches.open('bda-data-v8');let n=0;
     for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(async f=>{const u=new URL(`data/${f}`,location.href).href;if(!await c.match(u)){const r=await fetch(u);if(!r.ok)throw new Error(r.status);await c.put(u,r)}n++;if(di())di().textContent=`${nom} : ${Math.round(n*100/L.length)} %`}));
     store.set(cle,true);if(di())di().textContent=fini}
   catch(e){if(di())di().textContent='Téléchargement interrompu. Réessayez avec internet.'}

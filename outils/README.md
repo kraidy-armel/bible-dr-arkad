@@ -58,3 +58,6 @@ Essai sans rien écrire : `python outils/mots_cles.py EZK47:13`. À relancer apr
 `python outils/themes.py` écrit `data/themes.json` à partir de `outils/themes/catalogue.txt` (liste fixe validée) et d'un fichier
 par livre (`outils/themes/EZK.txt`…). Un verset surligné reçoit ses thèmes dans sa note ; les chapitres pas encore préparés
 gardent les mots clés. Règle : la lettre du texte seule, 1 à 3 thèmes, jamais d'application.
+
+## Suites de références (12-12-2026)
+`python outils/refs_suite.py`, à relancer après `build_all.py` : rend cliquables « Jos 15 à 17 », « Ex 4:28 à 5:4 », « Am 1-7 », « 2 Co 8 et 9 », « …, etc.; 19:24 » que `lsgparse.py` laissait en texte, puis refait `data/all-ref.json`.
