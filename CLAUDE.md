@@ -18,6 +18,8 @@ https://kraidy-armel.github.io/bible-dr-arkad/
 - Classer : thèmes du verset en pastilles (✕ pour retirer) + case « Chercher ou ajouter un thème » avec liste déroulante (`thBox`, `thOpts`). Loupe dans l'en-tête du chapitre : recherche dans le chapitre ouvert, surlignage par CSS Highlight sans toucher au texte, flèches et compteur (`chsFind`, `chsGo`, `chsInit`) (12-12-2026).
 - Couleurs des livres : Loi = rouge, Histoire = bleu, Prophétie = jaune, Poésie/Modèle de vie = bleu ciel. Numéros de versets toujours dorés. Police du texte : Tinos (jumelle libre de Times New Roman, dans `fonts/`, demandée par Kraidy) par défaut, Noto Serif au choix dans les Réglages (`--serif`, `cfg.police`).
 
+- Plan de lecture par péricope (`data/pericopes.json`, `outils/pericopes.py`) : une péricope = chaque titre Segond **et** chaque ligne de références « V. 3-14 » (2825 unités ; 1145 suites sans titre propre, 6e case = 1). Ligne fine « Lu » à la fin de chacune (`planIn`). Migration unique `perSplit` (clé `per2`) : une section cochée avant le découpage coche ses suites (12-12-2026).
+
 ## Fichiers
 - `index.html` : toute l'application (CSS et JS en ligne).
 - `sw.js` : service worker. **À chaque modification**, augmenter `SHELL` (`bda-shell-vNN`) ; si les données changent, augmenter aussi `DATA` (`bda-data-vN`) ainsi que la clé `offlineN` et le nom de cache dans `offline()` de `index.html`.

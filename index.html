@@ -855,7 +855,12 @@ $('#app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[
 // plan = {_:{id,n,t} le plan choisi, 'GEN 1': date de lecture, …} : enregistré, sauvegardé et synchronisé comme les notes
 const PLANS=[['perso','Mon plan personnel','Vous choisissez vos livres et leur ordre'],['all','Toute la Bible','De la Genèse à l’Apocalypse'],['g4','Les quatre parties ensemble','Une lecture de chaque partie, à tour de rôle'],['hist','Histoire','Josué à Esther, Actes'],['loi','Loi','Genèse à Deutéronome, Matthieu à Jean'],['pro','Prophétie','Ésaïe à Malachie, Apocalypse'],['poe','Poésie','Job à Cantique, Romains à Jude'],['nt','Nouveau Testament','Matthieu à Apocalypse']];
 // une étape du plan : [livre, chapitre] ou, par péricope, [livre, chapitre, verset, ch. fin, v. fin, titre]
-let PER=null;const perLoad=()=>PER?Promise.resolve():fetch('data/pericopes.json').then(r=>r.json()).then(d=>{PER=d;const P=plan._;if(P&&P.m==='p'){const c=pos;if(main.querySelector('.v'))render(c.b,c.c,{keep:scrollY})}}).catch(()=>{});
+let PER=null;const perLoad=()=>PER?Promise.resolve():fetch('data/pericopes.json').then(r=>r.json()).then(d=>{PER=d;perSplit();const P=plan._;if(P&&P.m==='p'){const c=pos;if(main.querySelector('.v'))render(c.b,c.c,{keep:scrollY})}}).catch(()=>{});
+// 12-12-2026 : chaque ligne « V. 3-14 » devient une péricope du plan (6e case = suite de section).
+// Une section déjà cochée en entier avant ce découpage : ses suites sont cochées aussi, une seule fois.
+function perSplit(){if(store.get('per2',0))return;let ch=false;
+  for(const b in PER){let t=0;for(const x of PER[b]){const k=`${b} ${x[0]}:${x[1]}`;if(!x[5]){t=plan[k]||0;continue}if(t&&!plan[k]){plan[k]=t;ch=true}}}
+  store.set('per2',1);if(ch)saveAll()}
 function planList(P){ // P : le plan {id, m : 'p' par péricope, l : livres du plan personnel, dans l'ordre}
   const id=P.id,un=b=>P.m==='p'?(PER&&PER[b.c]||[]).map(x=>[b.c,...x]):Array.from({length:b.ch},(_,j)=>[b.c,j+1]);
   if(id==='perso')return (Array.isArray(P.l)?[...new Set(P.l)]:[]).map(book).filter(Boolean).flatMap(un);
@@ -869,8 +874,8 @@ const planT=u=>{const t=plan[planKey(u)];if(t||u.length<3)return t||0;let m=0;fo
 const planRead=u=>!!planT(u),planCur=()=>{const P=plan._;return P&&PLANS.some(x=>x[0]===P.id)?P:null};
 const planPct=()=>{const P=planCur();if(!P)return '';const L=planList(P);return L.length?Math.floor(L.filter(planRead).length*100/L.length)+' %':''};
 const planN=P=>Math.min(20,Math.max(1,+P.n||(P.m==='p'?1:3)));
-const perRef=u=>`${u[0]==='PSA'?'Psaume':book(u[0]).n} `+(u.length<3?u[1]:u[0]!=='OBA'&&!u[5]?u[1]:`${u[1]}:${u[2]}`+(u[3]!==u[1]?`–${u[3]}:${u[4]}`:u[4]>u[2]?`-${u[4]}`:''));
-const planNm=u=>u[5]||perRef(u),planUn=(P,n)=>(P.m==='p'?'péricope':'chapitre')+(n>1?'s':'');
+const perRef=u=>`${u[0]==='PSA'?'Psaume':book(u[0]).n} `+(u.length<3?u[1]:u[0]!=='OBA'&&!u[5]&&!u[6]?u[1]:`${u[1]}:${u[2]}`+(u[3]!==u[1]?`–${u[3]}:${u[4]}`:u[4]>u[2]?`-${u[4]}`:''));
+const planNm=u=>u[5]?(u[6]?`${perRef(u)} · ${u[5]}`:u[5]):perRef(u),planUn=(P,n)=>(P.m==='p'?'péricope':'chapitre')+(n>1?'s':'');
 function planMark(u,on,t){
   if(on)plan[planKey(u)]=t||Date.now();
   else{ // péricope comptée lue par ses chapitres : les autres péricopes de ces chapitres restent lues
