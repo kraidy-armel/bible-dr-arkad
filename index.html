@@ -1144,7 +1144,7 @@ async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=a
 const kLabel=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return label(m[1],+m[2],+m[3])};
 const kOrder=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return B.findIndex(b=>b.c===m[1])*1e6+m[2]*1e3+ +m[3]};
 const noteLine=k=>notes[k]||themes[k]||VOX[k]?`<span class="nl">${notes[k]?'✎ '+esc(notes[k]):''}${VOX[k]?`<i>${VOX[k].length} note${VOX[k].length>1?'s':''} audio</i>`:''}${themes[k]?`<i>${themes[k].map(esc).join(' · ')}</i>`:''}</span>`:'';
-async function gridList(){let h='';for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));h+=`<div class="sec">Ma grille · ${nm} (${ks.length})</div>`+await listKeys(ks,noteLine)}return h}
+async function gridList(){let h='';for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));if(ks.length)h+=`<div class="sec">Ma grille · ${nm} (${ks.length})</div>`+await listKeys(ks,noteLine)}return h}
 async function listKeys(keys,extra){
   keys.sort((a,b)=>kOrder(a)-kOrder(b));
   const rows=await Promise.all(keys.map(async k=>`<button class="res" data-k="${esc(k)}"><b>${esc(kLabel(k))}</b><span>${esc(await verseText(k))}</span>${extra?extra(k):''}</button>`));
@@ -1166,7 +1166,7 @@ async function openMenu(w){
   const back='<button class="tb" data-m="home" style="margin-bottom:10px">‹ Menu</button>';
   if(w==='grid'){openMenu('notes');return}
   if(w==='notes'){$('#menuT').textContent='Mes notes';await voxReady;const ks=[...new Set([...Object.keys(notes),...Object.keys(VOX)])].filter(inPart),mk=Object.keys(marks).filter(k=>!notes[k]&&!VOX[k]&&inPart(k));
-    B2.innerHTML=back+(ks.length?'<div class="row"><button class="tb" data-nsearch>Rechercher dans mes notes</button></div>':'')+exBlock()+partChips()+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)+await gridList();exCount()}
+    B2.innerHTML=back+(ks.length?'<div class="row"><button class="tb" data-nsearch>Rechercher dans mes notes</button></div>':'')+partChips()+exBlock()+(ks.length?`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine):'')+(mk.length?`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk):'')+await gridList();if(!B2.querySelector('.res'))B2.insertAdjacentHTML('beforeend','<div class="info">Rien pour l’instant.</div>');exCount()}
   if(w==='themes'){$('#menuT').textContent='Mes thèmes';const T=allThemes(true);
     B2.innerHTML=back+(T.length?'<input class="sin" data-thf type="search" placeholder="Chercher un thème" aria-label="Chercher un thème" autocomplete="off" style="margin-bottom:8px">':'')+(T.length?T.map(t=>{const n=Object.values(themes).filter(x=>x.includes(t)).length;return `<button class="mi" data-m="th:${esc(t)}">${esc(t)}<span class="cnt">${n} verset${n>1?'s':''}</span></button>`}).join(''):'<div class="info">Aucun thème pour l’instant. Touchez un verset, puis « Note » : vous pourrez le relier à un ou plusieurs thèmes.</div>')}
   if(w.startsWith('th:')){const t=w.slice(3);$('#menuT').textContent=t;
@@ -1206,7 +1206,6 @@ $('#menuB').addEventListener('input',e=>{const q=plain(e.target.value.trim());
     if(q)sel.querySelectorAll('option').forEach(o=>{if(!plain(o.value.slice(2)).includes(q))o.remove()});sel.querySelectorAll('optgroup').forEach(g=>{if(!g.children.length)g.remove()});
     if([...sel.options].some(o=>o.value===cur))sel.value=cur;if(sel.value!==cur)seDraw()}});
 $('#menuB').addEventListener('change',e=>{
-  if(e.target.id==='exSel'){exCount();return}
   if(e.target.id==='seSel'){seDraw();return}
   if(e.target.id==='voiceSel'){cfg.voice=e.target.value;store.set('cfg',cfg);toast('Voix enregistrée');return}
   const f=e.target.closest('[data-imp]');if(!f||!f.files[0])return;
@@ -1225,18 +1224,16 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- export Word et PDF ---------- */
-function exKeys(){const v=$('#exSel')?.value||'',t=v.slice(0,2),x=v.slice(2);
-  return [...new Set([...Object.keys(notes),...Object.keys(themes)])].filter(k=>t==='h:'?(themes[k]||[]).includes(x):t==='b:'?k.startsWith(x+' '):t==='p:'?perOf(B.findIndex(b=>b.c===k.split(' ')[0])).k===x:true).sort((a,b)=>kOrder(a)-kOrder(b))}
+// l'export suit le filtre des pastilles (Tous ou une période) : un seul filtre sur la page (12-12-2026)
+function exKeys(){return [...new Set([...Object.keys(notes),...Object.keys(themes)])].filter(inPart).sort((a,b)=>kOrder(a)-kOrder(b))}
 function exCount(){const e=$('#exN');if(!e)return;const n=exKeys().length;e.textContent=`${n} verset${n>1?'s':''}`}
 // Mes notes et surlignages : choix des notes à exporter, puis Aperçu, Word, PDF (réunis le 12-12-2026)
 function exBlock(){
-  const ks=new Set([...Object.keys(notes),...Object.keys(themes)]);if(!ks.size)return '';
-  const bs=B.filter(b=>[...ks].some(k=>k.startsWith(b.c+' '))),ts=allThemes(true),op=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
-  return `<div class="sec">Exporter</div><select id="exSel" class="exs" aria-label="Quelles notes exporter"><option value="">Toutes mes notes</option><optgroup label="Par partie">${PERIODS.map(P=>op('p:'+P.k,P.n)).join('')}</optgroup><optgroup label="Par livre">${bs.map(b=>op('b:'+b.c,b.n)).join('')}</optgroup>${ts.length?`<optgroup label="Par thème">${ts.map(t=>op('h:'+t,t)).join('')}</optgroup>`:''}</select>
-    <div class="exb"><span class="info" id="exN"></span><button class="tb" data-ex="pv">Aperçu</button><button class="tb" data-ex="word">Word</button><button class="tb" data-ex="pdf">PDF</button></div>`}
+  const ks=new Set([...Object.keys(notes),...Object.keys(themes)]);if(!ks.size)return '';const P=PERIODS.find(P=>P.k===partF);
+  return `<div class="exb"><span class="info">Exporter ${P?'la partie '+P.n:'tout'} · <span id="exN"></span></span><button class="tb" data-ex="pv">Aperçu</button><button class="tb" data-ex="word">Word</button><button class="tb" data-ex="pdf">PDF</button></div>`}
 async function exportNotes(kind){
   const ks=exKeys();if(!ks.length){toast('Aucune note à exporter ici');return}
-  const o=$('#exSel'),title=o.value?'Mes notes : '+o.selectedOptions[0].text:'Mes notes',day=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  const pP=PERIODS.find(P=>P.k===partF),title=pP?'Mes notes : '+pP.n:'Mes notes',day=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
   // L : [style, texte] ; titre, sous-titre, h (livre), r (référence), v (verset), n (note), t (thèmes)
   const L=[['title',title],['sub','Bible Péniel, '+day]];let last='';
   for(const k of ks){const m=k.match(/^(\S+) (\d+):(\d+)$/),bn=book(m[1]).n;if(bn!==last)L.push(['h',last=bn]);
