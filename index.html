@@ -2205,6 +2205,8 @@ if('serviceWorker' in navigator){
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
   // une version plus récente vient de s'installer : on propose de l'ouvrir, sans couper la lecture
   if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    // rien en cours de saisie : la nouvelle version s'ouvre d'elle-même (12-12-2026)
+    const ed=document.activeElement;if(!(ed&&ed.matches('input,textarea,[contenteditable]'))&&!document.querySelector('.sheet.on')&&!AUD){flush();location.reload();return}
     if($('#maj'))return;document.body.insertAdjacentHTML('beforeend','<button id="maj">Nouvelle version · toucher pour l’ouvrir</button>');$('#maj').onclick=()=>{flush();location.reload()}})}
 }
 </script>
