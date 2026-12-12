@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bible du Dr Arkad</title>
+<title>Bible Péniel</title>
 <meta name="description" content="Bible d'étude hors connexion : texte J.N. Darby, titres et références de la Segond 1910 à parallèles, notes, surlignage et grille d'étude.">
 <meta name="theme-color" content="#1c2a44">
 <link rel="manifest" href="manifest.json">
@@ -259,6 +259,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .thl{font-size:12.5px;font-weight:600;color:var(--soft);margin:12px 0 6px}.ths{display:flex;flex-wrap:wrap;gap:6px}
 .thb{border:1px solid var(--line);background:var(--bg);border-radius:18px;min-height:38px;padding:4px 13px;font-size:13.5px;font-weight:500}.thb[aria-pressed=true]{background:var(--goldbg);border-color:var(--gold);font-weight:600}.thb[aria-pressed=true]::before{content:"✓ "}
 .thbox .ths .thb::before{content:none}
+.memo{display:block;width:100%;border:0;background:none;text-align:center;font:italic 14px var(--serif);color:var(--gold);padding:2px 8px 12px}.memoire .mt{font:700 22px/1.3 var(--serif);color:var(--gold);margin:8px 0 6px}
 .rrow{display:flex;justify-content:flex-end;gap:2px;margin:-4px 0 0}.rrow .mnew{border:0;background:none;min-height:28px;padding:2px 8px;font:600 12.5px Inter,system-ui,sans-serif;color:var(--gold);white-space:nowrap}.rrow .mnew+.mnew{border-left:1px solid var(--line);border-radius:0}.totext{flex:none;border:1px solid var(--gold);background:var(--goldbg);color:var(--ink);border-radius:20px;min-height:40px;padding:4px 14px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap}
 .qb{display:flex;align-items:center;gap:6px;margin-top:12px}.qb>span{font-size:12.5px;font-weight:600;color:var(--soft);margin-right:4px}
 .thadd{display:flex;gap:6px;margin-top:8px}.thadd input{flex:1;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:4px 14px;font-size:16px;min-height:38px}
@@ -343,7 +344,7 @@ select.psel{display:none}.sel{display:flex;align-items:center;gap:10px;width:100
 <header class="top">
   <div class="in">
     <img class="logo" src="icons/mark-192.png" alt="">
-    <button class="where" id="where" aria-label="Choisir le livre et le chapitre"><span class="brand">Bible du Dr Arkad</span><b id="wtxt">…</b></button>
+    <button class="where" id="where" aria-label="Choisir le livre et le chapitre"><span class="brand">Bible Péniel</span><b id="wtxt">…</b></button>
     <button class="ib" id="bPlay" aria-label="Écouter le chapitre"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></button>
     <button class="ib" id="bSearch" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -1128,7 +1129,7 @@ async function readBackup(t){
 const okPlan=(k,v)=>{if(k==='_')return !!v&&typeof v==='object';const m=k.match(/^(\S+) (\d+)(?::\d+)?$/);return !!m&&!!book(m[1])&&+m[2]<=book(m[1]).ch&&v>0};
 function menuHome(){
   $('#menuT').textContent='Menu';
-  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="plan">Plan de lecture${plan._?`<span class="cnt">${planPct()}</span>`:''}</button><button class="mi" data-m="sermon">Préparer une prédication</button><button class="mi" data-m="export">Exporter mes notes (Word, PDF)</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="sync">Synchroniser mes appareils${SYNC?`<span class="cnt">${SYNC.err?'à vérifier':'activé'}</span>`:''}</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button><div id="disp">${dispBox()}</div>`;
+  $('#menuB').innerHTML=`<button class="memo" data-m="memoire">En mémoire de l’Apôtre Péniel Houmbadji Patrick</button><button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="plan">Plan de lecture${plan._?`<span class="cnt">${planPct()}</span>`:''}</button><button class="mi" data-m="sermon">Préparer une prédication</button><button class="mi" data-m="export">Exporter mes notes (Word, PDF)</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="sync">Synchroniser mes appareils${SYNC?`<span class="cnt">${SYNC.err?'à vérifier':'activé'}</span>`:''}</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button><div id="disp">${dispBox()}</div>`;
 }
 $('#bMenu').onclick=()=>{menuHome();sheet('#shMenu')};
 async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D.t[m[2]-1][m[3]-1]}catch(e){return ''}}
@@ -1184,8 +1185,10 @@ async function openMenu(w){
   if(w==='plan')planPage(back);
   if(w==='sync')syncPage(back);
   if(w==='sermon'||w.startsWith('sermon:'))sermonPage(back,w.slice(7));
+  if(w==='memoire'){$('#menuT').textContent='En mémoire de';
+    B2.innerHTML=back+`<div class="about memoire"><p class="mt">Apôtre Péniel Houmbadji Patrick</p><p>Fondateur de l’église Mission God.</p><p>Cette Bible suit la méthode d’étude qu’il a enseignée : <b>Histoire</b>, <b>Loi</b>, <b>Prophétie</b>, <b>Poésie</b>.</p></div>`}
   if(w==='about'){$('#menuT').textContent='À propos';
-    B2.innerHTML=back+`<div class="about"><p><b>Bible du Dr Arkad.</b></p><ul>
+    B2.innerHTML=back+`<div class="about"><p><b>Bible Péniel</b>, en mémoire de l’Apôtre Péniel Houmbadji Patrick. Préparée par le Dr Arkad.</p><ul>
     <li><b>Texte</b> : traduction J.N. Darby (1885), domaine public. Au choix aussi : Segond 1910, Ostervald et Martin 1744, domaine public.</li>
     <li><b>Titres des sections, références des sections et des versets</b> : Bible Segond 1910 à parallèles, domaine public, reproduites telles quelles.</li><li><b>Autres références des versets</b> : Treasury of Scripture Knowledge (1830, domaine public), environ 430 000 renvois, via OpenBible.info (licence CC BY). Toutes les références sont données, sauf celles que la communauté a rejetées. Les références d’un verset sont rangées par période (Histoire, Loi, Prophétie, Poésie), chacune de la Genèse à l’Apocalypse, sans doublon. L’étoile ★ marque les vôtres.</li>
     <li><b>Texte des références</b> : Segond 1910, pour correspondre exactement à sa numérotation. Là où Darby et Segond numérotent autrement (Joël, Malachie, Job, Daniel…), l’application fait la correspondance quand vous allez au passage.</li>
@@ -1223,7 +1226,7 @@ async function exportNotes(kind){
   const ks=exKeys();if(!ks.length){toast('Aucune note à exporter ici');return}
   const o=$('#exSel'),title=o.value?'Mes notes : '+o.selectedOptions[0].text:'Mes notes',day=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
   // L : [style, texte] ; titre, sous-titre, h (livre), r (référence), v (verset), n (note), t (thèmes)
-  const L=[['title',title],['sub','Bible du Dr Arkad, '+day]];let last='';
+  const L=[['title',title],['sub','Bible Péniel, '+day]];let last='';
   for(const k of ks){const m=k.match(/^(\S+) (\d+):(\d+)$/),bn=book(m[1]).n;if(bn!==last)L.push(['h',last=bn]);
     L.push(['r',`${bn} ${m[2]}:${m[3]}`]);const t=plainV(await verseText(k));if(t)L.push(['v',t]);
     (notes[k]||'').split(/\n+/).filter(x=>x.trim()).forEach(x=>L.push(['n',x]));
@@ -1264,7 +1267,7 @@ async function sermon(kind,btn){
   if(!ks.length)return;btn.disabled=true;
   try{
     await voxReady;
-    const L=[['title',ti||nm],['sub',`${v[0]==='g'?'Ma grille':'Thème'} : ${nm}. ${ks.length} verset${ks.length>1?'s':''}. Bible du Dr Arkad, ${day}.`]];
+    const L=[['title',ti||nm],['sub',`${v[0]==='g'?'Ma grille':'Thème'} : ${nm}. ${ks.length} verset${ks.length>1?'s':''}. Bible Péniel, ${day}.`]];
     let miss=0;const SC={},RC={};
     const res=async b=>{if(!(b in SC)){SC[b]=null;if(RES.includes(b))try{SC[b]=await get('resumes',b)}catch(e){if(o.s||o.o)miss++}}return SC[b]};
     const ref=async b=>{if(!(b in RC)){RC[b]=null;try{RC[b]=await get('ref',b)}catch(e){miss++}}return RC[b]};
@@ -1566,7 +1569,7 @@ async function showIntro(b){
   const row=(k,v)=>v?`<dt>${k}</dt><dd>${refsFmt(esc(v))}</dd>`:'';
   const cle=F.cle?`<button class="clev" data-cle="${esc(F.cle)}">${refsFmt(esc(F.cle))} ›</button>`:'';
   let h=`<div class="ihead ${P.k}"><span class="ip">${P.n} · ${P.g}</span><h3>${esc(bk.n)}</h3><p>${esc(F.nom||'')}</p></div>`;
-  if(F.auteur)h+=`<div class="fiche ${P.k}"><dl data-hd="fib:${b}">${row('Auteur',F.auteur)}${row('Date',F.date)}${row('Destinataires',F.dest)}${row('But',F.but)}${row('Thème',F.theme)}${F.cle?`<dt>Verset clé</dt><dd>${cle}</dd>`:''}</dl><p class="src">Fiche : synthèse rédigée pour la Bible du Dr Arkad, selon les positions traditionnelles ; les points discutés sont signalés.</p></div>`;
+  if(F.auteur)h+=`<div class="fiche ${P.k}"><dl data-hd="fib:${b}">${row('Auteur',F.auteur)}${row('Date',F.date)}${row('Destinataires',F.dest)}${row('But',F.but)}${row('Thème',F.theme)}${F.cle?`<dt>Verset clé</dt><dd>${cle}</dd>`:''}</dl><p class="src">Fiche : synthèse rédigée pour la Bible Péniel par le Dr Arkad, selon les positions traditionnelles ; les points discutés sont signalés.</p></div>`;
   if(I.k&&I.k.length)h+=`<div class="pr" data-intro-k>${I.k.map((g,i)=>g.length>1?`<button class="pchip" aria-expanded="false" data-i="${i}">${esc(g.length>2?relab(g[0],g[2]):g[0])}</button>`:`<span>${esc(g[0])}</span>`).join('')}<div class="pout"></div></div>`;
   if(I.p&&I.p.length)h+=`<h4>Présentation <small>Segond 1910</small></h4><div data-hd="int:${b}">`+I.p.map(([t,x])=>t==='li'?`<p class="ili">${refsFmt(esc(x))}</p>`:`<p>${refsFmt(esc(x))}</p>`).join('')+'</div>';
   if(I.pl&&I.pl.length)h+=`<h4>Plan du livre</h4><ol class="plan">${I.pl.map(([t,rg,lv,dc,dv])=>`<li class="lv${lv}"><button ${dc?`data-pl="${dc},${dv}"`:'disabled'}><span>${esc(t)}</span><em>${esc(rg)}</em></button></li>`).join('')}</ol>`;
@@ -1656,7 +1659,7 @@ async function audioStart(fromV,auto){
   AUD={q,i,playing:true};$('#audBar').classList.add('on');document.body.classList.add('has-bar');$('#aPlay').textContent='❚❚';
   $('#aSpeed').textContent=(cfg.rate||1)+'×';
   keepAwake();
-  if('mediaSession' in navigator&&'MediaMetadata' in window)try{navigator.mediaSession.metadata=new MediaMetadata({title:`${book(pos.b).n} ${pos.c}`,artist:'Bible du Dr Arkad'});navigator.mediaSession.setActionHandler('pause',audioToggle);navigator.mediaSession.setActionHandler('play',audioToggle);navigator.mediaSession.setActionHandler('nexttrack',()=>audioJump(1));navigator.mediaSession.setActionHandler('previoustrack',()=>audioJump(-1))}catch(e){}
+  if('mediaSession' in navigator&&'MediaMetadata' in window)try{navigator.mediaSession.metadata=new MediaMetadata({title:`${book(pos.b).n} ${pos.c}`,artist:'Bible Péniel'});navigator.mediaSession.setActionHandler('pause',audioToggle);navigator.mediaSession.setActionHandler('play',audioToggle);navigator.mediaSession.setActionHandler('nexttrack',()=>audioJump(1));navigator.mediaSession.setActionHandler('previoustrack',()=>audioJump(-1))}catch(e){}
   speakCur();
 }
 function speakCur(){
@@ -2143,7 +2146,7 @@ $('#menuB').addEventListener('click',async e=>{const q=s=>e.target.closest(s);
     if(m){if(syncAsk())syncOn({id:m[1],key:m[2],last:0,err:''})}
     else $('#pasteMsg').textContent=/\/exec/.test(v)?'Ceci est l’adresse Google, pas le lien secret. Sur l’ordinateur, touchez « Copier le lien ».':'Ce n’est pas le bon lien. Sur l’ordinateur, touchez « Copier le lien ».'}
   if(q('[data-synclink],[data-synccopy]')){const u=`${location.origin}${location.pathname}#relier=${SYNC.id}.${SYNC.key}`;
-    if(q('[data-synclink]')&&navigator.share){try{await navigator.share({title:'Relier ma Bible',text:'Lien privé pour relier ma Bible du Dr Arkad. À ouvrir sur mon autre appareil : '+u});return}catch(x){if(x.name==='AbortError')return}}
+    if(q('[data-synclink]')&&navigator.share){try{await navigator.share({title:'Relier ma Bible',text:'Lien privé pour relier ma Bible Péniel. À ouvrir sur mon autre appareil : '+u});return}catch(x){if(x.name==='AbortError')return}}
     try{await navigator.clipboard.writeText(u);toast('Lien copié : envoyez-le vous, puis ouvrez-le sur l’autre appareil',4000)}catch(x){prompt('Copiez ce lien et ouvrez-le sur l’autre appareil',u)}}
   if(q('[data-syncoff]')&&confirm('Arrêter la synchronisation sur cet appareil ? Vos notes restent ici et dans votre Drive.')){SYNC=null;try{localStorage.removeItem('sync');localStorage.removeItem('sbase')}catch(x){}syncBar();openMenu('sync')}
 });
