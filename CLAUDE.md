@@ -4,7 +4,7 @@ Propriétaire : Kraidy (pasteur, docteur en théologie, Abidjan). Répondre **to
 Proposer le meilleur, dire la vérité, ne pas flatter. Avant un gros développement : reformuler la demande et confirmer.
 
 ## Le projet
-Nom affiché depuis le 12-12-2026 : **Bible Péniel**, en mémoire de l'Apôtre Péniel Houmbadji Patrick (fondateur de l'église Mission God), dont la méthode (Histoire, Loi, Prophétie, Poésie) structure la Bible ; page Menu › « En mémoire de ». Le dépôt, l'adresse du site et les clés de stockage gardent l'ancien nom. Le programme de synchronisation (`GS`, fichier Drive « Bible du Dr Arkad - synchronisation ») garde aussi l'ancien nom, sinon la synchro installée casserait.
+Nom affiché depuis le 12-12-2026 : **Bible Péniel** (aucune mention « En mémoire de », retirée à la demande de Kraidy). Le dépôt, l'adresse du site et les clés de stockage gardent l'ancien nom. Le programme de synchronisation (`GS`, fichier Drive « Bible du Dr Arkad - synchronisation ») garde aussi l'ancien nom, sinon la synchro installée casserait.
 
 Bible d'étude PWA hors connexion, publiée sur GitHub Pages (branche `main`, racine) :
 https://kraidy-armel.github.io/bible-dr-arkad/
