@@ -1137,13 +1137,14 @@ async function readBackup(t){
 const okPlan=(k,v)=>{if(k==='_')return !!v&&typeof v==='object';const m=k.match(/^(\S+) (\d+)(?::\d+)?$/);return !!m&&!!book(m[1])&&+m[2]<=book(m[1]).ch&&v>0};
 function menuHome(){
   $('#menuT').textContent='Menu';
-  $('#menuB').innerHTML=`<button class="mi" data-m="grid">Ma grille (Pensée, Identité, Volonté, Œuvre, Modèle)</button><button class="mi" data-m="notes">Mes notes et surlignages</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="plan">Plan de lecture${plan._?`<span class="cnt">${planPct()}</span>`:''}</button><button class="mi" data-m="sermon">Préparer une prédication</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="sync">Synchroniser mes appareils${SYNC?`<span class="cnt">${SYNC.err?'à vérifier':'activé'}</span>`:''}</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
+  $('#menuB').innerHTML=`<button class="mi" data-m="notes">Mes notes, surlignages et grille</button><button class="mi" data-m="themes">Mes thèmes</button><button class="mi" data-m="plan">Plan de lecture${plan._?`<span class="cnt">${planPct()}</span>`:''}</button><button class="mi" data-m="sermon">Préparer une prédication</button><button class="mi" data-m="cfg">Réglages</button><button class="mi" data-m="sync">Synchroniser mes appareils${SYNC?`<span class="cnt">${SYNC.err?'à vérifier':'activé'}</span>`:''}</button><button class="mi" data-m="save">Sauvegarder mes notes${backupDue()?'<span class="due">à faire</span>':''}</button><button class="mi" data-m="about">À propos de cette Bible</button>`;
 }
 $('#bMenu').onclick=()=>{menuHome();sheet('#shMenu')};
 async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=await get('darby',m[1]);return D.t[m[2]-1][m[3]-1]}catch(e){return ''}}
 const kLabel=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return label(m[1],+m[2],+m[3])};
 const kOrder=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return B.findIndex(b=>b.c===m[1])*1e6+m[2]*1e3+ +m[3]};
 const noteLine=k=>notes[k]||themes[k]||VOX[k]?`<span class="nl">${notes[k]?'✎ '+esc(notes[k]):''}${VOX[k]?`<i>${VOX[k].length} note${VOX[k].length>1?'s':''} audio</i>`:''}${themes[k]?`<i>${themes[k].map(esc).join(' · ')}</i>`:''}</span>`:'';
+async function gridList(){let h='';for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));h+=`<div class="sec">Ma grille · ${nm} (${ks.length})</div>`+await listKeys(ks,noteLine)}return h}
 async function listKeys(keys,extra){
   keys.sort((a,b)=>kOrder(a)-kOrder(b));
   const rows=await Promise.all(keys.map(async k=>`<button class="res" data-k="${esc(k)}"><b>${esc(kLabel(k))}</b><span>${esc(await verseText(k))}</span>${extra?extra(k):''}</button>`));
@@ -1163,11 +1164,9 @@ async function openMenu(w){
   menuAt=w;const B2=$('#menuB');
   if(w==='home'){menuHome();return}
   const back='<button class="tb" data-m="home" style="margin-bottom:10px">‹ Menu</button>';
-  if(w==='grid'){$('#menuT').textContent='Ma grille';let h=back+partChips();
-    for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));h+=`<div class="sec">${nm} (${ks.length})</div>`+await listKeys(ks,noteLine)}
-    B2.innerHTML=h}
+  if(w==='grid'){openMenu('notes');return}
   if(w==='notes'){$('#menuT').textContent='Mes notes';await voxReady;const ks=[...new Set([...Object.keys(notes),...Object.keys(VOX)])].filter(inPart),mk=Object.keys(marks).filter(k=>!notes[k]&&!VOX[k]&&inPart(k));
-    B2.innerHTML=back+(ks.length?'<div class="row"><button class="tb" data-nsearch>Rechercher dans mes notes</button></div>':'')+exBlock()+partChips()+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk);exCount()}
+    B2.innerHTML=back+(ks.length?'<div class="row"><button class="tb" data-nsearch>Rechercher dans mes notes</button></div>':'')+exBlock()+partChips()+`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine)+`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk)+await gridList();exCount()}
   if(w==='themes'){$('#menuT').textContent='Mes thèmes';const T=allThemes(true);
     B2.innerHTML=back+(T.length?'<input class="sin" data-thf type="search" placeholder="Chercher un thème" aria-label="Chercher un thème" autocomplete="off" style="margin-bottom:8px">':'')+(T.length?T.map(t=>{const n=Object.values(themes).filter(x=>x.includes(t)).length;return `<button class="mi" data-m="th:${esc(t)}">${esc(t)}<span class="cnt">${n} verset${n>1?'s':''}</span></button>`}).join(''):'<div class="info">Aucun thème pour l’instant. Touchez un verset, puis « Note » : vous pourrez le relier à un ou plusieurs thèmes.</div>')}
   if(w.startsWith('th:')){const t=w.slice(3);$('#menuT').textContent=t;
