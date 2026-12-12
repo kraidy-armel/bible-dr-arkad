@@ -1,0 +1,9 @@
+# Titres ajoutés (Dr Arkad, essai du 12-12-2026) pour les péricopes sans titre propre dans le Segond.
+# Une ligne par péricope : chapitre:verset de début | titre court, à la lettre du texte, sans application.
+1:15 | Prière de Paul : connaître l’espérance de l’appel et la puissance de Dieu
+2:19 | Concitoyens des saints, temple saint et habitation de Dieu
+3:14 | Prière de Paul : connaître l’amour du Christ
+5:3 | Marcher comme des enfants de lumière
+5:15 | Marcher sagement, remplis de l’Esprit
+6:1 | Enfants et pères
+6:5 | Esclaves et maîtres

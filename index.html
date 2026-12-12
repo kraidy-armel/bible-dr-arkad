@@ -59,7 +59,7 @@ main{max-width:max(760px,calc(var(--fs)*36));width:100%;margin:0 auto;padding:14
 .back{display:none;margin:0 0 10px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 14px;font:500 14px Inter,system-ui,sans-serif;min-height:40px}
 .back.on{display:inline-block}
 .chap{font:600 13px Inter,system-ui,sans-serif;color:var(--gold);margin:4px 0 2px}
-h2{font:700 calc(var(--fs)*1.35)/1.25 var(--serif);margin:1.6em 0 .25em}
+h2{font:700 calc(var(--fs)*1.35)/1.25 var(--serif);margin:1.6em 0 .25em}.tadd{font:italic 700 calc(var(--fs)*1.15)/1.25 var(--serif);margin:1.3em 0 .2em}
 .chap+h2{margin-top:.5em}
 .pr{font:italic 700 calc(var(--fs)*.92)/1.6 var(--serif);color:var(--ink);margin:1.3em 0 .8em}
 h2+.pr{margin-top:.1em}
@@ -494,6 +494,8 @@ document.addEventListener('change',e=>{
 });
 
 /* ---------- lecture ---------- */
+// titres ajoutés aux péricopes sans titre propre (outils/titres.py), en italique pour les distinguer du Segond
+let TT=null,TTp=null;const ttLoad=()=>TT?Promise.resolve(TT):TTp||(TTp=fetch('data/titres.json').then(r=>r.ok?r.json():{}).then(d=>TT=d).catch(()=>{TTp=null;return {}}));
 async function render(b,c,opts={}){
   micStop();chsClear();
   const bk=book(b); c=Math.min(Math.max(1,c),bk.ch);
@@ -504,6 +506,7 @@ async function render(b,c,opts={}){
   try{[X,R]=await Promise.all([lecture(b,c),get('ref',b)]); if(cfg.lsg&&X.V!=='lsg')L=await get('lsg',b)}
   catch(e){main.innerHTML='<p class="load">Ce livre n’est pas encore enregistré sur le téléphone. Connectez-vous une fois à internet pour le télécharger.</p>';return}
   let S=null;if(RES.includes(b)){try{S=await get('resumes',b)}catch(e){}} // le sujet du chapitre est facultatif
+  await ttLoad().catch(()=>{});const TA=(TT&&TT[b])||{};
   if(pos.b!==b||pos.c!==c)return; // un autre chapitre a été demandé entre-temps
   const vs=X.t; let h='';
   if(X.rate)toast(`${verName(X.rate)} n’est pas encore enregistrée : texte de Darby affiché. Connectez-vous à internet.`,5000);
@@ -521,6 +524,7 @@ async function render(b,c,opts={}){
   const rpi=planInAt(b,c);
   vs.forEach((t,i)=>{
     const n=i+1;
+    {const ta=TA[`${c}:${n}`];if(ta&&!R.m.some(m=>m[0]==='s'&&m[2]===c&&m[3]===n))h+=`<h3 class="tadd" title="Titre ajouté (pas dans le Segond)">${esc(ta)}</h3>`}
     R.m.forEach((m,mi)=>{if(m[2]===c&&m[3]===n){h+=m[0]==='s'?`<h2>${esc(m[1])}</h2>`:rLine(m[1],mi,m[4])}});
     const k=key(b,c,n),has=!!R.r[`${c}:${n}`],tg=null,mk=marks[k]===true?'jaune':marks[k];
     let ls='';if(L){const [lc,lv]=d2l(b,c,n);const lt=L[lc-1]&&L[lc-1][lv-1];if(lt)ls=`<span class="ls">${esc(lt)}</span>`}
@@ -875,7 +879,7 @@ const planRead=u=>!!planT(u),planCur=()=>{const P=plan._;return P&&PLANS.some(x=
 const planPct=()=>{const P=planCur();if(!P)return '';const L=planList(P);return L.length?Math.floor(L.filter(planRead).length*100/L.length)+' %':''};
 const planN=P=>Math.min(20,Math.max(1,+P.n||(P.m==='p'?1:3)));
 const perRef=u=>`${u[0]==='PSA'?'Psaume':book(u[0]).n} `+(u.length<3?u[1]:u[0]!=='OBA'&&!u[5]&&!u[6]?u[1]:`${u[1]}:${u[2]}`+(u[3]!==u[1]?`–${u[3]}:${u[4]}`:u[4]>u[2]?`-${u[4]}`:''));
-const planNm=u=>u[5]?(u[6]?`${perRef(u)} · ${u[5]}`:u[5]):perRef(u),planUn=(P,n)=>(P.m==='p'?'péricope':'chapitre')+(n>1?'s':'');
+const planNm=u=>{const ta=u[6]&&TT&&TT[u[0]]?.[`${u[1]}:${u[2]}`];return ta||(u[5]?(u[6]?`${perRef(u)} · ${u[5]}`:u[5]):perRef(u))},planUn=(P,n)=>(P.m==='p'?'péricope':'chapitre')+(n>1?'s':'');
 function planMark(u,on,t){
   if(on)plan[planKey(u)]=t||Date.now();
   else{ // péricope comptée lue par ses chapitres : les autres péricopes de ces chapitres restent lues
