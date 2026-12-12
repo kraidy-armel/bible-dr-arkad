@@ -39,6 +39,6 @@
     <path d="M280 318 C312 302 352 298 394 306"/><path d="M280 348 C312 332 352 328 394 336"/><path d="M280 378 C312 362 352 358 394 366"/>
   </g>
   </g>
-  <text x="256" y="470" text-anchor="middle" font-family="'Noto Serif','DejaVu Serif',Georgia,serif" font-weight="700" font-size="66" letter-spacing="10" fill="url(#gold)">ARKAD</text>
-  <text x="256" y="404" text-anchor="middle" font-family="'Noto Serif','DejaVu Serif',Georgia,serif" font-size="22" letter-spacing="9" fill="#efe4cc" opacity=".85">BIBLE DU DR</text>
+  <text x="256" y="470" text-anchor="middle" font-family="'Noto Serif','DejaVu Serif',Georgia,serif" font-weight="700" font-size="62" letter-spacing="8" fill="url(#gold)">PÉNIEL</text>
+  <text x="256" y="404" text-anchor="middle" font-family="'Noto Serif','DejaVu Serif',Georgia,serif" font-size="22" letter-spacing="9" fill="#efe4cc" opacity=".85">BIBLE</text>
 </svg>
