@@ -260,7 +260,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .thb{border:1px solid var(--line);background:var(--bg);border-radius:18px;min-height:38px;padding:4px 13px;font-size:13.5px;font-weight:500}.thb[aria-pressed=true]{background:var(--goldbg);border-color:var(--gold);font-weight:600}.thb[aria-pressed=true]::before{content:"✓ "}
 .thbox .ths .thb::before{content:none}
 .rrow{display:flex;justify-content:flex-end;gap:2px;margin:-4px 0 0}.rrow .mnew{border:0;background:none;min-height:28px;padding:2px 8px;font:600 12.5px Inter,system-ui,sans-serif;color:var(--gold);white-space:nowrap}.rrow .mnew+.mnew{border-left:1px solid var(--line);border-radius:0}.totext{flex:none;border:1px solid var(--gold);background:var(--goldbg);color:var(--ink);border-radius:20px;min-height:40px;padding:4px 14px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap}
-.qb{display:flex;align-items:center;gap:6px;margin-top:12px}.qb>span{font-size:12.5px;font-weight:600;color:var(--soft);margin-right:4px}
+
 .thadd{display:flex;gap:6px;margin-top:8px}.thadd input{flex:1;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:4px 14px;font-size:16px;min-height:38px}
 .res .nl{display:block;font:14px/1.5 Inter,sans-serif;color:var(--soft);margin-top:4px;white-space:pre-line}.res .nl i{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--gold)}
 .mi .cnt{float:right;color:var(--soft);font-size:14px}
@@ -593,7 +593,7 @@ async function togglePanel(n){
   <section class="vs" data-vs="words"></section>
   <section class="vs" data-vs="comp"></section>
   <section class="vs" data-vs="note"><div class="vth" data-vthb>${vthHtml(k)}</div><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><button class="mic" data-corr><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 4.5 4.5L20 6"/></svg><span>Corriger</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="cor" data-cor aria-live="polite"></div><div class="vox" data-vox>${voxHtml(k)}</div></section>
-  <section class="vs" data-vs="class"><div class="thl">Ma grille <i>un seul axe par verset</i></div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}"><b aria-hidden="true">${g==='O'?'Œ':g}</b>${nm}</button>`).join('')}</div>${qualBox(k)}<div class="thbox">${thBox(k)}</div></section>
+  <section class="vs" data-vs="class"><div class="thl">Ma grille <i>un seul axe par verset</i></div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}"><b aria-hidden="true">${g==='O'?'Œ':g}</b>${nm}</button>`).join('')}</div><div class="thbox">${thBox(k)}</div></section>
   <div data-bann="${n}">${banBtn(c,n)}</div>
   <div class="acts">${act('listen','Écouter')}${act('share','Partager')}${act('select','Plusieurs')}</div>
   </div>`;
@@ -947,13 +947,8 @@ const planView=()=>{const x=$('#planBox');if(x)x.innerHTML=planEnd(pos.b,pos.c);
   if(scrollY>60){let f=0;for(const v of main.querySelectorAll('.v[data-v]'))if(v.getBoundingClientRect().bottom>y){f=1;n=+v.dataset.v;break}if(!f)return}
   store.set('posv',{...pos,v:n})},700)},{passive:true})}
 
-/* ---------- bonne ou mauvaise identité, bon ou mauvais modèle (plan de prédication du Dr Arkad) ---------- */
-const QUAL={hist:['Identité',['b','Bonne'],['m','Mauvaise']],poe:['Modèle',['b','Bon'],['m','Mauvais']]};
+/* qual (bonne/mauvaise identité) : choix retiré par le Dr Arkad le 12-12-2026 ; les données déjà saisies restent stockées sans être affichées */
 const kPer=k=>perOf(B.findIndex(b=>b.c===k.split(' ')[0]))?.k;
-const qualBox=k=>{const Q=QUAL[kPer(k)];return Q?`<div class="qb"><span>${Q[0]}</span>${Q.slice(1).map(([v,n])=>`<button class="thb" data-qual="${v}" aria-pressed="${qual[k]===v}">${n}</button>`).join('')}</div>`:''};
-$('#app').addEventListener('click',e=>{const b=e.target.closest('[data-qual]');if(!b)return;const k=b.closest('[data-k]').dataset.k,v=b.dataset.qual;
-  if(qual[k]===v)delete qual[k];else qual[k]=v;saveAll();b.parentNode.querySelectorAll('[data-qual]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.qual===qual[k]))});
-
 /* ---------- thèmes ---------- */
 const THEMES0=['Alliance','Foi','Grâce','Prière']; // proposés d'office ; la personne ajoute les siens
 // Les axes de la grille ne sont pas des thèmes. Les anciens thèmes qui les doublaient passent dans la grille ;
@@ -1287,9 +1282,6 @@ async function sermon(kind,btn){
     for(const [i,P] of PERIODS.entries()){const G=ks.filter(k=>kPer(k)===P.k);
       L.push(['h',`${PN[i]}. ${P.n} : ${P.g}`],['t',P.d+'.']);
       if(!G.length)L.push(['n','Aucun verset.']);
-      else if(QUAL[P.k]){const Q=QUAL[P.k];
-        for(const [qv,qn] of [[Q[1][0],`${Q[1][1]} ${Q[0].toLowerCase()}`],[Q[2][0],`${Q[2][1]} ${Q[0].toLowerCase()}`],[null,'À préciser']]){
-          const H=G.filter(k=>(qual[k]||null)===qv);if(!H.length&&!qv)continue;L.push(['c',qn]);if(H.length)await group(H);else L.push(['n','Aucun verset.'])}}
       else await group(G);
       L.push(['lab','Ma conclusion'],['blank',''],['blank',''],['blank',''],['blank',''])}
     if(miss)toast('Certains textes ne sont pas enregistrés sur cet appareil : connectez-vous et recommencez',4500);
