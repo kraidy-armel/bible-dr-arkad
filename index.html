@@ -1398,7 +1398,7 @@ function comEnd(C,R,c){
 // Blocs [genre, texte] : p paragraphe, n note, h titre, d partie à déplier. Le texte est déjà échappé par outils/.
 function comBlocks(x){
   let o='',d=false;
-  for(const [k,t] of x){
+  for(let [k,t] of x){
     t=refsFmt(t);
     if(k==='d'){o+=(d?'</details>':'')+`<details class="cdet"><summary>${t}</summary>`;d=true}
     else if(k==='h')o+=`<h4>${t}</h4>`;
