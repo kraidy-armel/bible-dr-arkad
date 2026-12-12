@@ -258,7 +258,8 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .mi{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 4px;font-size:16px}
 .thl{font-size:12.5px;font-weight:600;color:var(--soft);margin:12px 0 6px}.ths{display:flex;flex-wrap:wrap;gap:6px}
 .thb{border:1px solid var(--line);background:var(--bg);border-radius:18px;min-height:38px;padding:4px 13px;font-size:13.5px;font-weight:500}.thb[aria-pressed=true]{background:var(--goldbg);border-color:var(--gold);font-weight:600}.thb[aria-pressed=true]::before{content:"✓ "}
-.ths .thb::before{content:none}
+.thbox .ths .thb::before{content:none}
+.qb{display:flex;align-items:center;gap:6px;margin-top:12px}.qb>span{font-size:12.5px;font-weight:600;color:var(--soft);margin-right:4px}
 .thadd{display:flex;gap:6px;margin-top:8px}.thadd input{flex:1;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:4px 14px;font-size:16px;min-height:38px}
 .res .nl{display:block;font:14px/1.5 Inter,sans-serif;color:var(--soft);margin-top:4px;white-space:pre-line}.res .nl i{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--gold)}
 .mi .cnt{float:right;color:var(--soft);font-size:14px}
@@ -291,7 +292,7 @@ body.has-bar main{padding-bottom:120px}
 #pv{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;flex-direction:column}#pv[hidden]{display:none}
 .pvh{display:flex;align-items:center;gap:8px;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) var(--px) 8px;border-bottom:1px solid var(--line);font-family:Inter,system-ui,sans-serif}.pvh b{flex:1;font-size:16px}.pvh .btn{width:auto;min-height:40px;padding:0 16px;margin:0}
 .pvb{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 8px 40px}
-.pvp{background:#fff;color:#000;max-width:760px;margin:0 auto;padding:22px 18px;border-radius:4px;box-shadow:0 4px 24px rgba(0,0,0,.3);font:15px/1.5 var(--serif)}.pvp h1{font-size:24px;margin:0;line-height:1.2}.pvp h2{font-size:19px;margin:20px 0 6px}.pvp h3{font-size:15px;margin:14px 0 3px;color:#7a5a17}.pvp h4{font-size:15px;margin:12px 0 3px}.pvp p{margin:0 0 6px}.pvp .x-v{font-style:italic;padding-left:18px}.pvp .x-lab{font-weight:700;font-size:12.5px;color:#555;margin:8px 0 1px}.pvp .x-o{font-size:14px;text-align:justify}.pvp .x-sub,.pvp .x-t,.pvp .x-x{color:#555;font-size:12.5px}
+.pvp{background:#fff;color:#000;max-width:760px;margin:0 auto;padding:22px 18px;border-radius:4px;box-shadow:0 4px 24px rgba(0,0,0,.3);font:15px/1.5 var(--serif)}.pvp h1{font-size:24px;margin:0;line-height:1.2}.pvp h2{font-size:19px;margin:20px 0 6px}.pvp h3{font-size:15px;margin:14px 0 3px;color:#7a5a17}.pvp h4{font-size:15px;margin:12px 0 3px}.pvp p{margin:0 0 6px}.pvp .x-v{font-style:italic;padding-left:18px}.pvp .x-lab{font-weight:700;font-size:12.5px;color:#555;margin:8px 0 1px}.pvp .x-o{font-size:14px;text-align:justify}.pvp .x-sub,.pvp .x-t,.pvp .x-x{color:#555;font-size:12.5px}.pvp .x-blank{border-bottom:1px dotted #999;height:1.7em;margin:0}
 #print{display:none}.fsz{display:flex;align-items:center;gap:8px;min-height:64px}.fsz button{flex:none;width:56px;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 18px var(--serif)}.fsz button:disabled{opacity:.35}.fsz span{flex:1;text-align:center;font:var(--fs)/1.2 var(--serif);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .wdv{font:var(--fs)/1.75 var(--serif);margin:0 0 8px}.wd{border:0;background:none;font:inherit;color:inherit;padding:0;border-bottom:2px solid color-mix(in srgb,var(--gold) 60%,transparent);line-height:1.4}
 .wl{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:6px 2px}.wl b{flex:none;width:42%;font:400 22px/1.3 "Times New Roman","Noto Serif Hebrew","Noto Serif",serif;text-align:left}.wl span{flex:1;font-size:14px;color:var(--soft)}.wl em{display:block;font-style:normal;color:var(--ink);font-weight:600}
@@ -300,7 +301,7 @@ body.has-bar main{padding-bottom:120px}
 .parts button{font-size:13px!important;padding:4px 9px!important}
 .thdd{position:relative;margin-top:8px}.thdd input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:4px 14px;font-size:16px;min-height:38px;color:var(--ink)}.ths:empty{display:none}.ths{margin-bottom:2px}
 .thlist{margin-top:4px;max-height:220px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:4px 0}.thlist[hidden]{display:none}
-.tho{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 14px;font-size:14.5px;color:var(--ink);min-height:40px}.tho[aria-selected=true]{font-weight:700}.tho[aria-selected=true]::before{content:"✓ ";color:var(--gold)}.tho.add{color:var(--gold);font-weight:600;border-bottom:1px solid var(--line)}.tho.none{color:var(--soft);margin:0}.thb[aria-pressed=true]::after{content:" ✕";font-weight:400;color:var(--soft)}
+.tho{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 14px;font-size:14.5px;color:var(--ink);min-height:40px}.tho[aria-selected=true]{font-weight:700}.tho[aria-selected=true]::before{content:"✓ ";color:var(--gold)}.tho.add{color:var(--gold);font-weight:600;border-bottom:1px solid var(--line)}.tho.none{color:var(--soft);margin:0}.thbox .ths .thb::after{content:" ✕";font-weight:400;color:var(--soft)}
 .vth{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}.vth:empty{display:none}.vth>span{font-size:12.5px;font-weight:600;color:var(--soft);width:100%}.vthc{border:1.5px solid var(--gold);background:var(--goldbg);color:var(--ink);border-radius:18px;min-height:36px;padding:5px 13px;font-family:inherit;font-weight:700;font-size:14px;line-height:1.2;text-align:left}.vthc::after{content:" ›";color:var(--gold)}.thb.new{border-style:dashed;background:none;color:var(--soft)}
 /* fenêtre du verset */
 .panel.vp{padding:0;border-radius:20px;overflow:hidden}.vp [hidden]{display:none!important}
@@ -333,7 +334,7 @@ select.psel{display:none}.sel{display:flex;align-items:center;gap:10px;width:100
 @media (min-width:700px){.panelhost .vp .dots{justify-content:flex-start;gap:8px;padding-left:16px}#shNav .sh,#shNav .sb{max-width:1040px}.abg,.abg:not(.num){grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media (min-width:900px){.sh,.sb{max-width:860px}.abg{grid-template-columns:repeat(11,minmax(0,1fr))}}
 @media (max-height:500px){.pbars{display:none}.top .in{padding-top:3px;padding-bottom:3px}.brand{display:none}.logo{width:34px;height:34px}.ib{width:40px;height:40px}.sh{padding-top:5px;padding-bottom:5px}}
-@media print{@page{margin:20mm}:root{color-scheme:light!important}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12pt/1.5 var(--serif)}#print h1{font-size:22pt;margin:0}#print h2{font-size:16pt;margin:18pt 0 6pt;break-after:avoid}#print h3{font-size:12pt;margin:12pt 0 3pt;color:#7a5a17;break-after:avoid}#print p{margin:0 0 6pt}#print .x-v{font-style:italic;padding-left:6mm}#print h4{font-size:12pt;margin:10pt 0 3pt;break-after:avoid}#print .x-lab{font-weight:700;font-size:10pt;color:#555;margin:6pt 0 1pt;break-after:avoid}#print .x-o{font-size:11pt;text-align:justify}#print .x-sub,#print .x-t,#print .x-x{color:#555;font-size:10pt}}
+@media print{@page{margin:20mm}:root{color-scheme:light!important}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12pt/1.5 var(--serif)}#print h1{font-size:22pt;margin:0}#print h2{font-size:16pt;margin:18pt 0 6pt;break-after:avoid}#print h3{font-size:12pt;margin:12pt 0 3pt;color:#7a5a17;break-after:avoid}#print p{margin:0 0 6pt}#print .x-v{font-style:italic;padding-left:6mm}#print h4{font-size:12pt;margin:10pt 0 3pt;break-after:avoid}#print .x-lab{font-weight:700;font-size:10pt;color:#555;margin:6pt 0 1pt;break-after:avoid}#print .x-o{font-size:11pt;text-align:justify}#print .x-sub,#print .x-t,#print .x-x{color:#555;font-size:10pt}#print .x-blank{border-bottom:1px dotted #999;height:1.7em;margin:0}}
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}main.sw-l{animation:swl .25s ease-out}main.sw-r{animation:swr .25s ease-out}
 </style>
 </head>
@@ -397,7 +398,7 @@ const COLORS=[['jaune','#fff27a'],['vert','#c8f2c0'],['bleu','#c9e4ff'],['rose',
 const GRID=[['P','Pensée'],['I','Identité'],['V','Volonté'],['O','Œuvre'],['M','Modèle']];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Mémoire du téléphone indisponible')}}};
 let B=null,BUNDLES=null,MAPS={},cache={},pos=store.get('pos',{b:'GEN',c:1}),open=null,backStack=[];
-let notes=store.get('notes',{}),marks=store.get('marks',{}),tags=store.get('tags',{}),themes=store.get('themes',{}),plan=store.get('plan',{}),pass=store.get('pass',{}),mine=store.get('mine',{}),mt=store.get('mt',{}),cfg=store.get('cfg',{size:'',lsg:false});
+let notes=store.get('notes',{}),marks=store.get('marks',{}),tags=store.get('tags',{}),themes=store.get('themes',{}),plan=store.get('plan',{}),pass=store.get('pass',{}),mine=store.get('mine',{}),qual=store.get('qual',{}),mt=store.get('mt',{}),cfg=store.get('cfg',{size:'',lsg:false});
 const main=$('#main');
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||2200)}
 function book(c){return B.find(b=>b.c===c)}
@@ -438,20 +439,20 @@ function refsFmt(t){
     return refTxt(b.c,c,v)+tail.replace(/(\d+)[:.](\d+)/g,'$1\u00a0:$2')})}
 /* Notes, surlignages et grille vivent dans la mémoire de l'appareil. mt garde la date de chaque modification
    (« n|GEN 1:1 » → ms) pour pouvoir réunir les notes du PC et du téléphone. */
-const KINDS=[['n',()=>notes],['m',()=>marks],['t',()=>tags],['h',()=>themes],['p',()=>plan],['x',()=>pass],['r',()=>mine]];
+const KINDS=[['n',()=>notes],['m',()=>marks],['t',()=>tags],['h',()=>themes],['p',()=>plan],['x',()=>pass],['r',()=>mine],['q',()=>qual]];
 let SYNC=store.get('sync',null),syncT=0,syncRun=false; // liaison avec le Drive de la personne (voir « synchronisation »)
 let snap;const takeSnap=()=>{snap=KINDS.map(([,g])=>structuredClone(g()))};takeSnap();
 function saveAll(){
   const now=Date.now();let ch=false;
   KINDS.forEach(([p,g],i)=>{const a=snap[i],b=g();for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[k])!==JSON.stringify(b[k])){mt[p+'|'+k]=now;ch=true}});
   if(ch)syncSoon();
-  takeSnap();store.set('notes',notes);store.set('marks',marks);store.set('tags',tags);store.set('themes',themes);store.set('plan',plan);store.set('pass',pass);store.set('mine',mine);store.set('mt',mt);
+  takeSnap();store.set('notes',notes);store.set('marks',marks);store.set('tags',tags);store.set('themes',themes);store.set('plan',plan);store.set('pass',pass);store.set('mine',mine);store.set('qual',qual);store.set('mt',mt);
   if(!saveAll.p){saveAll.p=1;try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}} // demande au navigateur de ne pas effacer les notes
 }
 // en quittant, on n'écrit que s'il reste une note non enregistrée ; et on suit les notes écrites dans un autre onglet
 const flush=()=>{if(KINDS.some(([,g],i)=>JSON.stringify(g())!==JSON.stringify(snap[i])))saveAll()};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-addEventListener('storage',e=>{if(!['notes','marks','tags','themes','plan','pass','mine','mt'].includes(e.key))return;notes=store.get('notes',{});marks=store.get('marks',{});tags=store.get('tags',{});themes=store.get('themes',{});plan=store.get('plan',{});pass=store.get('pass',{});mine=store.get('mine',{});mt=store.get('mt',{});takeSnap();hlPaint()});
+addEventListener('storage',e=>{if(!['notes','marks','tags','themes','plan','pass','mine','qual','mt'].includes(e.key))return;notes=store.get('notes',{});marks=store.get('marks',{});tags=store.get('tags',{});themes=store.get('themes',{});plan=store.get('plan',{});pass=store.get('pass',{});mine=store.get('mine',{});qual=store.get('qual',{});mt=store.get('mt',{});takeSnap();hlPaint()});
 const SIZES=[15,17,20,22,24,27,31,36],fsBase=()=>matchMedia('(min-width:1600px)').matches?24:matchMedia('(min-width:700px) and (min-height:600px)').matches?22:20, // sans choix personnel, la taille suit l'écran
   fsOf=()=>cfg.fs===23?24:SIZES.includes(cfg.fs)?cfg.fs:({m:17,l:24,xl:27})[cfg.size]||fsBase();
 function applyCfg(){document.body.style.setProperty('--fs',fsOf()+'px');document.documentElement.dataset.police=cfg.police||'times';document.documentElement.style.colorScheme=['light','dark'].includes(cfg.theme)?cfg.theme:''}
@@ -591,7 +592,7 @@ async function togglePanel(n){
   <section class="vs" data-vs="words"></section>
   <section class="vs" data-vs="comp"></section>
   <section class="vs" data-vs="note"><div class="vth" data-vthb>${vthHtml(k)}</div><textarea data-note placeholder="Écrivez votre note…" aria-label="Votre note">${esc(notes[k]||'')}</textarea><div class="dict"><button class="mic" data-mic aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><button class="mic" data-corr><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 4.5 4.5L20 6"/></svg><span>Corriger</span></button><span class="dmsg" role="status">Ou touchez la note, puis le micro de votre clavier.</span></div><div class="cor" data-cor aria-live="polite"></div><div class="vox" data-vox>${voxHtml(k)}</div></section>
-  <section class="vs" data-vs="class"><div class="thl">Ma grille <i>un seul axe par verset</i></div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}"><b aria-hidden="true">${g==='O'?'Œ':g}</b>${nm}</button>`).join('')}</div><div class="thbox">${thBox(k)}</div></section>
+  <section class="vs" data-vs="class"><div class="thl">Ma grille <i>un seul axe par verset</i></div><div class="vpg">${GRID.map(([g,nm])=>`<button class="tb" data-tag="${g}" aria-pressed="${tags[k]===g}"><b aria-hidden="true">${g==='O'?'Œ':g}</b>${nm}</button>`).join('')}</div>${qualBox(k)}<div class="thbox">${thBox(k)}</div></section>
   <div data-bann="${n}">${banBtn(c,n)}</div>
   <div class="acts">${act('listen','Écouter')}${act('share','Partager')}${act('select','Plusieurs')}</div>
   </div>`;
@@ -945,6 +946,13 @@ const planView=()=>{const x=$('#planBox');if(x)x.innerHTML=planEnd(pos.b,pos.c);
   if(scrollY>60){let f=0;for(const v of main.querySelectorAll('.v[data-v]'))if(v.getBoundingClientRect().bottom>y){f=1;n=+v.dataset.v;break}if(!f)return}
   store.set('posv',{...pos,v:n})},700)},{passive:true})}
 
+/* ---------- bonne ou mauvaise identité, bon ou mauvais modèle (plan de prédication du Dr Arkad) ---------- */
+const QUAL={hist:['Identité',['b','Bonne'],['m','Mauvaise']],poe:['Modèle',['b','Bon'],['m','Mauvais']]};
+const kPer=k=>perOf(B.findIndex(b=>b.c===k.split(' ')[0]))?.k;
+const qualBox=k=>{const Q=QUAL[kPer(k)];return Q?`<div class="qb"><span>${Q[0]}</span>${Q.slice(1).map(([v,n])=>`<button class="thb" data-qual="${v}" aria-pressed="${qual[k]===v}">${n}</button>`).join('')}</div>`:''};
+$('#app').addEventListener('click',e=>{const b=e.target.closest('[data-qual]');if(!b)return;const k=b.closest('[data-k]').dataset.k,v=b.dataset.qual;
+  if(qual[k]===v)delete qual[k];else qual[k]=v;saveAll();b.parentNode.querySelectorAll('[data-qual]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.qual===qual[k]))});
+
 /* ---------- thèmes ---------- */
 const THEMES0=['Alliance','Foi','Grâce','Prière']; // proposés d'office ; la personne ajoute les siens
 // Les axes de la grille ne sont pas des thèmes. Les anciens thèmes qui les doublaient passent dans la grille ;
@@ -1078,7 +1086,7 @@ function backupDue(){const l=store.get('bak',0);if(!l)return Object.keys(notes).
   return Date.now()-l>7*864e5&&(Object.values(mt).some(t=>t>l)||voxAll().some(x=>x.t>l))}
 function backupFile(){const d=new Date(),z=n=>String(n).padStart(2,'0');
   // .txt : les téléphones refusent de partager un fichier .json
-  const j=JSON.stringify({bible:'dr-arkad',v:2,date:d.toISOString(),notes,marks,tags,themes,plan,pass,mine,mt},null,1);
+  const j=JSON.stringify({bible:'dr-arkad',v:2,date:d.toISOString(),notes,marks,tags,themes,plan,pass,mine,qual,mt},null,1);
   return new File(VPACK&&VPACK.n?[j.slice(0,j.lastIndexOf('}')),',"audio":[\n',VPACK.blob,']}']:[j],`bible-dr-arkad-notes-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`,{type:'text/plain'})}
 function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 const canSend=()=>{try{return !!navigator.canShare?.({files:[backupFile()]})}catch(e){return false}};
@@ -1088,10 +1096,10 @@ const bakInfo=()=>{const l=store.get('bak',0);return `<b>${tally()}</b>Dernière
 async function readBackup(t){
   const d=JSON.parse(t.replace(/^\uFEFF/,''));
   if(!d||typeof d!=='object'||!['notes','marks','tags','themes','mine'].some(k=>d[k]&&typeof d[k]==='object'))throw new Error('format');
-  saveAll();store.set('undo',{notes,marks,tags,themes,plan,pass,mine,mt});
+  saveAll();store.set('undo',{notes,marks,tags,themes,plan,pass,mine,qual,mt});
   const im=d.mt&&typeof d.mt==='object'?d.mt:{},r={add:0,upd:0},okK=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return m&&book(m[1])&&+m[2]<=book(m[1]).ch};
-  const ok={n:v=>typeof v==='string'&&v.trim(),m:v=>v===true||COLORS.some(c=>c[0]===v),t:v=>GRID.some(g=>g[0]===v)};
-  [['n',notes,d.notes],['m',marks,d.marks],['t',tags,d.tags]].forEach(([p,cur,inc])=>{
+  const ok={n:v=>typeof v==='string'&&v.trim(),m:v=>v===true||COLORS.some(c=>c[0]===v),t:v=>GRID.some(g=>g[0]===v),q:v=>v==='b'||v==='m'};
+  [['n',notes,d.notes],['m',marks,d.marks],['t',tags,d.tags],['q',qual,d.qual]].forEach(([p,cur,inc])=>{
     for(const [k,b] of Object.entries(inc||{})){
       if(!okK(k)||!ok[p](b))continue;
       const id=p+'|'+k,a=cur[k],ta=mt[id]||0,tb=+im[id]||0;
@@ -1203,7 +1211,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-dlc]'))comOffline();
   if(e.target.closest('[data-exp]')){saveAll();download(backupFile());backupDone();toast('Sauvegarde enregistrée dans vos téléchargements',3000)}
   if(e.target.closest('[data-send]')){saveAll();navigator.share({files:[backupFile()],title:'Sauvegarde de ma Bible'}).then(backupDone).catch(x=>{if(x.name!=='AbortError')toast('Envoi impossible : utilisez « Enregistrer sur cet appareil »',4000)})}
-  if(e.target.closest('[data-undo]')){voxHush();const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;themes=u.themes||{};plan=u.plan||plan;pass=u.pass||pass;mine=u.mine||mine;mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}Promise.all((u.vox||[]).map(voxDel)).catch(()=>{}).then(voxSaveUI);render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
+  if(e.target.closest('[data-undo]')){voxHush();const u=store.get('undo',null);if(u&&confirm('Revenir à vos notes telles qu’elles étaient avant la dernière récupération ?')){notes=u.notes;marks=u.marks;tags=u.tags;themes=u.themes||{};plan=u.plan||plan;pass=u.pass||pass;mine=u.mine||mine;qual=u.qual||qual;mt=u.mt;takeSnap();saveAll();try{localStorage.removeItem('undo')}catch(x){}Promise.all((u.vox||[]).map(voxDel)).catch(()=>{}).then(voxSaveUI);render(pos.b,pos.c);openMenu('save');toast('Récupération annulée')}}
 });
 
 /* ---------- export Word et PDF ---------- */
@@ -1222,7 +1230,7 @@ async function exportNotes(kind){
   const name='notes-'+plain(title.replace('Mes notes : ','')).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   outDoc(kind,L,name);
 }
-const docHtml=L=>{const tag={title:'h1',h:'h2',r:'h3',c:'h3',q:'h4'};return L.map(([s,t])=>`<${tag[s]||'p'} class="x-${s}">${esc(t)}</${tag[s]||'p'}>`).join('')};
+const docHtml=L=>{const tag={title:'h1',h:'h2',r:'h3',c:'h3',q:'h4'};L=L.map(x=>x[0]==='blank'?['blank','\u00a0']:x);return L.map(([s,t])=>`<${tag[s]||'p'} class="x-${s}">${esc(t)}</${tag[s]||'p'}>`).join('')};
 function outDoc(kind,L,name){
   if(kind==='word'){download(new File([docx(L)],name+'.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));toast('Fichier Word enregistré dans vos téléchargements',3000);return}
   $('#print').innerHTML=docHtml(L);
@@ -1256,22 +1264,33 @@ async function sermon(kind,btn){
   try{
     await voxReady;
     const L=[['title',ti||nm],['sub',`${v[0]==='g'?'Ma grille':'Thème'} : ${nm}. ${ks.length} verset${ks.length>1?'s':''}. Bible du Dr Arkad, ${day}.`]];
-    let lb='',lc=0,S=null,R=null,miss=0;
-    const end=()=>{const x=lc&&o.o&&S&&S.r[lc];if(x)L.push(['lab',`Orientation de ${book(lb).n} ${lc}. Ostervald, 1771`],['o',x])};
-    for(const k of ks){const m=k.match(/^(\S+) (\d+):(\d+)$/),c=+m[2],n=+m[3],bn=book(m[1]).n;
-      if(m[1]!==lb||c!==lc)end();
-      if(m[1]!==lb){lb=m[1];lc=0;L.push(['h',bn]);S=R=null;
-        if(RES.includes(lb))try{S=await get('resumes',lb)}catch(e){if(o.s||o.o)miss++}
-        try{R=await get('ref',lb)}catch(e){miss++}}
-      if(c!==lc){lc=c;L.push(['c',`${bn} ${c}`]);if(o.s&&S&&S.a[c-1])L.push(['lab','Sujet du chapitre. Ostervald, 1771'],['o',S.a[c-1]])}
-      L.push(['q',`${bn} ${c}:${n}`]);const t=plainV(await verseText(k));if(t)L.push(['v',t]);else miss++;
-      const pe=R&&R.m.filter(x=>x[0]==='s'&&(x[2]<c||x[2]===c&&x[3]<=n)).pop();if(pe)L.push(['t','Péricope : '+pe[1]]);
-      if(o.n){const N=(notes[k]||'').split(/\n+/).filter(x=>x.trim());if(N.length||VOX[k])L.push(['lab','Ma note']);N.forEach(x=>L.push(['n',x]));if(VOX[k])L.push(['n',`(${VOX[k].length} note${VOX[k].length>1?'s':''} audio à écouter dans la Bible)`])}
-      const r=o.r&&R&&R.r[`${c}:${n}`],q=o.t&&R&&R.t&&R.t[`${c}:${n}`];
-      if(r&&r.length)L.push(['lab','Références. Segond 1910'],['x',r.map(x=>relab(x[0],x[1])).join(' ; ')]);
-      if(q&&q.length)L.push(['lab','Références. TSK'],['x',q.map(([bi,cc,ns])=>refTxt(B[bi].c,cc,ranges(ns))).join(' ; ')]);
-    }
-    end();
+    let miss=0;const SC={},RC={};
+    const res=async b=>{if(!(b in SC)){SC[b]=null;if(RES.includes(b))try{SC[b]=await get('resumes',b)}catch(e){if(o.s||o.o)miss++}}return SC[b]};
+    const ref=async b=>{if(!(b in RC)){RC[b]=null;try{RC[b]=await get('ref',b)}catch(e){miss++}}return RC[b]};
+    // un groupe de versets, dans l'ordre biblique ; Sujet et Orientation une fois par chapitre
+    const group=async G=>{let lb='',lc=0,S=null;
+      const end=()=>{const x=lc&&o.o&&S&&S.r[lc];if(x)L.push(['lab',`Orientation de ${book(lb).n} ${lc}. Ostervald, 1771`],['o',x])};
+      for(const k of G){const m=k.match(/^(\S+) (\d+):(\d+)$/),c=+m[2],n=+m[3],bn=book(m[1]).n;
+        if(m[1]!==lb||c!==lc){end();lb=m[1];lc=c;S=await res(lb);if(o.s&&S&&S.a[c-1])L.push(['lab',`Sujet de ${bn} ${c}. Ostervald, 1771`],['o',S.a[c-1]])}
+        const R=await ref(lb);
+        L.push(['q',`${bn} ${c}:${n}`]);const t=plainV(await verseText(k));if(t)L.push(['v',t]);else miss++;
+        const pe=R&&R.m.filter(x=>x[0]==='s'&&(x[2]<c||x[2]===c&&x[3]<=n)).pop();if(pe)L.push(['t','Péricope : '+pe[1]]);
+        if(o.n){const N=(notes[k]||'').split(/\n+/).filter(x=>x.trim());if(N.length||VOX[k])L.push(['lab','Ma note']);N.forEach(x=>L.push(['n',x]));if(VOX[k])L.push(['n',`(${VOX[k].length} note${VOX[k].length>1?'s':''} audio à écouter dans la Bible)`])}
+        const r=o.r&&R&&R.r[`${c}:${n}`],q=o.t&&R&&R.t&&R.t[`${c}:${n}`];
+        if(r&&r.length)L.push(['lab','Références. Segond 1910'],['x',r.map(x=>relab(x[0],x[1])).join(' ; ')]);
+        if(q&&q.length)L.push(['lab','Références. TSK'],['x',q.map(([bi,cc,ns])=>refTxt(B[bi].c,cc,ranges(ns))).join(' ; ')]);
+      }
+      end()};
+    // le chemin du plan : Histoire (identité), Loi (volonté de Dieu), Prophétie (œuvre), Poésie (modèle de vie)
+    const PN=['I','II','III','IV'];
+    for(const [i,P] of PERIODS.entries()){const G=ks.filter(k=>kPer(k)===P.k);
+      L.push(['h',`${PN[i]}. ${P.n} : ${P.g}`],['t',P.d+'.']);
+      if(!G.length)L.push(['n','Aucun verset.']);
+      else if(QUAL[P.k]){const Q=QUAL[P.k];
+        for(const [qv,qn] of [[Q[1][0],`${Q[1][1]} ${Q[0].toLowerCase()}`],[Q[2][0],`${Q[2][1]} ${Q[0].toLowerCase()}`],[null,'À préciser']]){
+          const H=G.filter(k=>(qual[k]||null)===qv);if(!H.length&&!qv)continue;L.push(['c',qn]);if(H.length)await group(H);else L.push(['n','Aucun verset.'])}}
+      else await group(G);
+      L.push(['lab','Ma conclusion'],['blank',''],['blank',''],['blank',''],['blank',''])}
     if(miss)toast('Certains textes ne sont pas enregistrés sur cet appareil : connectez-vous et recommencez',4500);
     const name='predication-'+plain(ti||nm).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
     if(kind==='pv'){const p=$('#pv');$('#pvP').innerHTML=docHtml(L);p._d=[L,name];p.hidden=false;p.querySelector('.pvb').scrollTop=0;document.body.style.overflow='hidden';return}
@@ -1280,7 +1299,7 @@ async function sermon(kind,btn){
 // Fabrique un vrai fichier Word (.docx = zip de fichiers XML, ici sans compression).
 function docx(L){
   const x=s=>esc(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,''),W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/';
-  const id={title:'Title',sub:'Subtitle',h:'Heading1',r:'Heading2',v:'Verset',n:'Normal',t:'Themes',c:'Heading2',q:'Heading3',lab:'Etiquette',o:'Ostervald',x:'Themes'};
+  const id={title:'Title',sub:'Subtitle',h:'Heading1',r:'Heading2',v:'Verset',n:'Normal',t:'Themes',c:'Heading2',q:'Heading3',lab:'Etiquette',o:'Ostervald',x:'Themes',blank:'Normal'};
   const st=(i,n,pp,rp)=>`<w:style w:type="paragraph" ${i==='Normal'?'w:default="1" ':''}w:styleId="${i}"><w:name w:val="${n}"/>${i==='Normal'?'':'<w:basedOn w:val="Normal"/>'}<w:qFormat/><w:pPr>${pp}</w:pPr><w:rPr>${rp}</w:rPr></w:style>`;
   return zip({
     '[Content_Types].xml':H+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`,
@@ -1297,7 +1316,7 @@ function docx(L){
       +st('Ostervald','Ostervald','<w:spacing w:after="140" w:line="280" w:lineRule="auto"/><w:jc w:val="both"/>','<w:sz w:val="22"/>')
       +st('Verset','Verset','<w:spacing w:after="120" w:line="300" w:lineRule="auto"/><w:ind w:left="340"/>','<w:i/>')
       +st('Themes','Themes','<w:spacing w:after="120"/>','<w:color w:val="5D6577"/><w:sz w:val="20"/>')+'</w:styles>',
-    'word/document.xml':H+`<w:document ${W}><w:body>${L.map(([s,t])=>`<w:p><w:pPr><w:pStyle w:val="${id[s]}"/></w:pPr><w:r><w:t xml:space="preserve">${x(t)}</w:t></w:r></w:p>`).join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1304" w:right="1304" w:bottom="1304" w:left="1304" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`
+    'word/document.xml':H+`<w:document ${W}><w:body>${L.map(([s,t])=>s==='blank'?'<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9298"/></w:tabs><w:spacing w:before="200" w:after="0"/></w:pPr><w:r><w:rPr><w:color w:val="999999"/></w:rPr><w:tab/></w:r></w:p>':`<w:p><w:pPr><w:pStyle w:val="${id[s]}"/></w:pPr><w:r><w:t xml:space="preserve">${x(t)}</w:t></w:r></w:p>`).join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1304" w:right="1304" w:bottom="1304" w:left="1304" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`
   });
 }
 function zip(files){
@@ -1977,7 +1996,7 @@ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 // ce qui vient du Drive est vérifié avant d'entrer dans la Bible
 function syncRead(d){
   const okK=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return !!m&&!!book(m[1])&&+m[2]<=book(m[1]).ch},
-   ok={n:v=>typeof v==='string'&&!!v.trim(),m:v=>v===true||COLORS.some(c=>c[0]===v),t:v=>GRID.some(g=>g[0]===v),r:okMine,h:v=>Array.isArray(v)&&v.length>0&&v.every(t=>typeof t==='string'&&t.trim())},R={id:String(d.id||''),mt:obj(d.mt),vox:{},gone:obj(d.gone),dev:{}};
+   ok={n:v=>typeof v==='string'&&!!v.trim(),m:v=>v===true||COLORS.some(c=>c[0]===v),t:v=>GRID.some(g=>g[0]===v),q:v=>v==='b'||v==='m',r:okMine,h:v=>Array.isArray(v)&&v.length>0&&v.every(t=>typeof t==='string'&&t.trim())},R={id:String(d.id||''),mt:obj(d.mt),vox:{},gone:obj(d.gone),dev:{}};
   for(const [i,x] of Object.entries(obj(d.dev)))if(/^\w{1,20}$/.test(i)&&x&&typeof x.n==='string'&&+x.t>Date.now()-60*864e5)R.dev[i]={n:x.n.slice(0,40),t:+x.t};
   for(const [p] of KINDS)R[p]=Object.fromEntries(Object.entries(obj(d[p])).filter(([k,v])=>p==='p'?okPlan(k,v):p==='x'?okPass(k,v):okK(k)&&ok[p](v)));
   for(const [id,x] of Object.entries(obj(d.vox)))if(/^[\w-]{1,60}$/.test(id)&&x&&typeof x.k==='string'&&okK(x.k)&&+x.t>0&&+x.d>0&&/^audio\/[\w.+-]+(;\s*codecs=[\w."-]+)?$/.test(x.type))R.vox[id]=x;
@@ -2006,7 +2025,7 @@ async function syncNow(man){
       // 1. les notes du Drive entrent dans cet appareil
       let gotN=0;for(const [p] of KINDS)for(const k of new Set([...Object.keys(here[p]),...Object.keys(D[p])]))if(JSON.stringify(here[p][k])!==JSON.stringify(D[p][k]))gotN++;
       if(gotN){
-        ({n:notes,m:marks,t:tags,h:themes,p:plan,x:pass,r:mine}=structuredClone({n:D.n,m:D.m,t:D.t,h:D.h,p:D.p,x:D.x,r:D.r}));mt={...D.mt};takeSnap();saveAll();
+        ({n:notes,m:marks,t:tags,h:themes,p:plan,x:pass,r:mine,q:qual}=structuredClone({n:D.n,m:D.m,t:D.t,h:D.h,p:D.p,x:D.x,r:D.r,q:D.q||{}}));mt={...D.mt};takeSnap();saveAll();
         if(localStorage.getItem('notes')!==JSON.stringify(notes))throw new Error('mem');
         syncView();got=gotN}
       if(R)store.set('sbase',{id:R.id,...Object.fromEntries(KINDS.map(([p])=>[p,R[p]]))});
