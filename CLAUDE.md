@@ -20,7 +20,7 @@ https://kraidy-armel.github.io/bible-dr-arkad/
 
 - Plan de lecture par péricope (`data/pericopes.json`, `outils/pericopes.py`) : une péricope = chaque titre Segond **et** chaque ligne de références « V. 3-14 » (2825 unités ; 1145 suites sans titre propre, 6e case = 1). Ligne fine « Lu » à la fin de chacune (`planIn`). Migration unique `perSplit` (clé `per2`) : une section cochée avant le découpage coche ses suites (12-12-2026).
 
-- Titres ajoutés aux péricopes sans titre propre : `outils/titres/{LIVRE}.txt` (« ch:v | titre », à la lettre du texte, sans application) → `python outils/titres.py` → `data/titres.json`. Affichés en italique (`.tadd`) au-dessus de la ligne de références, et dans le plan. **Essai sur Éphésiens seulement** (7 titres, 12-12-2026) : ne pas étendre sans l'accord de Kraidy. Ne jamais toucher aux titres du Segond.
+- Titres ajoutés aux péricopes sans titre propre : `outils/titres/{LIVRE}.txt` (« ch:v | titre », à la lettre du texte, sans application) → `python outils/titres.py` → `data/titres.json`. Affichés en italique (`.tadd`) au-dessus de la ligne de références, et dans le plan. **Toute la Bible** : les 1145 péricopes sans titre en ont un (accord de Kraidy, 12-12-2026), 8 mots au plus de préférence. Ne jamais toucher aux titres du Segond.
 
 ## Fichiers
 - `index.html` : toute l'application (CSS et JS en ligne).
