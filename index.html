@@ -259,7 +259,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8
 .thl{font-size:12.5px;font-weight:600;color:var(--soft);margin:12px 0 6px}.ths{display:flex;flex-wrap:wrap;gap:6px}
 .thb{border:1px solid var(--line);background:var(--bg);border-radius:18px;min-height:38px;padding:4px 13px;font-size:13.5px;font-weight:500}.thb[aria-pressed=true]{background:var(--goldbg);border-color:var(--gold);font-weight:600}.thb[aria-pressed=true]::before{content:"✓ "}
 .thbox .ths .thb::before{content:none}
-.exb{display:flex;align-items:center;gap:6px;margin:8px 0 14px}.exb .info{flex:1;margin:0}
+.nord{display:flex;gap:16px;margin:-2px 0 6px;padding:0 2px}.nord button{border:0;background:none;padding:6px 0;font:600 13.5px Inter,system-ui,sans-serif;color:var(--soft)}.nord button[aria-pressed=true]{color:var(--gold);text-decoration:underline;text-underline-offset:4px}.exb{display:flex;align-items:center;gap:6px;margin:8px 0 14px}.exb .info{flex:1;margin:0}
 .rrow{display:flex;justify-content:flex-end;gap:2px;margin:-4px 0 0}.rrow .mnew{border:0;background:none;min-height:28px;padding:2px 8px;font:600 12.5px Inter,system-ui,sans-serif;color:var(--gold);white-space:nowrap}.rrow .mnew+.mnew{border-left:1px solid var(--line);border-radius:0}.totext{flex:none;border:1px solid var(--gold);background:var(--goldbg);color:var(--ink);border-radius:20px;min-height:40px;padding:4px 14px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap}
 
 .thadd{display:flex;gap:6px;margin-top:8px}.thadd input{flex:1;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:4px 14px;font-size:16px;min-height:38px}
@@ -1144,15 +1144,20 @@ async function verseText(k){const m=k.match(/^(\S+) (\d+):(\d+)$/);try{const D=a
 const kLabel=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return label(m[1],+m[2],+m[3])};
 const kOrder=k=>{const m=k.match(/^(\S+) (\d+):(\d+)$/);return B.findIndex(b=>b.c===m[1])*1e6+m[2]*1e3+ +m[3]};
 const noteLine=k=>notes[k]||themes[k]||VOX[k]?`<span class="nl">${notes[k]?'✎ '+esc(notes[k]):''}${VOX[k]?`<i>${VOX[k].length} note${VOX[k].length>1?'s':''} audio</i>`:''}${themes[k]?`<i>${themes[k].map(esc).join(' · ')}</i>`:''}</span>`:'';
-async function gridList(){let h='';for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));if(ks.length)h+=`<div class="sec">Ma grille · ${nm} (${ks.length})</div>`+await listKeys(ks,noteLine)}return h}
-async function listKeys(keys,extra){
-  keys.sort((a,b)=>kOrder(a)-kOrder(b));
+async function gridList(){let h='';for(const [g,nm] of GRID){const ks=Object.keys(tags).filter(k=>tags[k]===g&&inPart(k));if(ks.length)h+=`<div class="sec">Ma grille · ${nm} (${ks.length})</div>`+await listKeys(ks,noteLine,1)}return h}
+// Mes notes : ordre biblique (par défaut) ou plus récentes d'abord, selon la date de dernière modification gardée dans mt
+const kWhen=k=>Math.max(0,...['n','m','t','h'].map(p=>mt[p+'|'+k]||0),...(VOX[k]||[]).map(x=>+x.t||0));
+const nRec=()=>cfg.nord==='r',kSort=ks=>ks.sort(nRec()?(a,b)=>kWhen(b)-kWhen(a)||kOrder(a)-kOrder(b):(a,b)=>kOrder(a)-kOrder(b));
+const ordChips=()=>`<div class="nord" role="group" aria-label="Ordre"><button data-nord="b" aria-pressed="${!nRec()}">Ordre biblique</button><button data-nord="r" aria-pressed="${nRec()}">Plus récentes</button></div>`;
+async function listKeys(keys,extra,rec){
+  if(rec)kSort(keys);else keys.sort((a,b)=>kOrder(a)-kOrder(b));
   const rows=await Promise.all(keys.map(async k=>`<button class="res" data-k="${esc(k)}"><b>${esc(kLabel(k))}</b><span>${esc(await verseText(k))}</span>${extra?extra(k):''}</button>`));
   return rows.join('')||'<div class="info">Rien pour l’instant.</div>';
 }
 $('#menuB').addEventListener('click',e=>{
   const r=e.target.closest('[data-k]');if(r){const m=r.dataset.k.match(/^(\S+) (\d+):(\d+)$/),w=menuAt,t=$('#menuT').textContent;jump(m[1],+m[2],+m[3],false);const L=backStack.at(-1);if(L){L.menu=w;L.t=t;const bk=$('#back');if(bk)bk.textContent='← Retour à '+t}return}
   const pf=e.target.closest('[data-pf]');if(pf){partF=pf.dataset.pf;openMenu(menuAt);return}
+  const no=e.target.closest('[data-nord]');if(no){cfg.nord=no.dataset.nord;store.set('cfg',cfg);openMenu(menuAt);return}
   if(e.target.closest('[data-nsearch]')){sheet('#shSearch');setSM('n');return}
   const ex=e.target.closest('[data-ex]');if(ex){exportNotes(ex.dataset.ex);return}
   const rn=e.target.closest('[data-thren]');if(rn){const o=rn.dataset.thren,v=(prompt('Nouveau nom du thème',o)||'').trim().replace(/\s+/g,' ').slice(0,60);
@@ -1166,7 +1171,7 @@ async function openMenu(w){
   const back='<button class="tb" data-m="home" style="margin-bottom:10px">‹ Menu</button>';
   if(w==='grid'){openMenu('notes');return}
   if(w==='notes'){$('#menuT').textContent='Mes notes';await voxReady;const ks=[...new Set([...Object.keys(notes),...Object.keys(VOX)])].filter(inPart),mk=Object.keys(marks).filter(k=>!notes[k]&&!VOX[k]&&inPart(k));
-    B2.innerHTML=back+(ks.length?'<div class="row"><button class="tb" data-nsearch>Rechercher dans mes notes</button></div>':'')+partChips()+exBlock()+(ks.length?`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine):'')+(mk.length?`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk):'')+await gridList();if(!B2.querySelector('.res'))B2.insertAdjacentHTML('beforeend','<div class="info">Rien pour l’instant.</div>');exCount()}
+    B2.innerHTML=back+(ks.length?'<div class="row"><button class="tb" data-nsearch>Rechercher dans mes notes</button></div>':'')+partChips()+ordChips()+exBlock()+(ks.length?`<div class="sec">Notes (${ks.length})</div>`+await listKeys(ks,noteLine,1):'')+(mk.length?`<div class="sec">Versets surlignés (${mk.length})</div>`+await listKeys(mk,null,1):'')+await gridList();if(!B2.querySelector('.res'))B2.insertAdjacentHTML('beforeend','<div class="info">Rien pour l’instant.</div>');exCount()}
   if(w==='themes'){$('#menuT').textContent='Mes thèmes';const T=allThemes(true);
     B2.innerHTML=back+(T.length?'<input class="sin" data-thf type="search" placeholder="Chercher un thème" aria-label="Chercher un thème" autocomplete="off" style="margin-bottom:8px">':'')+(T.length?T.map(t=>{const n=Object.values(themes).filter(x=>x.includes(t)).length;return `<button class="mi" data-m="th:${esc(t)}">${esc(t)}<span class="cnt">${n} verset${n>1?'s':''}</span></button>`}).join(''):'<div class="info">Aucun thème pour l’instant. Touchez un verset, puis « Note » : vous pourrez le relier à un ou plusieurs thèmes.</div>')}
   if(w.startsWith('th:')){const t=w.slice(3);$('#menuT').textContent=t;
@@ -1225,7 +1230,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- export Word et PDF ---------- */
 // l'export suit le filtre des pastilles (Tous ou une période) : un seul filtre sur la page (12-12-2026)
-function exKeys(){return [...new Set([...Object.keys(notes),...Object.keys(themes)])].filter(inPart).sort((a,b)=>kOrder(a)-kOrder(b))}
+function exKeys(){return kSort([...new Set([...Object.keys(notes),...Object.keys(themes)])].filter(inPart))}
 function exCount(){const e=$('#exN');if(!e)return;const n=exKeys().length;e.textContent=`${n} verset${n>1?'s':''}`}
 // Mes notes et surlignages : choix des notes à exporter, puis Aperçu, Word, PDF (réunis le 12-12-2026)
 function exBlock(){
@@ -1235,8 +1240,8 @@ async function exportNotes(kind){
   const ks=exKeys();if(!ks.length){toast('Aucune note à exporter ici');return}
   const pP=PERIODS.find(P=>P.k===partF),title=pP?'Mes notes : '+pP.n:'Mes notes',day=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
   // L : [style, texte] ; titre, sous-titre, h (livre), r (référence), v (verset), n (note), t (thèmes)
-  const L=[['title',title],['sub','Bible Péniel, '+day]];let last='';
-  for(const k of ks){const m=k.match(/^(\S+) (\d+):(\d+)$/),bn=book(m[1]).n;if(bn!==last)L.push(['h',last=bn]);
+  const L=[['title',title],['sub','Bible Péniel, '+day+(nRec()?' · les plus récentes d’abord':'')]];let last='';
+  for(const k of ks){const m=k.match(/^(\S+) (\d+):(\d+)$/),bn=book(m[1]).n;if(bn!==last&&!nRec())L.push(['h',last=bn]);
     L.push(['r',`${bn} ${m[2]}:${m[3]}`]);const t=plainV(await verseText(k));if(t)L.push(['v',t]);
     (notes[k]||'').split(/\n+/).filter(x=>x.trim()).forEach(x=>L.push(['n',x]));
     if(themes[k])L.push(['t','Thèmes : '+themes[k].join(', ')])}
