@@ -327,7 +327,9 @@ select.psel{display:none}.sel{display:flex;align-items:center;gap:10px;width:100
 .pnb{display:flex;flex-wrap:wrap;gap:8px}.pnb button{min-width:48px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 16px Inter,system-ui,sans-serif}.pnb button[aria-pressed=true],.pbk button[aria-pressed=true]{background:var(--goldbg);border-color:var(--gold)}
 .pbk{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:7px}.pbk button{display:flex;align-items:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 12px;font:500 15px/1.25 Inter,system-ui,sans-serif;text-align:left}.pbk span{flex:1}.pbk b{display:grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--gold);color:var(--card);font-size:13px}
 .por{display:flex;align-items:center;gap:8px;min-height:54px;border-bottom:1px solid var(--line);font:600 16px/1.3 Inter,system-ui,sans-serif}.por>span{flex:1}.por small{display:block;font-weight:400;font-size:13.5px;color:var(--soft)}.por button{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 17px Inter,system-ui,sans-serif}.por button:disabled{opacity:.3}
-.rpin{margin:18px 0 8px;padding:12px 14px;border-left:3px solid var(--gold);border-radius:12px;background:var(--card);font:14px/1.4 Inter,system-ui,sans-serif;color:var(--soft)}.rpin b{color:var(--ink)}.rpin .stack{margin-top:10px}
+.rpin{display:flex;align-items:center;gap:8px;margin:12px 0 8px;padding:5px 2px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);font:12.5px/1.3 Inter,system-ui,sans-serif;color:var(--soft)}
+.rpk{flex:none;width:20px;height:20px;border:1.5px solid var(--gold);border-radius:5px;background:none;color:var(--gold);font-size:13px;font-weight:700;line-height:1;padding:0;display:grid;place-items:center}.rpk[aria-pressed=true]{background:var(--gold);color:light-dark(#fff,#1c1503)}
+.rpn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rpc{flex:none;font-variant-numeric:tabular-nums}.rps{flex:none;border:0;background:none;color:var(--gold);font:600 12.5px Inter,system-ui,sans-serif;padding:4px 0 4px 6px}
 .rpd{gap:14px}.rpd span{flex:none}.rpd small{display:block;font-weight:400;font-size:14px;color:var(--soft)}.rpd b,.btn .tt,.rpin b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.rpp[aria-pressed=true]{color:var(--gold)}
 /* confort selon l'écran */
 #side .ref p,.panel .ref p{text-align:left}
@@ -882,7 +884,9 @@ const planBtns=(L,u)=>{const lu=planRead(u),nx=planNext(L,u),d=x=>`data-ru="${pl
 // à la fin de chaque péricope du plan, dans le texte
 function planEndsAt(b,c){const P=planCur();if(!P||P.m!=='p')return {};return Object.fromEntries(planList(P).filter(u=>u[0]===b&&u[3]===c).map(u=>[u[4],u]))}
 function planIn(u){const P=planCur();if(!P||!u)return '';const L=planList(P),n=L.filter(planRead).length;
-  return `<b>${planRead(u)?'✓ ':''}${esc(planNm(u))}</b>${planRead(u)?'Péricope lue':'Fin de la péricope'} · ${n} sur ${L.length}${planBtns(L,u)}`}
+  // une ligne fine (demande du Dr Arkad, 12-12-2026) : case « Lu », nom, progression, « Suite › »
+  const lu=planRead(u),nx=planNext(L,u),d=x=>`data-ru="${planKey(x)}"`;
+  return `<button class="rpk" data-rp="${lu?'non':'lu'}" ${d(u)} aria-pressed="${lu}" aria-label="${lu?'Marquer comme pas encore lue':'Marquer comme lue'}">${lu?'✓':''}</button><span class="rpn">Lu · ${esc(planNm(u))}</span><span class="rpc">${n}/${L.length}</span>${nx?`<button class="rps" data-rp="go" ${d(nx)} title="${esc(planNm(nx))}">Suite ›</button>`:''}`}
 const planInAt=(b,c)=>{const E=planEndsAt(b,c);return n=>E[n]?`<div class="rpin ui" data-rpin="${n}">${planIn(E[n])}</div>`:''};
 function planEnd(b,c){ // en bas du chapitre
   const P=planCur();if(!P)return '';const L=planList(P);
